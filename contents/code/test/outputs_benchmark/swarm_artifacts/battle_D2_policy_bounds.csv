@@ -1,0 +1,13 @@
+side,method,delta_log,lift_pct,repeal_drop_pct,diagnosis
+Rent Y+,1a_Confounded_Full2024_Ramp60,0.7433330516668724,110.2933030918412,52.44736825674039,Severely confounded: 49/58 pre-policy days are Winter Break/CNY + organic growth
+Rent Y+,1b_Confounded_Full2024_Step,0.590468503785005,80.48337888134355,44.59323588697678,Partially confounded by Winter Break -> Semester transition in Jan-Feb 2024
+Rent Y+,2_Local_RDD_in_Time_Feb19_Mar31,0.1061322287345706,11.19689010265481,10.06942738445118,"2024-only semester-window RDD controlling for opening week (Feb 19-23), Feb 28 holiday, weather & FE"
+Rent Y+,3a_SeasonallyMatched_YoY_DiD,0.3559623232207318,42.75537616226275,29.950098771527102,Cancels winter seasonality & YoY secular growth (+30.6% Mar-Dec YoY)
+Rent Y+,3b_YoY_DiD_CampusCore_lt450m,0.41514324706493827,51.45876853938558,33.97543043274127,Short-hop Campus Core (<450m from Boya/Royal Palm)
+Rent Y+,3c_YoY_DiD_UrbanFringe_ge450m,0.3315758616322837,39.31618298000645,28.220829869885833,Gongguan / Peripheral Urban Fringe (>=450m)
+Return Y-,1a_Confounded_Full2024_Ramp60,0.7938248074170484,121.18401307278405,54.788775820297,Severely confounded: 49/58 pre-policy days are Winter Break/CNY + organic growth
+Return Y-,1b_Confounded_Full2024_Step,0.659925822409448,93.46488214912338,48.311032529966,Partially confounded by Winter Break -> Semester transition in Jan-Feb 2024
+Return Y-,2_Local_RDD_in_Time_Feb19_Mar31,0.14128719913153961,15.175538363490105,13.176008186388177,"2024-only semester-window RDD controlling for opening week (Feb 19-23), Feb 28 holiday, weather & FE"
+Return Y-,3a_SeasonallyMatched_YoY_DiD,0.5421588005338034,71.97153802500719,41.850842791521394,Cancels winter seasonality & YoY secular growth (+15.4% Mar-Dec YoY)
+Return Y-,3b_YoY_DiD_CampusCore_lt450m,0.6245991858399408,86.74972880466787,46.45239881199738,Short-hop Campus Core (<450m from Boya/Royal Palm)
+Return Y-,3c_YoY_DiD_UrbanFringe_ge450m,0.5062124128578399,65.89956893421747,39.722567911160745,Gongguan / Peripheral Urban Fringe (>=450m)
