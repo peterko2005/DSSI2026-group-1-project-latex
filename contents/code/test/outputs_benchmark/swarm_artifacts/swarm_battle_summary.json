@@ -1,0 +1,38 @@
+{
+  "cv_winners": {
+    "weather": {
+      "rain": "R_B1F3_MornLockin",
+      "temp": "T_B2b_Hinge_Muggy_K3"
+    },
+    "rhythm_event": {
+      "rhythm": "B3a_Fourier_H2_6reg",
+      "event": "B6a_NoEvents"
+    },
+    "spatial": "B4b_LowRank_r2",
+    "selection_criterion": "Strict 2024-only temporal CV (Train <= 2024-09-30 -> Val Q4 2024) using shape-aligned CV wRMSE to prevent Q4 macro level drift from distorting weather/diurnal/spatial shape selection; zero 2025 peeking.",
+    "best_recency_hl": 60.0
+  },
+  "champion_parsimonious": "P3_LowRank2_NoPol (+ Causal PG rho=0.85)",
+  "champion_K": 288,
+  "m16_K": 1635,
+  "parameter_reduction_pct": 82.39,
+  "artifacts": [
+    "battle_AB_cv_c14_audit.csv",
+    "battle_A_weather.csv",
+    "battle_B_rhythm_events.csv",
+    "battle_C_spatial.csv",
+    "battle_D1_policy_tournament.csv",
+    "battle_D2_policy_bounds.csv",
+    "battle_D2_repeal_resilience.csv",
+    "battle_D2_weekly_event_study.csv",
+    "battle_E_cold_start_2025.csv",
+    "battle_E_exante_60min_all_normalop.csv",
+    "battle_E_pareto_frontier.csv",
+    "battle_E_zero_fe_audit.csv",
+    "champion_lowrank_U_stations.csv",
+    "champion_lowrank_V_shocks.csv",
+    "champion_parsimonious_coefs.csv",
+    "cv_winners.json",
+    "graveyard_eliminated_ideas.csv"
+  ]
+}

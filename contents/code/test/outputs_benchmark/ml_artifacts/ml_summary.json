@@ -1,0 +1,114 @@
+{
+  "W11_K_star": 4,
+  "W12_q85": 25,
+  "W12_q90": 28,
+  "W12_q_use": 28,
+  "sides": {
+    "Rent Y+": {
+      "P3_F5_TE25_wRMSE": 0.225369,
+      "OLS_neg_pred_pct_2024": 11.534,
+      "OLS_neg_pred_pct_2025": 13.032,
+      "W11_W12_ablation_RF_CV24Q4_with": 0.206284,
+      "W11_W12_ablation_RF_CV24Q4_without": 0.21751,
+      "W11_W12_ablation_GBDT_CV24Q4_with": 0.172916,
+      "W11_W12_ablation_GBDT_CV24Q4_without": 0.17355,
+      "tuned_A2_CART_depth": 14,
+      "tuned_A4_RF_mtry": 22,
+      "tuned_A6_GBDT": {
+        "depth": 3,
+        "lr": 0.08,
+        "n_trees": 60
+      },
+      "tuned_A7_PyTorch": {
+        "epochs": 12,
+        "weight_decay": 0.001
+      },
+      "tuned_B1_CART": {
+        "depth": 4,
+        "eta": 0.75
+      },
+      "tuned_B3_RF": {
+        "mtry": 22,
+        "eta": 0.5
+      },
+      "tuned_B4_GBDT": {
+        "depth": 4,
+        "lr": 0.04,
+        "n_trees": 65,
+        "reg_lambda": 80.0
+      },
+      "tuned_B5_PyTorch": {
+        "epochs": 10,
+        "weight_decay": 0.01
+      },
+      "tuned_B6_SuperBlend_weights": {
+        "Stat_P3_Champion": 0.0,
+        "HYB_B3_P3_plus_RandomForest": 0.0,
+        "HYB_B4_P3_plus_GBDT": 0.0,
+        "HYB_B5_P3_plus_PyTorch": 1.0
+      },
+      "best_standalone_F5": "ML_A6_Hist_Pois_GBDT",
+      "best_hybrid_F5": "HYB_B3_P3_plus_RandomForest",
+      "side_elapsed_sec": 563.9
+    },
+    "Return Y-": {
+      "P3_F5_TE25_wRMSE": 0.097821,
+      "OLS_neg_pred_pct_2024": 17.883,
+      "OLS_neg_pred_pct_2025": 19.221,
+      "W11_W12_ablation_RF_CV24Q4_with": 0.175958,
+      "W11_W12_ablation_RF_CV24Q4_without": 0.174827,
+      "W11_W12_ablation_GBDT_CV24Q4_with": 0.134631,
+      "W11_W12_ablation_GBDT_CV24Q4_without": 0.136425,
+      "tuned_A2_CART_depth": 14,
+      "tuned_A4_RF_mtry": 22,
+      "tuned_A6_GBDT": {
+        "depth": 3,
+        "lr": 0.08,
+        "n_trees": 60
+      },
+      "tuned_A7_PyTorch": {
+        "epochs": 12,
+        "weight_decay": 0.001
+      },
+      "tuned_B1_CART": {
+        "depth": 2,
+        "eta": 0.75
+      },
+      "tuned_B3_RF": {
+        "mtry": 22,
+        "eta": 1.0
+      },
+      "tuned_B4_GBDT": {
+        "depth": 3,
+        "lr": 0.06,
+        "n_trees": 45,
+        "reg_lambda": 60.0
+      },
+      "tuned_B5_PyTorch": {
+        "epochs": 8,
+        "weight_decay": 0.003
+      },
+      "tuned_B6_SuperBlend_weights": {
+        "Stat_P3_Champion": 0.0262,
+        "HYB_B3_P3_plus_RandomForest": 0.0945,
+        "HYB_B4_P3_plus_GBDT": 0.0212,
+        "HYB_B5_P3_plus_PyTorch": 0.8581
+      },
+      "best_standalone_F5": "ML_A5_PCA_Ridge_GLM",
+      "best_hybrid_F5": "HYB_B6_P3_ML_SuperBlend",
+      "side_elapsed_sec": 598.7
+    }
+  },
+  "total_elapsed_sec": 1170.2,
+  "artifacts": [
+    "ml_00_2024q4_tuning.csv",
+    "ml_01_pca_scree_pve.csv",
+    "ml_02_clustering_elbow_gmm.csv",
+    "ml_03_cart_depth_cv.csv",
+    "ml_04_rf_importance_mdi_mda.csv",
+    "ml_05_grand_comparison_2025_oos.csv",
+    "ml_06_exante_60min_check.csv",
+    "ml_07_resilience_coldstart_shocks.csv",
+    "ml_08_train_test_predictions_best.parquet"
+  ]
+}
