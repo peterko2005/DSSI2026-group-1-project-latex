@@ -1,105 +1,145 @@
 目錄歸屬,相對路徑,輪次/章節,類型,大小,用途與核心定位
-code/test,code/test/benchmark_engine.py,Round 2–3,PY,102.5 KB,核心計量/ML/PyTorch/雙圖拉普拉斯基準引擎（支援 M01–M17 與 BSG 氣溫）
-code/test,code/test/bike_network_distance_benchmark.py,Round 4,PY,36.4 KB,OSM 自行車路網與建築修正人類騎乘 V2 路網 Dijkstra 驗證腳本
-code/test,code/test/demand_model_benchmark.ipynb,Round 2–3,IPYNB,2.30 MB,六大典範 18 模型競技場完整實驗室 Notebook（含 Stage 0–5 圖表）
-code/test,code/test/demand_modeling_evolution_summary.ipynb,Summary ★,IPYNB,173.9 KB,【本檔】六輪演進總結、大型統一排行榜與全工作區產出導覽
+code/test,code/test/benchmark_engine.py,Round 2–3,PY,102.6 KB,核心計量/ML/PyTorch/雙圖拉普拉斯基準引擎（支援 M01–M17 與 BSG 氣溫）
+code/test,code/test/bike_network_distance_benchmark.py,Round 4,PY,40.5 KB,OSM 自行車路網與建築修正人類騎乘 V2 路網 Dijkstra 驗證腳本
+code/test,code/test/demand_model_benchmark.ipynb,Round 2–3,IPYNB,2.31 MB,六大典範 18 模型競技場完整實驗室 Notebook（含 Stage 0–5 圖表，123 站版）
+code/test,code/test/demand_modeling_evolution_summary.ipynb,Summary ★,IPYNB,183.4 KB,【本檔】六輪演進總結、大型統一排行榜與全工作區產出導覽（含 R7–R8 全檔案盤點）
 code/test,code/test/derived_data/calendar_enriched_2024_2025.csv,Round 2,CSV,181.7 KB,53 欄強化衍生日曆（含 2024-10-04 颱風誤標等三筆透明法醫校正）
-code/test,code/test/derived_data/panel_minute_floored_2024_2025.parquet,Round 2,PARQUET,27.93 MB,"2,105,280 列整數分鐘去秒主面板（與上游 9 檔 SHA-256 嚴格對齊）"
-code/test,code/test/derived_data/station_bike_network_distances.npz,Round 4,NPZ,185.8 KB,第一代 OSM 自行車路網 120×120 最短路徑距離矩陣
-code/test,code/test/derived_data/station_continuous_features.csv,Round 2,CSV,55.8 KB,120 站零硬切割連續功能特徵（SVD 波形軸、潮汐極性、地理核座標）
-code/test,code/test/derived_data/station_human_bike_network_v2.npz,Round 4,NPZ,185.9 KB,第二代建築阻隔修正「人類騎乘 V2」120×120 路網距離矩陣
+code/test,code/test/derived_data/panel_minute_floored_2024_2025.parquet,Round 2,PARQUET,28.63 MB,"2,157,912 列整數分鐘去秒主面板（123 站，與上游 9 檔 commit 71db577 SHA-256 嚴格對齊）"
+code/test,code/test/derived_data/station_bike_network_distances.npz,Round 4,NPZ,196.6 KB,第一代 OSM 自行車路網 123×123 最短路徑距離矩陣
+code/test,code/test/derived_data/station_continuous_features.csv,Round 2,CSV,57.2 KB,123 站零硬切割連續功能特徵（SVD 波形軸、潮汐極性、地理核座標）
+code/test,code/test/derived_data/station_human_bike_network_v2.npz,Round 4,NPZ,196.6 KB,第二代建築阻隔修正「人類騎乘 V2」123×123 路網距離矩陣
+code/test,code/test/exposure_vs_constant60_ablation_audit.ipynb,Round 8 ★,IPYNB,5.27 MB,【課程標準審查版】全 23 模型暴露時間 vs. 固定 60 分鐘消融與 Doob–Meyer 六體制審計 Notebook
+code/test,code/test/outputs_benchmark/assets/exposure_vs_constant60_ablation_audit/fig1_tdx_sparsity_q1_vs_q2q4_forensics.png,Round 8 ★,PNG,357.5 KB,圖1：TDX 稀疏更新法醫（為何 EXP_TROUGH 虛胖與 EXP_EMPTY_ONLY 治癒效果）
+code/test,code/test/outputs_benchmark/assets/exposure_vs_constant60_ablation_audit/fig2_all_models_4arenas_leaderboard.png,Round 8 ★,PNG,470.6 KB,圖2：全 23 模型 × 三暴露體制 × 四大戰場與 60 分鐘事前無低估總榜
+code/test,code/test/outputs_benchmark/assets/exposure_vs_constant60_ablation_audit/fig3_bottleneck_and_queue_ode_impact.png,Round 8 ★,PNG,685.6 KB,圖3：Top-15 瓶頸站點實證與精確 M_t/M_t/1/C_i Kolmogorov ODE 佇列遺憾
+code/test,code/test/outputs_benchmark/assets/exposure_vs_constant60_ablation_audit/fig4_train_2024_diagnostics.png,Round 8 ★,PNG,1.21 MB,圖4：Round 8 2024 訓練集無截斷需求課程標準三合一診斷圖
+code/test,code/test/outputs_benchmark/assets/exposure_vs_constant60_ablation_audit/fig5_test_2025_diagnostics.png,Round 8 ★,PNG,1.21 MB,圖5：Round 8 2025 留出測試集無截斷需求課程標準三合一診斷圖
+code/test,code/test/outputs_benchmark/assets/exposure_vs_constant60_ablation_audit/fig6_doob_meyer_lookahead_and_phantom_cliff.png,Round 8 ★,PNG,784.9 KB,圖6：Doob–Meyer 前瞻刪尾 10 萬次 MC 證明、物理假性空站斷崖與跨日復發
+code/test,code/test/outputs_benchmark/assets/exposure_vs_constant60_ablation_audit/fig7_six_regime_grand_showdown.png,Round 8 ★,PNG,644.8 KB,圖7：六種借車暴露體制終極對決與英雄宿舍樞紐 ODE 實戰
+code/test,code/test/outputs_benchmark/assets/ntu_course_ml_hybrid_benchmark/fig1_w11_w12_pca_clustering_cart_cv.png,Round 7 ★,PNG,447.5 KB,圖1：W12 PCA 陡坡圖、W11 K-Means/Ward/GMM 分群與 W3 CART 偏誤變異權衡
+code/test,code/test/outputs_benchmark/assets/ntu_course_ml_hybrid_benchmark/fig2_grand_ml_showdown_raw_vs_f5.png,Round 7 ★,PNG,702.3 KB,圖2：15 模型獨立 ML vs. 混合 P3+ML（RAW 與 +F5 雙賽道）大型對決榜
+code/test,code/test/outputs_benchmark/assets/ntu_course_ml_hybrid_benchmark/fig3_rf_mdi_vs_mda_interpretability.png,Round 7 ★,PNG,434.8 KB,圖3：W4 Random Forest MDI vs. MDA 可解釋性對比（獨立 RF vs. 混合 P3+RF）
+code/test,code/test/outputs_benchmark/assets/ntu_course_ml_hybrid_benchmark/fig4_train_2024_diagnostics.png,Round 7 ★,PNG,1.22 MB,圖4：Round 7 2024 訓練集課程標準三合一診斷圖
+code/test,code/test/outputs_benchmark/assets/ntu_course_ml_hybrid_benchmark/fig5_test_2025_diagnostics.png,Round 7 ★,PNG,1.23 MB,圖5：Round 7 2025 留出測試集課程標準三合一診斷圖
+code/test,code/test/outputs_benchmark/assets/ntu_course_ml_hybrid_benchmark/fig6_resilience_coldstart_pca_pitfall.png,Round 7 ★,PNG,575.0 KB,圖6：S1a/S1b/S4b 抗壓稽核、W12 PCA 冷啟動外推爆炸與雙側勝負地圖
 code/test,code/test/outputs_benchmark/assets/ntu_external_shock_resilience_lab/fig1_train_2024_diagnostics.png,Round 6 ★,PNG,1.08 MB,圖1：Round 6 2024 訓練集預測分佈、散點與殘差診斷圖（P3+F5）
-code/test,code/test/outputs_benchmark/assets/ntu_external_shock_resilience_lab/fig2_test_2025_diagnostics.png,Round 6 ★,PNG,1.05 MB,圖2：Round 6 2025 留出測試集診斷圖（終極冠軍 P3+F5_Adaptive_HQ_PG）
-code/test,code/test/outputs_benchmark/assets/ntu_external_shock_resilience_lab/fig3_shock_S1_coldstart_cannibalization.png,Round 6 ★,PNG,510.9 KB,圖3：S1a 新站冷啟動學習曲線與 S1b 臺科大側門真實分流 13 天復原軌跡
+code/test,code/test/outputs_benchmark/assets/ntu_external_shock_resilience_lab/fig2_test_2025_diagnostics.png,Round 6 ★,PNG,1.06 MB,圖2：Round 6 2025 留出測試集診斷圖（終極冠軍 P3+F5_Adaptive_HQ_PG）
+code/test,code/test/outputs_benchmark/assets/ntu_external_shock_resilience_lab/fig3_shock_S1_coldstart_cannibalization.png,Round 6 ★,PNG,511.8 KB,圖3：S1a 新站冷啟動學習曲線與 S1b 臺科大側門真實分流 13 天復原軌跡
 code/test,code/test/outputs_benchmark/assets/ntu_external_shock_resilience_lab/fig4_shock_S2_S3_closure_pruning.png,Round 6 ★,PNG,220.1 KB,圖4：S2a/S2b 封站外溢追蹤與 S3 13 座外圍樞紐零重訓剪枝不變性驗證
-code/test,code/test/outputs_benchmark/assets/ntu_external_shock_resilience_lab/fig5_shock_S4_S5_tdx_poisoning_repeal.png,Round 6 ★,PNG,269.5 KB,圖5：S4b TDX 毒化免疫對決與 S5 急性／持久／政策取消壓測圖
-code/test,code/test/outputs_benchmark/assets/ntu_parsimonious_behavioral_audit/fig1_train_2024_diagnostics.png,Round 5 ★,PNG,1.09 MB,圖1：2024 訓練集殘差、預測值對真實值與誤差診斷圖
+code/test,code/test/outputs_benchmark/assets/ntu_external_shock_resilience_lab/fig5_shock_S4_S5_tdx_poisoning_repeal.png,Round 6 ★,PNG,269.6 KB,圖5：S4b TDX 毒化免疫對決與 S5 急性／持久／政策取消壓測圖
+code/test,code/test/outputs_benchmark/assets/ntu_parsimonious_behavioral_audit/fig1_train_2024_diagnostics.png,Round 5 ★,PNG,1.08 MB,圖1：2024 訓練集殘差、預測值對真實值與誤差診斷圖
 code/test,code/test/outputs_benchmark/assets/ntu_parsimonious_behavioral_audit/fig2_test_2025_diagnostics.png,Round 5 ★,PNG,1.06 MB,圖2：2025 留出測試集雙側誤差與零傾角校準診斷圖（P3+PG85）
-code/test,code/test/outputs_benchmark/assets/ntu_parsimonious_behavioral_audit/fig3_pareto_and_lowrank.png,Round 5 ★,PNG,338.9 KB,圖3：帕累托效率前沿與秩 2 低秩空間軸（校內外 vs 潮汐極性）
-code/test,code/test/outputs_benchmark/assets/ntu_parsimonious_behavioral_audit/fig4_policy_q6_bounds_and_repeal.png,Round 5 ★,PNG,350.6 KB,圖4：三層政策效應邊界、17 週事件研究與政策取消自癒壓測圖
+code/test,code/test/outputs_benchmark/assets/ntu_parsimonious_behavioral_audit/fig3_pareto_and_lowrank.png,Round 5 ★,PNG,351.0 KB,圖3：帕累托效率前沿與秩 2 低秩空間軸（校內外 vs 潮汐極性）
+code/test,code/test/outputs_benchmark/assets/ntu_parsimonious_behavioral_audit/fig4_policy_q6_bounds_and_repeal.png,Round 5 ★,PNG,349.0 KB,圖4：三層政策效應邊界、17 週事件研究與政策取消自癒壓測圖
 code/test,code/test/outputs_benchmark/benchmark_manifest.json,Round 2–3,JSON,1.1 KB,Round 2–3 基準實驗室核心摘要與 CV 融合權重清單
-code/test,code/test/outputs_benchmark/bike_network_vs_euclidean_coldstart.csv,Round 4,CSV,1.8 KB,第一代 OSM 路網 vs 歐氏距離（2 座冷啟動站）對比表
-code/test,code/test/outputs_benchmark/bike_network_vs_euclidean_common.csv,Round 4,CSV,2.8 KB,第一代 OSM 路網 vs 歐氏距離（118 共同站）對比表
-code/test,code/test/outputs_benchmark/fig_temp_functional_form_benchmark.png,Round 3,PNG,493.9 KB,20 種氣溫函數反應曲線、寒流表現與外推安全性比較圖
-code/test,code/test/outputs_benchmark/figures/fig1_regime_shift_tdx_diagnostics.png,Round 2–3,PNG,446.4 KB,圖1：2024–2025 免費政策體制轉換、去秒暴露與日曆校正診斷
-code/test,code/test/outputs_benchmark/figures/fig2_single_factor_isolation.png,Round 2–3,PNG,434.3 KB,圖2：Stage 1 單一因子隔離邊際降幅條圖
-code/test,code/test/outputs_benchmark/figures/fig3_heterogeneity_spatial_forensics.png,Round 2–3,PNG,753.6 KB,圖3：Stage 2 跨站斜率異質性與空間自相關法醫圖
-code/test,code/test/outputs_benchmark/figures/fig4_tournament_leaderboard.png,Round 2–3,PNG,521.6 KB,圖4：Stage 3 六大典範 18 模型 2025 競技場排行榜
-code/test,code/test/outputs_benchmark/figures/fig5_ablation_waterfall.png,Round 2–3,PNG,315.6 KB,圖5：Stage 4 同基準控變消融瀑布圖
-code/test,code/test/outputs_benchmark/figures/fig6_polarization_and_slice_forensics.png,Round 2–3,PNG,687.7 KB,圖6：Stage 4 A借B還兩極稀釋與關鍵切片法醫圖
-code/test,code/test/outputs_benchmark/figures_summary/figS1_six_round_evolution_roadmap.png,Summary ★,PNG,747.1 KB,圖S1：跨六輪建模演進全景路線圖（借/還誤差＋共變數規模 K）
-code/test,code/test/outputs_benchmark/figures_summary/figS2_grand_leaderboard_raw_and_online.png,Summary ★,PNG,1.31 MB,圖S2：跨六輪 2025 雙賽道大型統一排行榜條圖（展示 R6 反超 M17）
-code/test,code/test/outputs_benchmark/figures_summary/figS3_pareto_efficiency_and_relative_gains.png,Summary ★,PNG,801.4 KB,圖S3：帕累托效率前沿與十一大實證指標 100% CSV 真實數值熱圖
-code/test,code/test/outputs_benchmark/figures_summary/figS4_special_audits_temp_road_policy_graveyard.png,Summary ★,PNG,879.7 KB,圖S4：氣溫/路網/政策取消專題與 29 淘汰點子墓園分類總覽
-code/test,code/test/outputs_benchmark/figures_summary/figS4b_round6_external_shock_resilience.png,Summary ★,PNG,919.0 KB,圖S4b：Round 6 五大外部衝擊與 TDX 抗毒實證總覽（S1b/S2b/S3/S4b/S5c）
-code/test,code/test/outputs_benchmark/figures_summary/figS5_visual_gallery_code_test_outputs.png,Summary ★,PNG,4.06 MB,圖S5：code/test/outputs_benchmark/ 橫跨 Round 2–6 九大診斷圖畫廊
-code/test,code/test/outputs_benchmark/figures_summary/figS6_visual_gallery_figures_maps.png,Summary ★,PNG,9.95 MB,圖S6：proposal/contents/figures/map/ 全 10 張出版級空間地圖畫廊
-code/test,code/test/outputs_benchmark/figures_summary/grand_unified_leaderboard_online.csv,Summary ★,CSV,9.6 KB,賽道 2（2025 嚴格因果線上運轉，34 模型含 R6）完整統計數據 CSV
+code/test,code/test/outputs_benchmark/bike_network_vs_euclidean_coldstart.csv,Round 4,CSV,1.5 KB,第一代 OSM 路網 vs 歐氏距離（3 座冷啟動站）對比表
+code/test,code/test/outputs_benchmark/bike_network_vs_euclidean_common.csv,Round 4,CSV,2.3 KB,第一代 OSM 路網 vs 歐氏距離（120 共同站）對比表
+code/test,code/test/outputs_benchmark/course_ml_engine.py,Round 7 ★,PY,104.6 KB,W1–W12 課程機器學習與混合 P3+ML（含 W11 分群、W12 PCA、MDI/MDA、DM HAC）引擎
+code/test,code/test/outputs_benchmark/exposure_ablation_engine.py,Round 8 ★,PY,67.6 KB,全 23 模型 × 三暴露體制 × 四戰場消融與精確 M_t/M_t/1/C_i ODE 核心引擎
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_01_all_models_4arenas_2025_oos.csv,Round 8 ★,CSV,179.0 KB,★ 全 23 模型 × 三暴露體制 × 四戰場 2025 OOS 與 DM 檢定總表
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_02_bottleneck_uncensored_proof.csv,Round 8 ★,CSV,10.5 KB,Top-15 借還瓶頸站點無截斷尖峰需求驗證表
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_03_queue_waterlevel_impact.csv,Round 8 ★,CSV,37.5 KB,精確 M_t/M_t/1/C_i Kolmogorov ODE 最適水位與佇列遺憾表
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_04_tdx_sparsity_q1_vs_q2q4_forensics.csv,Round 8 ★,CSV,2.2 KB,TDX 更新頻率驟降與 EXP_TROUGH vs. EXP_EMPTY_ONLY 法醫對比表
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_05_60min_exante_audit.csv,Round 8 ★,CSV,52.5 KB,全模型三暴露體制 60 分鐘事前無低估嚴格審計表
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_06_train_test_predictions_key.parquet,Round 8 ★,PARQUET,182.61 MB,Round 8 關鍵模型三體制 2024/2025 預測儲存檔（Parquet）
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_07_lookahead_bias_proof.csv,Round 8 ★,CSV,15.0 KB,Doob–Meyer 前瞻刪尾 10 萬次純 Poisson MC 與實證刪尾倍率表
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_08_3cond_phantom_empty_cliff.csv,Round 8 ★,CSV,11.9 KB,物理假性空站斷崖（trough 0..10+ 停滯時間與借車間隔比）表
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_09_3cond_station_peak_recurrence.csv,Round 8 ★,CSV,606.1 KB,同站同時段跨日復發法醫與假性空站瓶頸清冊
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_10_6regime_comparison_2025_oos.csv,Round 8 ★,CSV,36.8 KB,★ 六種借車暴露體制 × 4 大冠軍 2025 OOS 終極對決表
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_10b_6regime_bottleneck_and_ode.csv,Round 8 ★,CSV,142.5 KB,六種暴露體制英雄瓶頸站點與 Top-15 彙總 ODE 實戰表
+code/test,code/test/outputs_benchmark/exposure_artifacts/exp_summary.json,Round 8 ★,JSON,4.9 KB,Round 8 暴露時間消融審計核心摘要 JSON
+code/test,code/test/outputs_benchmark/exposure_phantom_forensics_addon.py,Round 8 ★,PY,62.5 KB,Doob–Meyer 前瞻刪尾 10 萬次 MC、假性空站斷崖與六體制終極對決加值引擎
+code/test,code/test/outputs_benchmark/fig_temp_functional_form_benchmark.png,Round 3,PNG,503.2 KB,20 種氣溫函數反應曲線、寒流表現與外推安全性比較圖
+code/test,code/test/outputs_benchmark/figures/fig1_regime_shift_tdx_diagnostics.png,Round 2–3,PNG,444.2 KB,圖1：2024–2025 免費政策體制轉換、去秒暴露與日曆校正診斷
+code/test,code/test/outputs_benchmark/figures/fig2_single_factor_isolation.png,Round 2–3,PNG,434.2 KB,圖2：Stage 1 單一因子隔離邊際降幅條圖
+code/test,code/test/outputs_benchmark/figures/fig3_heterogeneity_spatial_forensics.png,Round 2–3,PNG,758.0 KB,圖3：Stage 2 跨站斜率異質性與空間自相關法醫圖
+code/test,code/test/outputs_benchmark/figures/fig4_tournament_leaderboard.png,Round 2–3,PNG,527.3 KB,圖4：Stage 3 六大典範 18 模型 2025 競技場排行榜
+code/test,code/test/outputs_benchmark/figures/fig5_ablation_waterfall.png,Round 2–3,PNG,316.0 KB,圖5：Stage 4 同基準控變消融瀑布圖
+code/test,code/test/outputs_benchmark/figures/fig6_polarization_and_slice_forensics.png,Round 2–3,PNG,688.0 KB,圖6：Stage 4 A借B還兩極稀釋與關鍵切片法醫圖
+code/test,code/test/outputs_benchmark/figures_summary/figS1_six_round_evolution_roadmap.png,Summary ★,PNG,749.4 KB,圖S1：跨六輪建模演進全景路線圖（借/還誤差＋共變數規模 K）
+code/test,code/test/outputs_benchmark/figures_summary/figS2_grand_leaderboard_raw_and_online.png,Summary ★,PNG,1.30 MB,圖S2：跨六輪 2025 雙賽道大型統一排行榜條圖（展示 R6 反超 M17）
+code/test,code/test/outputs_benchmark/figures_summary/figS3_pareto_efficiency_and_relative_gains.png,Summary ★,PNG,799.6 KB,圖S3：帕累托效率前沿與十一大實證指標 100% CSV 真實數值熱圖
+code/test,code/test/outputs_benchmark/figures_summary/figS4_special_audits_temp_road_policy_graveyard.png,Summary ★,PNG,883.3 KB,圖S4：氣溫/路網/政策取消專題與 29 淘汰點子墓園分類總覽
+code/test,code/test/outputs_benchmark/figures_summary/figS4b_round6_external_shock_resilience.png,Summary ★,PNG,917.2 KB,圖S4b：Round 6 五大外部衝擊與 TDX 抗毒實證總覽（S1b/S2b/S3/S4b/S5c）
+code/test,code/test/outputs_benchmark/figures_summary/figS5_visual_gallery_code_test_outputs.png,Summary ★,PNG,4.09 MB,圖S5：code/test/outputs_benchmark/ 橫跨 Round 2–6 九大診斷圖畫廊
+code/test,code/test/outputs_benchmark/figures_summary/figS6_visual_gallery_figures_maps.png,Summary ★,PNG,9.96 MB,圖S6：proposal/contents/figures/map/ 全 10 張出版級空間地圖畫廊
+code/test,code/test/outputs_benchmark/figures_summary/grand_unified_leaderboard_online.csv,Summary ★,CSV,9.5 KB,賽道 2（2025 嚴格因果線上運轉，34 模型含 R6）完整統計數據 CSV
 code/test,code/test/outputs_benchmark/figures_summary/grand_unified_leaderboard_raw.csv,Summary ★,CSV,9.3 KB,賽道 1（2025 純靜態 RAW OOS，30 模型）完整統計數據 CSV
-code/test,code/test/outputs_benchmark/figures_summary/workspace_outputs_inventory.csv,Summary ★,CSV,21.0 KB,全工作區 code/test/ 與 figures/ 產出檔案動態總盤點 CSV
-code/test,code/test/outputs_benchmark/human_bike_v2_vs_euclidean_coldstart.csv,Round 4,CSV,1.1 KB,人類騎乘 V2 路網 vs 歐氏距離（2 座冷啟動站）
-code/test,code/test/outputs_benchmark/human_bike_v2_vs_euclidean_common.csv,Round 4,CSV,1.4 KB,人類騎乘 V2 路網 vs 歐氏距離（118 共同站，差距 ≤0.0031%）
-code/test,code/test/outputs_benchmark/ntu_external_shock_resilience_lab.ipynb,Round 6 ★,IPYNB,3.48 MB,【課程標準審查版】外部衝擊韌性與 TDX 遙測抗毒實驗室 Notebook（產出總冠軍 P3+F5）
+code/test,code/test/outputs_benchmark/figures_summary/workspace_outputs_inventory.csv,Summary ★,CSV,28.7 KB,全工作區 code/test/ 與 figures/ 產出檔案動態總盤點 CSV
+code/test,code/test/outputs_benchmark/human_bike_v2_vs_euclidean_coldstart.csv,Round 4,CSV,1.1 KB,人類騎乘 V2 路網 vs 歐氏距離（3 座冷啟動站）
+code/test,code/test/outputs_benchmark/human_bike_v2_vs_euclidean_common.csv,Round 4,CSV,1.4 KB,人類騎乘 V2 路網 vs 歐氏距離（120 共同站，差距 ≤0.003%）
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_00_2024q4_tuning.csv,Round 7 ★,CSV,8.0 KB,Round 7 純 2024-Q4 時序 CV 超參數鎖定紀錄表
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_01_pca_scree_pve.csv,Round 7 ★,CSV,7.1 KB,W12 PCA 53 維標準化特徵光譜分解與累積 PVE 表
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_02_clustering_elbow_gmm.csv,Round 7 ★,CSV,1.6 KB,W11 K-Means / Ward / GMM-EM 站點分群 BIC 與 ARI 評估表
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_03_cart_depth_cv.csv,Round 7 ★,CSV,3.6 KB,W3 CART 樹深度 2024-Q4 偏誤—變異曲線資料表
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_04_rf_importance_mdi_mda.csv,Round 7 ★,CSV,31.9 KB,W4 Random Forest MDI 與置換重要性 MDA 特徵排序表
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_05_grand_comparison_2025_oos.csv,Round 7 ★,CSV,23.0 KB,★ 15 模型 × RAW/+F5 × 借還雙端 2025 OOS 與 DM HAC 檢定總表
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_06_exante_60min_check.csv,Round 7 ★,CSV,13.2 KB,Round 7 全體正常營運站時 60 分鐘事前無低估驗證表
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_07_resilience_coldstart_shocks.csv,Round 7 ★,CSV,20.6 KB,Round 7 冷啟動 3 新站、臺科大真實分流與 20 站 TDX 3× 抗壓表
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_08_train_test_predictions_best.parquet,Round 7 ★,PARQUET,51.64 MB,Round 7 2024/2025 代表模型逐時預測儲存檔（Parquet）
+code/test,code/test/outputs_benchmark/ml_artifacts/ml_summary.json,Round 7 ★,JSON,3.5 KB,Round 7 課程 ML 混合實驗室核心摘要與 W11+W12 消融 JSON
+code/test,code/test/outputs_benchmark/ntu_course_ml_hybrid_benchmark.ipynb,Round 7 ★,IPYNB,4.56 MB,【課程標準審查版】課程全套 ML（W1–W12）獨立 vs. 混合 P3 殘差 15 模型對決 Notebook
+code/test,code/test/outputs_benchmark/ntu_external_shock_resilience_lab.ipynb,Round 6 ★,IPYNB,3.49 MB,【課程標準審查版】外部衝擊韌性與 TDX 遙測抗毒實驗室 Notebook（產出總冠軍 P3+F5）
 code/test,code/test/outputs_benchmark/ntu_parsimonious_behavioral_audit.ipynb,Round 5 ★,IPYNB,3.09 MB,【課程標準審查版】對抗式第一性原理極簡審查 Notebook（產出極簡骨架 P3）
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_00_2024q4_tuning.csv,Round 6 ★,CSV,16.2 KB,純 2024 Q4 內部時序驗證網格（62 組階層/防毒/CUSUM 超參數挑選紀錄）
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_01_baseline_2025_oos.csv,Round 6 ★,CSV,7.3 KB,★ 2025 共同站常態 OOS 評比表（F0–F5b + G3–G5 vs M16；F5 反超 M17！）
-code/test,code/test/outputs_benchmark/shock_artifacts/shock_02_exante_60min_all_normalop.csv,Round 6 ★,CSV,3.9 KB,"全部 992,588 正常營運站時（含 exp=0）60 分鐘事前無低估驗證表"
-code/test,code/test/outputs_benchmark/shock_artifacts/shock_F6_neighbor_competition_audit.csv,Round 6 ★,CSV,0.9 KB,靜態 250m 鄰站數 F6 共線性翻正（+1.34/+1.53）與證偽稽核表
-code/test,code/test/outputs_benchmark/shock_artifacts/shock_S1a_coldstart_trajectory.csv,Round 6 ★,CSV,23.0 KB,S1a：2025 兩座全新冷啟動站點分階段學習收斂軌跡（Day1→15+）
+code/test,code/test/outputs_benchmark/shock_artifacts/shock_02_exante_60min_all_normalop.csv,Round 6 ★,CSV,3.9 KB,"全部 1,009,440 正常營運站時（含 exp=0）60 分鐘事前無低估驗證表"
+code/test,code/test/outputs_benchmark/shock_artifacts/shock_F6_neighbor_competition_audit.csv,Round 6 ★,CSV,1.0 KB,靜態 250m 鄰站數 F6 共線性翻正（+1.34/+1.54）與證偽稽核表
+code/test,code/test/outputs_benchmark/shock_artifacts/shock_S1a_coldstart_trajectory.csv,Round 6 ★,CSV,35.7 KB,S1a：2025 三座全新冷啟動站點分階段學習收斂軌跡（Day1→15+）
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_S1b_ntust_daily_trajectory.csv,Round 6 ★,CSV,49.7 KB,S1b：臺科大側門 500101025 逐日真實/預測比值追蹤時間序列
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_S1b_real_cannibalization.csv,Round 6 ★,CSV,4.4 KB,S1b：臺科大側門 500101025 與周邊站真實新站分流壓測與復原天數表
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_S2a_real_closure_spillover.csv,Round 6 ★,CSV,4.4 KB,S2a：真實封站事件（和平東路90號 57 天 → 國北教大等）鄰站外溢復原表
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_S2b_synth_closure_spillover.csv,Round 6 ★,CSV,4.8 KB,S2b：合成樞紐封站（公館2號出口 / 共同教室北側，21 天 70% 轉移）外溢表
-code/test,code/test/outputs_benchmark/shock_artifacts/shock_S3_external_node_pruning.csv,Round 6 ★,CSV,2.6 KB,S3：零重訓移除 13 座外圍樞紐（留 105 核心站）數值不變性驗證表
+code/test,code/test/outputs_benchmark/shock_artifacts/shock_S3_external_node_pruning.csv,Round 6 ★,CSV,2.6 KB,S3：零重訓移除 13 座外圍樞紐（留 107 核心站）數值不變性驗證表
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_S4a_real_tdx_sparse_blackout.csv,Round 6 ★,CSV,6.0 KB,S4a：真實 TDX 稀疏／大面積斷訊切片抗壓評估表
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_S4b_synth_telemetry_poisoning.csv,Round 6 ★,CSV,14.9 KB,S4b：合成 TDX 毒化（0×/0.5×/3×；單站與 20 站同步）次日與 7 日污染表
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_S5_acute_persistent_repeal.csv,Round 6 ★,CSV,9.3 KB,S5：急性 5 日突變、30 日持久衝擊與 7/1・9/15 政策永久取消綜合壓測表
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_graveyard_eliminated.csv,Round 6 ★,CSV,1.9 KB,★ Round 6：6 個外部衝擊／濾波失敗構想墓園（含 F6/F2/G3/G4/G5/M16開關）
 code/test,code/test/outputs_benchmark/shock_artifacts/shock_summary.json,Round 6 ★,JSON,6.1 KB,Round 6 外部衝擊與 TDX 韌性實驗室總結索引 JSON
-code/test,code/test/outputs_benchmark/shock_resilience_engine.py,Round 6 ★,PY,75.7 KB,外部衝擊 S1–S5 壓測、F0–F5b 階層防毒濾波器與 F6 證偽核心引擎
+code/test,code/test/outputs_benchmark/shock_resilience_engine.py,Round 6 ★,PY,75.8 KB,外部衝擊 S1–S5 壓測、F0–F5b 階層防毒濾波器與 F6 證偽核心引擎
 code/test,code/test/outputs_benchmark/stage1_single_factor_isolation.csv,Round 2,CSV,10.9 KB,Stage 1：28 組單一因子隔離實驗 2025 OOS 邊際貢獻表
-code/test,code/test/outputs_benchmark/stage2_heterogeneity_forensics.csv,Round 2,CSV,6.3 KB,Stage 2：118 站跨站異質性法醫指標（I²、τ、Moran's I）
-code/test,code/test/outputs_benchmark/stage3_0_2024_only_cv_selection.csv,Round 2,CSV,3.9 KB,Stage 3.0：純 2024 Q4 內部時序驗證超參數與 M17 權重選擇紀錄
-code/test,code/test/outputs_benchmark/stage3_leaderboard_2025_causal14d.csv,Round 2–3,CSV,12.5 KB,Stage 3：M01–M17 × 借還 36 組模型 2025 Causal14D 線上排行榜
+code/test,code/test/outputs_benchmark/stage2_heterogeneity_forensics.csv,Round 2,CSV,6.3 KB,Stage 2：120 共同站跨站異質性法醫指標（I²、τ、Moran's I）
+code/test,code/test/outputs_benchmark/stage3_0_2024_only_cv_selection.csv,Round 2,CSV,3.8 KB,Stage 3.0：純 2024 Q4 內部時序驗證超參數與 M17 權重選擇紀錄
+code/test,code/test/outputs_benchmark/stage3_leaderboard_2025_causal14d.csv,Round 2–3,CSV,12.6 KB,Stage 3：M01–M17 × 借還 36 組模型 2025 Causal14D 線上排行榜
 code/test,code/test/outputs_benchmark/stage3_leaderboard_2025_raw.csv,Round 2–3,CSV,12.3 KB,Stage 3：M01–M17 × 借還 36 組模型 2025 RAW 完整排行榜
 code/test,code/test/outputs_benchmark/stage4_apples_to_apples_ablation.csv,Round 2–3,CSV,4.3 KB,Stage 4：同基準控變逐步消融表（A1 全域 → A6 雙圖）
 code/test,code/test/outputs_benchmark/stage5_champion_m16_core_coefs.csv,Round 2–3,CSV,3.6 KB,Stage 5：M16 雙圖冠軍核心全域係數表
-code/test,code/test/outputs_benchmark/stage5_cold_start_2025_new_stations.csv,Round 2–3,CSV,0.5 KB,Stage 5：2025 兩座新站冷啟動外推實測表（M16 vs M15b）
+code/test,code/test/outputs_benchmark/stage5_cold_start_2025_new_stations.csv,Round 2–3,CSV,0.5 KB,Stage 5：2025 三座新站冷啟動外推實測表（M16 vs M15b）
 code/test,code/test/outputs_benchmark/stage5_ex_ante_60min_verification.csv,Round 2–3,CSV,0.4 KB,Stage 5：還車 60 分鐘滿暴露事前預測驗證表（M02/M16/M15b）
 code/test,code/test/outputs_benchmark/swarm_artifacts/battle_AB_cv_c14_audit.csv,Round 5 ★,CSV,20.7 KB,Battle A–B：2024-Only 內部 CV 與 C14 雙重稽核表
-code/test,code/test/outputs_benchmark/swarm_artifacts/battle_A_weather.csv,Round 5 ★,CSV,27.1 KB,Battle A：降雨動態與溫濕函數對決完整結果表
-code/test,code/test/outputs_benchmark/swarm_artifacts/battle_B_rhythm_events.csv,Round 5 ★,CSV,15.3 KB,Battle B：傅立葉校園節律與活動消融完整結果表
+code/test,code/test/outputs_benchmark/swarm_artifacts/battle_A_weather.csv,Round 5 ★,CSV,29.2 KB,Battle A：降雨動態與溫濕函數對決完整結果表
+code/test,code/test/outputs_benchmark/swarm_artifacts/battle_B_rhythm_events.csv,Round 5 ★,CSV,16.5 KB,Battle B：傅立葉校園節律與活動消融完整結果表
 code/test,code/test/outputs_benchmark/swarm_artifacts/battle_C_spatial.csv,Round 5 ★,CSV,19.9 KB,Battle C：低秩雙線性 vs 雙圖拉普拉斯 vs 純 Ridge 空間對決表
-code/test,code/test/outputs_benchmark/swarm_artifacts/battle_D1_policy_tournament.csv,Round 5 ★,CSV,12.7 KB,Battle D1：22 組政策函數 vs 零政策線上濾波競技場表
+code/test,code/test/outputs_benchmark/swarm_artifacts/battle_D1_policy_tournament.csv,Round 5 ★,CSV,12.6 KB,Battle D1：22 組政策函數 vs 零政策線上濾波競技場表
 code/test,code/test/outputs_benchmark/swarm_artifacts/battle_D2_policy_bounds.csv,Round 5 ★,CSV,2.0 KB,Battle D2：三層政策效應邊界（混淆估計 / 局部 RDD / 季節對齊 YoY DiD）
 code/test,code/test/outputs_benchmark/swarm_artifacts/battle_D2_repeal_resilience.csv,Round 5 ★,CSV,4.1 KB,Battle D2：政策驟然取消（7/1 與 9/15 兩情境）自癒天數與偏差壓測表
 code/test,code/test/outputs_benchmark/swarm_artifacts/battle_D2_weekly_event_study.csv,Round 5 ★,CSV,1.6 KB,Battle D2：2024-02-28 政策前後 17 週事件研究動態係數
-code/test,code/test/outputs_benchmark/swarm_artifacts/battle_E_cold_start_2025.csv,Round 5 ★,CSV,3.7 KB,Battle E：2025 兩座新站冷啟動實測比較表
-code/test,code/test/outputs_benchmark/swarm_artifacts/battle_E_exante_60min_all_normalop.csv,Round 5 ★,CSV,5.4 KB,"Battle E：全體 992,588 正常營運站時（含 exp=0）60 分鐘事前檢驗"
-code/test,code/test/outputs_benchmark/swarm_artifacts/battle_E_pareto_frontier.csv,Round 5 ★,CSV,13.1 KB,Battle E：帕累托效率梯隊（M02/M16/P0–P6）完整雙側評估表
+code/test,code/test/outputs_benchmark/swarm_artifacts/battle_E_cold_start_2025.csv,Round 5 ★,CSV,3.7 KB,Battle E：2025 三座新站冷啟動實測比較表
+code/test,code/test/outputs_benchmark/swarm_artifacts/battle_E_exante_60min_all_normalop.csv,Round 5 ★,CSV,5.4 KB,"Battle E：全體 1,009,440 正常營運站時（含 exp=0）60 分鐘事前檢驗"
+code/test,code/test/outputs_benchmark/swarm_artifacts/battle_E_pareto_frontier.csv,Round 5 ★,CSV,12.9 KB,Battle E：帕累托效率梯隊（M02/M16/P0–P6）完整雙側評估表
 code/test,code/test/outputs_benchmark/swarm_artifacts/battle_E_zero_fe_audit.csv,Round 5 ★,CSV,0.4 KB,Battle E：全年零交易 FE 群組下界微調稽核表
-code/test,code/test/outputs_benchmark/swarm_artifacts/champion_lowrank_U_stations.csv,Round 5 ★,CSV,19.6 KB,★ 冠軍資產：118 座站點秩 2 空間因子載荷矩陣 U
+code/test,code/test/outputs_benchmark/swarm_artifacts/champion_lowrank_U_stations.csv,Round 5 ★,CSV,19.8 KB,★ 冠軍資產：120 座共同站點秩 2 空間因子載荷矩陣 U
 code/test,code/test/outputs_benchmark/swarm_artifacts/champion_lowrank_V_shocks.csv,Round 5 ★,CSV,1.0 KB,★ 冠軍資產：8 大衝擊秩 2 響應矩陣 V
-code/test,code/test/outputs_benchmark/swarm_artifacts/champion_parsimonious_coefs.csv,Round 5 ★,CSV,6.2 KB,★ 冠軍資產：P3_LowRank2_NoPol 全域行為係數與倍率（可直接進論文與模擬器）
+code/test,code/test/outputs_benchmark/swarm_artifacts/champion_parsimonious_coefs.csv,Round 5 ★,CSV,4.6 KB,★ 冠軍資產：P3_LowRank2_NoPol 全域行為係數與倍率（可直接進論文與模擬器）
 code/test,code/test/outputs_benchmark/swarm_artifacts/cv_winners.json,Round 5 ★,JSON,0.5 KB,純 2024 CV 選出之各戰場勝出元件設定檔
 code/test,code/test/outputs_benchmark/swarm_artifacts/graveyard_eliminated_ideas.csv,Round 5 ★,CSV,6.0 KB,★ Round 5：23 個實證淘汰點子墓園（含淘汰數值依據）
 code/test,code/test/outputs_benchmark/swarm_artifacts/swarm_battle_summary.json,Round 5 ★,JSON,1.3 KB,Round 5 對抗審查核心指標與產物總索引 JSON
 code/test,code/test/outputs_benchmark/swarm_component_lab.py,Round 5 ★,PY,109.9 KB,五大元件戰場（Battle A–E）與政策取消反事實壓測完整引擎
 code/test,code/test/outputs_benchmark/temp_functional_form_benchmark.csv,Round 3,CSV,23.0 KB,20 種氣溫函數 × 借還 40 組壓測結果（含 5°C–39°C 倍率與寒流切片）
-code/test,code/test/outputs_benchmark/temp_power_grid_cv_sweep.csv,Round 3,CSV,14.5 KB,純 2024 氣溫冪次與有界超常態網格交叉驗證紀錄
+code/test,code/test/outputs_benchmark/temp_power_grid_cv_sweep.csv,Round 3,CSV,14.6 KB,純 2024 氣溫冪次與有界超常態網格交叉驗證紀錄
 code/test,code/test/temp_functional_form_benchmark.py,Round 3,PY,31.5 KB,20 種氣溫函數形式極端寒流/熱浪壓力測試腳本
 figures,figures/map/basemap_ntu_campus_highlighted.png,地圖基礎底圖,PNG,1.80 MB,無浮水印客製化 OpenStreetMap 向量底圖（2600×1772 px，全地圖共用 Mercator 投影）
 figures,figures/map/basemap_osm_clean_raw.png,地圖基礎底圖,PNG,2.76 MB,無浮水印客製化 OpenStreetMap 向量底圖（2600×1772 px，全地圖共用 Mercator 投影）
-figures,figures/map/map10_bike_network_dijkstra_vs_euclidean.pdf,Round 4 / 第 3 章,PDF,3.51 MB,Map 10：OSM 自行車真實路網 Dijkstra 最短路徑 vs 歐氏直線距離繞行係數對照圖
+figures,figures/map/map10_bike_network_dijkstra_vs_euclidean.pdf,Round 4 / 第 3 章,PDF,3.50 MB,Map 10：OSM 自行車真實路網 Dijkstra 最短路徑 vs 歐氏直線距離繞行係數對照圖
 figures,figures/map/map10_bike_network_dijkstra_vs_euclidean.png,Round 4 / 第 3 章,PNG,4.63 MB,Map 10：OSM 自行車真實路網 Dijkstra 最短路徑 vs 歐氏直線距離繞行係數對照圖
 figures,figures/map/map5_netflow_09.pdf,計畫書第 2 章,PDF,1.80 MB,Map 5：學期平日 09:00 尖峰站點淨流量「潮汐反轉」空間地圖（綠＝淨流入、紅＝淨流出）
 figures,figures/map/map5_netflow_09.png,計畫書第 2 章,PNG,1.92 MB,Map 5：學期平日 09:00 尖峰站點淨流量「潮汐反轉」空間地圖（綠＝淨流入、紅＝淨流出）
-figures,figures/map/map5_netflow_12.pdf,計畫書第 2 章,PDF,1.79 MB,Map 5：學期平日 12:00 尖峰站點淨流量「潮汐反轉」空間地圖（綠＝淨流入、紅＝淨流出）
+figures,figures/map/map5_netflow_12.pdf,計畫書第 2 章,PDF,1.80 MB,Map 5：學期平日 12:00 尖峰站點淨流量「潮汐反轉」空間地圖（綠＝淨流入、紅＝淨流出）
 figures,figures/map/map5_netflow_12.png,計畫書第 2 章,PNG,1.90 MB,Map 5：學期平日 12:00 尖峰站點淨流量「潮汐反轉」空間地圖（綠＝淨流入、紅＝淨流出）
 figures,figures/map/map5_netflow_17.pdf,計畫書第 2 章,PDF,1.80 MB,Map 5：學期平日 17:00 尖峰站點淨流量「潮汐反轉」空間地圖（綠＝淨流入、紅＝淨流出）
 figures,figures/map/map5_netflow_17.png,計畫書第 2 章,PNG,1.94 MB,Map 5：學期平日 17:00 尖峰站點淨流量「潮汐反轉」空間地圖（綠＝淨流入、紅＝淨流出）
 figures,figures/map/map7_truncation_09.pdf,計畫書第 2 章,PDF,1.80 MB,Map 7：學期平日 09:00 空站／滿站「單邊截斷風險」空間分布圖
-figures,figures/map/map7_truncation_09.png,計畫書第 2 章,PNG,2.09 MB,Map 7：學期平日 09:00 空站／滿站「單邊截斷風險」空間分布圖
+figures,figures/map/map7_truncation_09.png,計畫書第 2 章,PNG,2.10 MB,Map 7：學期平日 09:00 空站／滿站「單邊截斷風險」空間分布圖
 figures,figures/map/map7_truncation_12.pdf,計畫書第 2 章,PDF,1.80 MB,Map 7：學期平日 12:00 空站／滿站「單邊截斷風險」空間分布圖
 figures,figures/map/map7_truncation_12.png,計畫書第 2 章,PNG,2.04 MB,Map 7：學期平日 12:00 空站／滿站「單邊截斷風險」空間分布圖
 figures,figures/map/map7_truncation_17.pdf,計畫書第 2 章,PDF,1.80 MB,Map 7：學期平日 17:00 空站／滿站「單邊截斷風險」空間分布圖
@@ -107,15 +147,15 @@ figures,figures/map/map7_truncation_17.png,計畫書第 2 章,PNG,2.07 MB,Map 7�
 figures,figures/map/map8_spatial_kernel_heatmap.pdf,Round 4 / 第 3 章,PDF,3.05 MB,Map 8：零硬切割連續高斯空間核流量熱圖＋體育館場館核距離衰減曲線
 figures,figures/map/map8_spatial_kernel_heatmap.png,Round 4 / 第 3 章,PNG,3.58 MB,Map 8：零硬切割連續高斯空間核流量熱圖＋體育館場館核距離衰減曲線
 figures,figures/map/map9_dual_graph_Lgeo_vs_Lfunc.pdf,Round 4 / 第 3 章,PDF,2.77 MB,Map 9：雙圖拉普拉斯結構對照——左：地理擴散圖 L_geo vs 右：跨距同極性功能圖 L_func
-figures,figures/map/map9_dual_graph_Lgeo_vs_Lfunc.png,Round 4 / 第 3 章,PNG,4.08 MB,Map 9：雙圖拉普拉斯結構對照——左：地理擴散圖 L_geo vs 右：跨距同極性功能圖 L_func
-figures,figures/map/map_field_topology_capacity.pdf,計畫書第 2 章,PDF,1.86 MB,場域 120 站空間拓撲與車柱容量分布圖（校內核心 vs 公館外圍）
-figures,figures/map/map_field_topology_capacity.png,計畫書第 2 章,PNG,2.10 MB,場域 120 站空間拓撲與車柱容量分布圖（校內核心 vs 公館外圍）
+figures,figures/map/map9_dual_graph_Lgeo_vs_Lfunc.png,Round 4 / 第 3 章,PNG,4.09 MB,Map 9：雙圖拉普拉斯結構對照——左：地理擴散圖 L_geo vs 右：跨距同極性功能圖 L_func
+figures,figures/map/map_field_topology_capacity.pdf,計畫書第 2 章,PDF,1.86 MB,場域 123 站空間拓撲與車柱容量分布圖（校內核心 vs 公館外圍）
+figures,figures/map/map_field_topology_capacity.png,計畫書第 2 章,PNG,2.10 MB,場域 123 站空間拓撲與車柱容量分布圖（校內核心 vs 公館外圍）
 figures,figures/map/ntu_campus_boundary.geojson,地圖基礎底圖,GEOJSON,1.2 KB,臺大校總區邊界 GeoJSON 向量多邊形
 figures,figures/map/osm_pbf_cache/osm_z14_13722_7014.pbf,地圖快取,PBF,1018.0 KB,OpenFreeMap z14 OSM 向量圖磚本機離線快取（供底圖與路網重建）
 figures,figures/map/osm_pbf_cache/osm_z14_13722_7015.pbf,地圖快取,PBF,710.9 KB,OpenFreeMap z14 OSM 向量圖磚本機離線快取（供底圖與路網重建）
 figures,figures/map/osm_pbf_cache/osm_z14_13723_7014.pbf,地圖快取,PBF,923.5 KB,OpenFreeMap z14 OSM 向量圖磚本機離線快取（供底圖與路網重建）
 figures,figures/map/osm_pbf_cache/osm_z14_13723_7015.pbf,地圖快取,PBF,819.5 KB,OpenFreeMap z14 OSM 向量圖磚本機離線快取（供底圖與路網重建）
-figures,figures/map/plot_dual_graph_spatial_maps.py,Round 4 腳本,PY,29.6 KB,Map 8 與 Map 9 出版級空間地圖繪製腳本（同步輸出 PNG + PDF）
-figures,figures/map/plot_field_capacity_map.ipynb,地圖繪製 NB,IPYNB,2.84 MB,底圖與場域車柱容量圖（map_field_topology_capacity）繪製 Notebook
-figures,figures/map/plot_netflow_tidal_map.ipynb,地圖繪製 NB,IPYNB,7.72 MB,Map 5 潮汐反轉淨流量地圖（09/12/17 時）繪製 Notebook
-figures,figures/map/plot_truncation_risk_map.ipynb,地圖繪製 NB,IPYNB,8.31 MB,Map 7 空滿站單邊截斷風險地圖（09/12/17 時）繪製 Notebook
+figures,figures/map/plot_dual_graph_spatial_maps.py,Round 4 腳本,PY,30.4 KB,Map 8 與 Map 9 出版級空間地圖繪製腳本（同步輸出 PNG + PDF）
+figures,figures/map/plot_field_capacity_map.ipynb,地圖繪製 NB,IPYNB,2.85 MB,底圖與場域車柱容量圖（map_field_topology_capacity）繪製 Notebook
+figures,figures/map/plot_netflow_tidal_map.ipynb,地圖繪製 NB,IPYNB,7.73 MB,Map 5 潮汐反轉淨流量地圖（09/12/17 時）繪製 Notebook
+figures,figures/map/plot_truncation_risk_map.ipynb,地圖繪製 NB,IPYNB,8.33 MB,Map 7 空滿站單邊截斷風險地圖（09/12/17 時）繪製 Notebook

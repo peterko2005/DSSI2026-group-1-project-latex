@@ -1,0 +1,161 @@
+{
+  "n_stations_total": 123,
+  "n_stations_stn_features": 123,
+  "sides": {
+    "Rent Y+": {
+      "n_stations_common_2024": 120,
+      "R6_parity_abs_diff": 5.551115123125783e-17,
+      "top15_bottleneck_sids": [
+        "500119080",
+        "500119063",
+        "500119065",
+        "500119060",
+        "500119056",
+        "500119043",
+        "500101042",
+        "500119061",
+        "500119007",
+        "500101001",
+        "500101002",
+        "500106003",
+        "500119062",
+        "500101021",
+        "500101018"
+      ],
+      "top15_bottleneck_names": [
+        "臺大小小福西南側",
+        "臺大第二行政大樓南側",
+        "臺大二號館",
+        "臺大共同教室東南側",
+        "臺大農化新館西側",
+        "臺大男八舍東側",
+        "基隆長興路口東側",
+        "臺大鹿鳴堂東側",
+        "臺大水源修齊會館",
+        "捷運科技大樓站",
+        "復興南路二段273號前",
+        "捷運公館站(1號出口)",
+        "臺大公館停車場西北側",
+        "銘傳國小側門",
+        "溫州公園"
+      ],
+      "P3F5_EXP_TROUGH_Trough_wRMSE": 0.224132,
+      "P3F5_CONST_60_AllOp_MSE_Y": 30.9724,
+      "P3F5_EXP_TROUGH_AllOp_MSE_Y": 80.6547,
+      "P3F5_EXP_EMPTY_ONLY_AllOp_MSE_Y": 44.684,
+      "P3F5_CONST_60_Bottleneck_Uncens_Bias_pct": -1.234,
+      "P3F5_EXP_TROUGH_Bottleneck_Uncens_Bias_pct": 24.361,
+      "P3F5_EXP_EMPTY_ONLY_Bottleneck_Uncens_Bias_pct": 4.342,
+      "elapsed_sec": 830.4
+    },
+    "Return Y-": {
+      "n_stations_common_2024": 120,
+      "R6_parity_abs_diff": 0.0,
+      "top15_bottleneck_sids": [
+        "500101018",
+        "500119085",
+        "500119083",
+        "500101012",
+        "500119053",
+        "500119072",
+        "500101013",
+        "500101021",
+        "500106004",
+        "500101016",
+        "500119066",
+        "500119050",
+        "500101014",
+        "500101010",
+        "500119052"
+      ],
+      "top15_bottleneck_names": [
+        "溫州公園",
+        "臺大電機二館東南側",
+        "臺大新生教室南側",
+        "辛亥路一段30號前",
+        "臺大天文數學館南側",
+        "臺大原分所北側",
+        "和平復興路口西北側",
+        "銘傳國小側門",
+        "捷運公館站(4號出口)",
+        "羅斯福路三段245號前",
+        "臺大凝態館南側",
+        "臺大小福樓東側",
+        "羅斯福路三段311號前",
+        "新生南路三段82號前",
+        "臺大工綜館南側"
+      ],
+      "P3F5_EXP_TROUGH_Trough_wRMSE": 0.097235,
+      "P3F5_CONST_60_AllOp_MSE_Y": 26.1195,
+      "P3F5_EXP_TROUGH_AllOp_MSE_Y": 31.2943,
+      "P3F5_EXP_EMPTY_ONLY_AllOp_MSE_Y": 31.2943,
+      "P3F5_CONST_60_Bottleneck_Uncens_Bias_pct": -2.187,
+      "P3F5_EXP_TROUGH_Bottleneck_Uncens_Bias_pct": 8.595,
+      "P3F5_EXP_EMPTY_ONLY_Bottleneck_Uncens_Bias_pct": 8.595,
+      "elapsed_sec": 862.1
+    }
+  },
+  "regime_sample_sizes": {
+    "Rent Y+": {
+      "TR24_EXP_TROUGH_N": 767217,
+      "TR24_CONST_60_N": 939017,
+      "TR24_EXP_EMPTY_ONLY_N": 889715,
+      "TE25_ALL_NORMALOP_N": 1009440,
+      "TE25_EXP_TROUGH_VALID_N": 756334,
+      "TE25_EXP_EMPTY_VALID_N": 968093
+    },
+    "Return Y-": {
+      "TR24_EXP_TROUGH_N": 928643,
+      "TR24_CONST_60_N": 939017,
+      "TR24_EXP_EMPTY_ONLY_N": 928643,
+      "TE25_ALL_NORMALOP_N": 1009440,
+      "TE25_EXP_TROUGH_VALID_N": 1004932,
+      "TE25_EXP_EMPTY_VALID_N": 1004932
+    }
+  },
+  "arena_d_summary": {
+    "Oracle_True_Uncensored": {
+      "mean_abs_stock_error_bikes": 0.0,
+      "mean_signed_stock_error_bikes": 0.0,
+      "mean_realized_unmet_h": 0.8015,
+      "mean_regret_vs_oracle_h": 0.0,
+      "mean_type2_SL_pct": 97.706
+    },
+    "CONST_60": {
+      "mean_abs_stock_error_bikes": 2.114,
+      "mean_signed_stock_error_bikes": 0.171,
+      "mean_realized_unmet_h": 1.0997,
+      "mean_regret_vs_oracle_h": 0.2983,
+      "mean_type2_SL_pct": 96.947
+    },
+    "EXP_TROUGH": {
+      "mean_abs_stock_error_bikes": 4.6,
+      "mean_signed_stock_error_bikes": 3.686,
+      "mean_realized_unmet_h": 2.1028,
+      "mean_regret_vs_oracle_h": 1.3013,
+      "mean_type2_SL_pct": 92.052
+    },
+    "EXP_EMPTY_ONLY": {
+      "mean_abs_stock_error_bikes": 4.171,
+      "mean_signed_stock_error_bikes": 2.171,
+      "mean_realized_unmet_h": 2.0449,
+      "mean_regret_vs_oracle_h": 1.2434,
+      "mean_type2_SL_pct": 93.091
+    }
+  },
+  "total_elapsed_sec": 1699.8,
+  "artifacts": [
+    "exp_01_all_models_4arenas_2025_oos.csv",
+    "exp_02_bottleneck_uncensored_proof.csv",
+    "exp_03_queue_waterlevel_impact.csv",
+    "exp_04_tdx_sparsity_q1_vs_q2q4_forensics.csv",
+    "exp_05_60min_exante_audit.csv",
+    "exp_06_train_test_predictions_key.parquet",
+    "exp_07_lookahead_bias_proof.csv",
+    "exp_08_3cond_phantom_empty_cliff.csv",
+    "exp_09_3cond_station_peak_recurrence.csv",
+    "exp_10_6regime_comparison_2025_oos.csv",
+    "exp_10b_6regime_bottleneck_and_ode.csv",
+    "exp_summary.json"
+  ]
+}

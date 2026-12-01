@@ -2049,10 +2049,11 @@ def run_battle_E(
 def _pack_pareto_row(
     nm: str, side: str, K: int, G: int,
     m_tr: dict, m_raw: dict, m_c14: dict, m_pg: dict, m_cold: dict, desc: str,
+    m16_k_ref: int = 1659,
 ) -> dict[str, Any]:
     return {
         "side": side, "model": nm, "K": K, "G": G,
-        "K_reduction_vs_M16_pct": (1.0 - K / 1635.0) * 100.0,
+        "K_reduction_vs_M16_pct": (1.0 - K / float(m16_k_ref)) * 100.0,
         "TR24_wRMSE": m_tr["wRMSE_rate"], "TR24_MSE_cnt": m_tr["MSE_count"], "TR24_MAE_cnt": m_tr["MAE_count"],
         "TR24_wR2": m_tr["wR2_rate"], "TR24_PoisDev": m_tr["Pois_Dev"],
         "TE25_RAW_wRMSE": m_raw["wRMSE_rate"], "TE25_RAW_wMAE": m_raw["wMAE_rate"],

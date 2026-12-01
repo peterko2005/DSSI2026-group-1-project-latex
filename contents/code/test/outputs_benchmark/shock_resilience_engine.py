@@ -1007,12 +1007,13 @@ def main() -> None:
             print(f"    {mode:30s} wRMSE={r_last['TE25_wRMSE']:.5f} MSE={r_last['TE25_MSE_cnt']:.2f} MAE={r_last['TE25_MAE_cnt']:.3f} Bias={r_last['TE25_Bias_pct']:+.2f}%")
 
         # ---- 2. SHOCK S1: STATION ADDITION (S1a Cold-Start + S1b NTUST Cannibalization) ----
-        # S1a: Run filters on tens_all (120 stations) so 2 cold-start stations get online Day 2+ learning!
+        # S1a: Run filters on tens_all (123 stations) so all 3 cold-start stations get online Day 2+ learning!
         for mode in main_filters:
             prm = tuned_prm.get(mode, {})
             p_all_m, out_all = apply_filter_to_rates(tens_all, pred_25_all_raw, mode, prm)
             for c_sid, c_name, open_dt in [
                 ("500119097", "臺大人文館", "2025-02-04"),
+                ("500101266", "臺科大側門(基隆路四段73巷)", "2025-09-26"),
                 ("500101265", "羅斯福路三段283巷", "2025-10-10"),
             ]:
                 cm = (te25_all_valid["station_id"] == c_sid).to_numpy()
@@ -1354,7 +1355,7 @@ def main() -> None:
     pd.DataFrame(graveyard_rows).to_csv(SHOCK_DIR / "shock_graveyard_eliminated.csv", index=False)
 
     summary = {
-        "base_backbone": "P3_LowRank2_NoPol (K=288, hl=60d, zero_fe_floor=1e-4)",
+        "base_backbone": f"P3_LowRank2_NoPol (K={K_p3}, hl=60d, zero_fe_floor=1e-4)",
         "tuning_split": "Strict 2024-only CV (Train <= 2024-09-30 -> Val 2024 Q4 real blackouts + synthetic Q4 glitches; ZERO 2025 leakage)",
         "tuned_params": tuned_params_all,
         "elapsed_sec": round(time.perf_counter() - t0, 1),

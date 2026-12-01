@@ -250,7 +250,7 @@ def render_map8_spatial_kernel_heatmap(stn: pd.DataFrame, meta) -> None:
 
     # --- Concentric Distance-Decay Circles B: Representative Station L_geo (sigma = 320m) ---
     # Pick MRT Tech Bldg (upper-right) so rings NEVER collide with Sports Center rings!
-    tech = stn[stn["name"] == "捷運科技大樓站"].iloc[0]
+    tech = stn[stn["name"].str.startswith("捷運科技大樓站")].iloc[0]
     navy = "#1a3c87"
     for r_m, ls, lw, lbl, ang_deg in [
         (160, "-", 1.30, "0.5σ = 160m (W=0.88)", 35),
@@ -276,7 +276,7 @@ def render_map8_spatial_kernel_heatmap(stn: pd.DataFrame, meta) -> None:
         zorder=8.0,
     )
 
-    # --- Plot all 120 real YouBike stations ---
+    # --- Plot all 123 real YouBike stations ---
     sizes = 10.0 + 38.0 * np.sqrt(stn["daily_flow"].to_numpy() / max(stn["daily_flow"].max(), 1.0))
     ax.scatter(
         stn["px"], stn["py"], s=sizes,
@@ -287,20 +287,21 @@ def render_map8_spatial_kernel_heatmap(stn: pd.DataFrame, meta) -> None:
         facecolor="#b71c1c", edgecolor="none", alpha=0.95, zorder=6.2,
     )
 
-    # Clean labels for key demand peaks
+    # Clean labels for key demand peaks (dynamically formatted from panel daily_flow)
     hub_labels = [
-        ("捷運公館站(2號出口)", "捷運公館站 (2,989 輛/日)", (-235, 72)),
-        ("臺大第一活動中心西南側", "第一活動中心 (1,126/日)", (75, -42)),
-        ("臺大小福樓東側", "小福樓 (839/日)", (-135, -48)),
-        ("臺大社科院西側", "社科院 (689/日)", (65, -24)),
+        ("捷運公館站(2號出口)", "捷運公館站 ({flow:,} 輛/日)", (-235, 72)),
+        ("臺大第一活動中心西南側", "第一活動中心 ({flow:,}/日)", (75, -42)),
+        ("臺大小福樓東側", "小福樓 ({flow:,}/日)", (-135, -48)),
+        ("臺大社科院西側", "社科院 ({flow:,}/日)", (65, -24)),
         ("臺大男一舍前", "男一舍／長興宿舍群", (58, 42)),
-        ("臺灣科技大學後門", "臺科大後門 (1,011/日)", (-255, -70)),
+        ("臺灣科技大學後門", "臺科大後門 ({flow:,}/日)", (-255, -70)),
     ]
-    for st_name, txt, (dx, dy) in hub_labels:
+    for st_name, fmt, (dx, dy) in hub_labels:
         m = stn[stn["name"] == st_name]
         if len(m) == 0:
             continue
         r = m.iloc[0]
+        txt = fmt.format(flow=int(round(r["daily_flow"])))
         ax.annotate(
             txt, xy=(r["px"], r["py"]), xytext=(r["px"] + dx, r["py"] + dy),
             fontsize=6.9, fontweight="bold", color="#260c0c",
@@ -310,10 +311,11 @@ def render_map8_spatial_kernel_heatmap(stn: pd.DataFrame, meta) -> None:
         )
 
     # --- Title banner (top-left clean frosted card) ---
+    n_stn = len(stn)
     ax.text(
         42, 42,
         "臺大 YouBike 2.0 連續空間高斯核流量熱成像與距離衰減場（M16 模型空間設計視覺化）\n"
-        "零人工硬切割：120 座站點各自作為高斯中心疊加連續需求高度場 H(x)，並以徑向衰減權重刻畫地標外溢與鄰站平滑",
+        f"零人工硬切割：{n_stn} 座站點各自作為高斯中心疊加連續需求高度場 H(x)，並以徑向衰減權重刻畫地標外溢與鄰站平滑",
         fontsize=9.2, fontweight="bold", color="#1b1b1b", va="top", ha="left",
         bbox=dict(boxstyle="round,pad=0.52", fc=(1, 1, 1, 0.93), ec="#444444", lw=1.0),
         zorder=9.0,
@@ -351,7 +353,7 @@ def render_map8_spatial_kernel_heatmap(stn: pd.DataFrame, meta) -> None:
         sp.set_linewidth(0.8)
     cax_bg.text(
         0.5, 0.80,
-        "連續空間核流量高度場 H(x)（輛／日，120 站高斯疊加）",
+        f"連續空間核流量高度場 H(x)（輛／日，{n_stn} 站高斯疊加）",
         ha="center", va="center", fontsize=7.4, fontweight="bold", color="#222222", transform=cax_bg.transAxes,
     )
     cax = fig.add_axes([0.715, 0.072, 0.242, 0.028])
@@ -539,7 +541,7 @@ def render_map9_dual_graph_comparison(stn: pd.DataFrame, meta) -> None:
             )
             axR.add_patch(arc)
 
-    # Plot all 120 stations colored continuously by real tidal polarity!
+    # Plot all 123 stations colored continuously by real tidal polarity!
     node_cols = tid_cmap(tid_norm(tid))
     axR.scatter(pxs, pys, s=sz * 1.15, facecolor=node_cols, edgecolor="#222222", lw=0.85, zorder=5.5)
 
@@ -569,7 +571,7 @@ def render_map9_dual_graph_comparison(stn: pd.DataFrame, meta) -> None:
         ("捷運科技大樓站", "捷運科技大樓站\n(跨距離連公館/宿舍)", "#b71c1c", (-470, -60)),
         ("臺大第一活動中心西南側", "第一活動中心／教學群\n(早尖峰還入型)", "#0d47a1", (160, 120)),
     ]:
-        m = stn[stn["name"] == st_name]
+        m = stn[stn["name"].str.startswith(st_name)]
         if len(m) > 0:
             r = m.iloc[0]
             axR.annotate(
@@ -608,6 +610,17 @@ def render_map9_dual_graph_comparison(stn: pd.DataFrame, meta) -> None:
     print(f"Saved {out_png.name} ({Image.open(out_png).size}) & {out_pdf.name}")
 
 
+def render_map10_from_derived(stn: pd.DataFrame) -> None:
+    """Render map10_bike_network_dijkstra_vs_euclidean.png/.pdf for all 123 stations."""
+    import bike_network_distance_benchmark as bndb
+
+    G, meta = bndb.build_human_cyclist_graph(stn)
+    d_net, _lm_net, snap_info = bndb.compute_dijkstra_distances(G, meta, stn)
+    lat, lon = stn["PositionLat"].to_numpy(), stn["PositionLon"].to_numpy()
+    d_eucl = be.haversine_m(lat[:, None], lon[:, None], lat[None, :], lon[None, :])
+    bndb.render_map10_human_cyclist(G, meta, stn, d_eucl, d_net, snap_info)
+
+
 def main() -> None:
     chosen = setup_cjk_font()
     print(f"Font: {chosen}")
@@ -615,7 +628,8 @@ def main() -> None:
     print(f"Loaded {len(stn)} stations, canvas={meta[0]}x{meta[1]}px, m/px={meta[2]:.4f}")
     render_map8_spatial_kernel_heatmap(stn, meta)
     render_map9_dual_graph_comparison(stn, meta)
-    print("All Dual-Graph spatial visualization maps rendered cleanly!")
+    render_map10_from_derived(stn)
+    print("All Dual-Graph & Human-Cyclist spatial visualization maps (map8/9/10) rendered cleanly!")
 
 
 if __name__ == "__main__":

@@ -24,6 +24,7 @@ as 3-4 separate unlinked parallel lines: left sidewalk + road lanes + right side
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -87,7 +88,7 @@ def _load_campus_polygon_m(ll_to_xy_m) -> Polygon:
     return Polygon(pts).buffer(0)
 
 
-def build_human_cyclist_graph(stn: pd.DataFrame) -> tuple[nx.Graph, dict]:
+def build_human_cyclist_graph(stn: pd.DataFrame, apply_human_fusion: bool = True) -> tuple[nx.Graph, dict]:
     t0 = time.perf_counter()
     lat_ref = float(stn["PositionLat"].mean())
     lon_ref = float(stn["PositionLon"].mean())
@@ -243,44 +244,45 @@ def build_human_cyclist_graph(stn: pd.DataFrame) -> tuple[nx.Graph, dict]:
     added_street_fuse = 0
     added_cw_cross = 0
 
-    # Query all candidate pairs within 34m
-    pairs = tree.query_pairs(r=34.0, output_type="ndarray")
-    for i, j in pairs:
-        u, v = nodes[i], nodes[j]
-        if G.has_edge(u, v):
-            continue
-        d = math.hypot(u[0] - v[0], u[1] - v[1])
-        if d < 1.0:
-            continue
+    # Query all candidate pairs within 34m (only in V2 human-cyclist fusion mode!)
+    if apply_human_fusion:
+        pairs = tree.query_pairs(r=34.0, output_type="ndarray")
+        for i, j in pairs:
+            u, v = nodes[i], nodes[j]
+            if G.has_edge(u, v):
+                continue
+            d = math.hypot(u[0] - v[0], u[1] - v[1])
+            if d < 1.0:
+                continue
 
-        # Rule A: BOTH strictly inside NTU campus -> Cyclist paradise!
-        # Can freely cross wide campus avenues / sidewalks / plazas up to 34m unless blocked by a building/lake!
-        if in_campus_strict[i] and in_campus_strict[j]:
-            if d <= 34.0 and not segment_blocked_by_building(u, v):
+            # Rule A: BOTH strictly inside NTU campus -> Cyclist paradise!
+            # Can freely cross wide campus avenues / sidewalks / plazas up to 34m unless blocked by a building/lake!
+            if in_campus_strict[i] and in_campus_strict[j]:
+                if d <= 34.0 and not segment_blocked_by_building(u, v):
+                    G.add_edge(u, v, weight=d)
+                    added_campus_cross += 1
+                continue
+
+            # Rule B: DO NOT jump across the NTU campus perimeter wall (one inside, one outside)!
+            # Only actual OSM gate roads already in G connect inside <-> outside.
+            if in_campus[i] != in_campus[j]:
+                # Allow tiny <= 10m sidewalk-to-gate-road snap ONLY if not blocked by building AND already near an existing gate
+                continue
+
+            # Rule C: BOTH outside NTU campus
+            # 1) Same-side sidewalk/road fusion (<= 16m, NOT crossing a major arterial median, NOT through building)
+            if d <= 16.0 and not segment_blocked_by_building(u, v) and not segment_crosses_arterial(u, v):
                 G.add_edge(u, v, weight=d)
-                added_campus_cross += 1
-            continue
-
-        # Rule B: DO NOT jump across the NTU campus perimeter wall (one inside, one outside)!
-        # Only actual OSM gate roads already in G connect inside <-> outside.
-        if in_campus[i] != in_campus[j]:
-            # Allow tiny <= 10m sidewalk-to-gate-road snap ONLY if not blocked by building AND already near an existing gate
-            continue
-
-        # Rule C: BOTH outside NTU campus
-        # 1) Same-side sidewalk/road fusion (<= 16m, NOT crossing a major arterial median, NOT through building)
-        if d <= 16.0 and not segment_blocked_by_building(u, v) and not segment_crosses_arterial(u, v):
-            G.add_edge(u, v, weight=d)
-            added_street_fuse += 1
-        # 2) At real arterial intersections/crosswalks (within 26m of a crosswalk hub, <= 34m crossing, building-free):
-        #    humans cross at traffic-light crosswalks (e.g., Gongguan MRT Exit 3 <-> Exit 1)!
-        elif cw_tree is not None and d <= 34.0:
-            mid = [0.5 * (u[0] + v[0]), 0.5 * (u[1] + v[1])]
-            dcw, _ = cw_tree.query(mid)
-            if dcw <= 28.0 and not segment_blocked_by_building(u, v):
-                # Add modest traffic-light crossing impedance (+15m equivalent) for off-campus arterial crosswalk
-                G.add_edge(u, v, weight=d + 15.0)
-                added_cw_cross += 1
+                added_street_fuse += 1
+            # 2) At real arterial intersections/crosswalks (within 26m of a crosswalk hub, <= 34m crossing, building-free):
+            #    humans cross at traffic-light crosswalks (e.g., Gongguan MRT Exit 3 <-> Exit 1)!
+            elif cw_tree is not None and d <= 34.0:
+                mid = [0.5 * (u[0] + v[0]), 0.5 * (u[1] + v[1])]
+                dcw, _ = cw_tree.query(mid)
+                if dcw <= 28.0 and not segment_blocked_by_building(u, v):
+                    # Add modest traffic-light crossing impedance (+15m equivalent) for off-campus arterial crosswalk
+                    G.add_edge(u, v, weight=d + 15.0)
+                    added_cw_cross += 1
 
     # Stitch any remaining disconnected tiny fragments within 12m (building-free, same side of campus wall)
     comps = sorted(nx.connected_components(G), key=len, reverse=True)
@@ -422,9 +424,11 @@ def run_m16_variant(
         est, "M16_CHAMPION_DualGraph_QMLE", stn_use, station_order,
         L_geo=L_geo_use, L_func=L_func, lam_ridge=150.0, lam_lap=600.0,
     )
+    t_fit = time.perf_counter()
     th, psi, _, ll_tr, _ = be.fit_penalized_glm_fe_core(
         y, X_tr, off, g_idx, G_fe, 0.0, Z=Z, P_theta=P_theta, obs_w=obs_w, max_iter=35, tol=1e-7
     )
+    fit_sec = round(time.perf_counter() - t_fit, 2)
     psi_map = dict(zip(fe_cats, psi))
     global_fb = math.log(max(tr[yc].sum(), 1e-6) / max(tr[ec].sum(), 1e-6))
 
@@ -495,13 +499,17 @@ def run_m16_variant(
     return (
         {
             "side": side, "variant": variant_name,
+            "sec": fit_sec, "ll_train_w": float(ll_tr),
             "RAW_wRMSE": m_raw["wRMSE_rate"], "RAW_wR2": m_raw["wR2_rate"],
+            "RAW_PoisDev": m_raw["Pois_Dev"],
             "RAW_Event_wRMSE": m_raw["Event_wRMSE"], "RAW_Rain_wRMSE": m_raw["Rain_wRMSE"],
+            "RAW_Peak_wRMSE": m_raw["Peak_wRMSE"],
             "C14_wRMSE": m_c14["wRMSE_rate"], "C14_wR2": m_c14["wR2_rate"],
         },
         {
             "side": side, "variant": variant_name,
             "COLD_RAW_wRMSE": mc_raw["wRMSE_rate"], "COLD_RAW_wR2": mc_raw["wR2_rate"],
+            "COLD_RAW_Bias_pct": mc_raw["Bias_pct"],
             "COLD_C14_wRMSE": mc_c14["wRMSE_rate"], "COLD_C14_wR2": mc_c14["wR2_rate"],
         },
     )
@@ -624,6 +632,7 @@ def render_map10_human_cyclist(G, meta, stn, d_eucl, d_net, snap_info) -> None:
     for c_sid, c_lbl, (dx, dy) in [
         ("500119097", "2025 新站：臺大人文館", (-420, 95)),
         ("500101265", "2025 新站：羅斯福路三段283巷", (-530, -45)),
+        ("500101266", "2025 新站：臺科大側門(基隆路四段73巷)", (-480, 65)),
     ]:
         m = stn[stn["station_id"] == c_sid]
         if len(m) > 0:
@@ -658,6 +667,11 @@ def render_map10_human_cyclist(G, meta, stn, d_eucl, d_net, snap_info) -> None:
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--npz-only", action="store_true", help="Only rebuild V1 & V2 123x123 NPZ distance matrices in derived_data/.")
+    ap.add_argument("--skip-map", action="store_true", help="Skip writing figures/map/map10_* (owned by @map-updater).")
+    args = ap.parse_args()
+
     setup_cjk_font()
     t0 = time.perf_counter()
     print("[1/4] Loading panel & station metadata...")
@@ -665,25 +679,48 @@ def main() -> None:
     stn["name"] = stn["station_name_short"].astype(str).str.removeprefix("YouBike2.0_")
     all_sids = stn["station_id"].tolist()
 
-    print("\n[2/4] Building Human-Centric Bikeable Graph (V2) & Dijkstra distances...")
-    G, meta = build_human_cyclist_graph(stn)
-    d_net, lm_net, snap_info = compute_dijkstra_distances(G, meta, stn)
-
     lat, lon = stn["PositionLat"].to_numpy(), stn["PositionLon"].to_numpy()
     d_eucl = be.haversine_m(lat[:, None], lon[:, None], lat[None, :], lon[None, :])
 
+    print(f"\n[2/4] Building V1 Raw OSM Graph & V2 Human-Centric Bikeable Graph ({len(stn)} stations)...")
+    G_v1, meta_v1 = build_human_cyclist_graph(stn, apply_human_fusion=False)
+    d_v1, lm_v1, _ = compute_dijkstra_distances(G_v1, meta_v1, stn)
+    np.savez_compressed(
+        DERIVED_DIR / "station_bike_network_distances.npz",
+        station_ids=np.array(all_sids), d_eucl=d_eucl, d_net=d_v1,
+        **{f"lm_{k}": v for k, v in lm_v1.items()},
+    )
+    print(f"  Saved {DERIVED_DIR / 'station_bike_network_distances.npz'} ({d_v1.shape})")
+
+    G, meta = build_human_cyclist_graph(stn, apply_human_fusion=True)
+    d_net, lm_net, snap_info = compute_dijkstra_distances(G, meta, stn)
+    np.savez_compressed(
+        DERIVED_DIR / "station_human_bike_network_v2.npz",
+        station_ids=np.array(all_sids), d_eucl=d_eucl, d_human=d_net,
+        **{f"lm_{k}": v for k, v in lm_net.items()},
+    )
+    print(f"  Saved {DERIVED_DIR / 'station_human_bike_network_v2.npz'} ({d_net.shape})")
+
     iu = np.triu_indices(len(stn), k=1)
     de_u, dn_u = d_eucl[iu], d_net[iu]
+    dv1_u = d_v1[iu]
     ratios = dn_u / np.maximum(de_u, 1.0)
+    ratios_v1 = dv1_u / np.maximum(de_u, 1.0)
     near_m = (de_u >= 100.0) & (de_u <= 500.0)
     kappa_all = float(np.median(ratios))
     kappa_near = float(np.median(ratios[near_m]))
-    print(f"\n=== HUMAN-CYCLIST V2 DETOUR FORENSICS (120 stations, {len(de_u):,} pairs) ===")
-    print(f"  All pairs:       median d_human/d_eucl = {kappa_all:.3f}x, mean = {np.mean(ratios):.3f}x, P95 = {np.percentile(ratios, 95):.3f}x")
-    print(f"  Near (100-500m): median d_human/d_eucl = {kappa_near:.3f}x, mean = {np.mean(ratios[near_m]):.3f}x, P95 = {np.percentile(ratios[near_m], 95):.3f}x")
+    kappa_v1_near = float(np.median(ratios_v1[near_m]))
+    print(f"\n=== HUMAN-CYCLIST V2 DETOUR FORENSICS ({len(stn)} stations, {len(de_u):,} pairs) ===")
+    print(f"  V1 Near (100-500m): median d_v1/d_eucl    = {kappa_v1_near:.3f}x")
+    print(f"  V2 All pairs:       median d_human/d_eucl = {kappa_all:.3f}x, mean = {np.mean(ratios):.3f}x, P95 = {np.percentile(ratios, 95):.3f}x")
+    print(f"  V2 Near (100-500m): median d_human/d_eucl = {kappa_near:.3f}x, mean = {np.mean(ratios[near_m]):.3f}x, P95 = {np.percentile(ratios[near_m], 95):.3f}x")
+
+    if args.npz_only:
+        print(f"\nNPZ-ONLY COMPLETE in {time.perf_counter()-t0:.1f}s!")
+        return
 
     name_to_idx = {r.name: idx for idx, r in enumerate(stn.itertuples(index=False))}
-    print("\n=== SANITY CHECK ON THE EXACT PAIRS YOU FLAGGED ===")
+    print("\n=== SANITY CHECK ON DIAGNOSTIC PAIRS ===")
     for na, nb in [
         ("捷運公館站(3號出口)", "捷運公館站(1號出口)"),
         ("臺大博雅館西側", "臺大人文館"),
@@ -691,11 +728,17 @@ def main() -> None:
         ("捷運公館站(3號出口)", "臺大大一女餐廳廣場"),
         ("臺大國青大樓宿舍前", "大安運動中心"),
     ]:
-        i, j = name_to_idx[na], name_to_idx[nb]
-        print(f"  {na} <-> {nb}: eucl={d_eucl[i,j]:.0f}m -> human_bike={d_net[i,j]:.0f}m ({d_net[i,j]/d_eucl[i,j]:.2f}x)")
+        if na in name_to_idx and nb in name_to_idx:
+            i, j = name_to_idx[na], name_to_idx[nb]
+            print(f"  {na} <-> {nb}: eucl={d_eucl[i,j]:.0f}m -> human_bike={d_net[i,j]:.0f}m ({d_net[i,j]/d_eucl[i,j]:.2f}x)")
 
-    print("\n=== 2025 COLD-START NEW STATIONS: EUCLIDEAN vs. HUMAN-CYCLIST V2 NEIGHBORS ===")
-    for c_sid in ["500119097", "500101265"]:
+    tr24 = panel[panel["year"] == 2024].copy()
+    te25 = panel[panel["year"] == 2025].copy()
+    active_2024 = sorted(tr24.loc[tr24["valid_rent"], "station_id"].unique().tolist())
+    cold_all_sids = sorted(set(all_sids) - set(active_2024))
+
+    print(f"\n=== 2025 COLD-START NEW STATIONS ({len(cold_all_sids)}): EUCLIDEAN vs. HUMAN-CYCLIST V2 NEIGHBORS ===")
+    for c_sid in cold_all_sids:
         ci = all_sids.index(c_sid)
         order_e = np.argsort(d_eucl[ci])[1:6]
         order_n = np.argsort(d_net[ci])[1:6]
@@ -703,48 +746,70 @@ def main() -> None:
         print("    Top-5 Euclidean :", ", ".join(f"{stn.at[j,'name']}({d_eucl[ci,j]:.0f}m)" for j in order_e))
         print("    Top-5 HumanBike :", ", ".join(f"{stn.at[j,'name']}({d_net[ci,j]:.0f}m)" for j in order_n))
 
-    np.savez_compressed(
-        DERIVED_DIR / "station_human_bike_network_v2.npz",
-        station_ids=np.array(all_sids), d_eucl=d_eucl, d_human=d_net,
-        **{f"lm_{k}": v for k, v in lm_net.items()},
-    )
-
-    print("\n[3/4] Running controlled M16 benchmark (Euclidean vs Human-Cyclist V2)...")
-    tr24 = panel[panel["year"] == 2024].copy()
-    te25 = panel[panel["year"] == 2025].copy()
-    active_2024 = sorted(tr24.loc[tr24["valid_rent"], "station_id"].unique().tolist())
+    print("\n[3/4] Running controlled M16 benchmark (V1 Raw OSM & V2 Human-Cyclist vs Euclidean)...")
     _, L_func = be.build_functional_laplacian(stn, active_2024, sigma=1.5)
 
-    variants = [
+    v1_variants = [
+        ("B0_Euclidean_320m (現行M16)", d_eucl, None, 320.0, 1.0, False, d_eucl, 320.0),
+        ("B1_BikeNet_320m (同尺度路網)", d_v1, lm_v1, 320.0, 1.0, True, d_v1, 320.0),
+        (f"B2_BikeNet_Scaled_{int(round(320*kappa_v1_near))}m (繞行係數校正)", d_v1, lm_v1, 320.0 * kappa_v1_near, kappa_v1_near, True, d_v1, 320.0 * kappa_v1_near),
+        ("B3_BikeNet_500m (寬尺度路網)", d_v1, lm_v1, 500.0, 1.45, True, d_v1, 500.0),
+        ("B4_BikeNet_LaplacianOnly (僅L_geo換路網)", d_v1, None, 320.0 * kappa_v1_near, 1.0, False, d_v1, 320.0 * kappa_v1_near),
+    ]
+    v2_variants = [
         ("B0_Euclidean_320m (現行M16)", d_eucl, None, 320.0, 1.0, False, d_eucl, 320.0),
         ("H1_HumanBike_320m (人類騎乘路網320m)", d_net, lm_net, 320.0, 1.0, True, d_net, 320.0),
         (f"H2_HumanBike_Scaled_{int(round(320*kappa_near))}m (繞行係數校正)", d_net, lm_net, 320.0 * kappa_near, kappa_near, True, d_net, 320.0 * kappa_near),
         ("H3_HumanBike_450m (寬尺度人類路網)", d_net, lm_net, 450.0, 1.30, True, d_net, 450.0),
     ]
 
-    common_rows, cold_rows = [], []
+    v1_common_rows, v1_cold_rows = [], []
+    v2_common_rows, v2_cold_rows = [], []
     for side, yc, ec, vc in [("Rent Y+", "y_rent", "exp_rent_eff", "valid_rent"), ("Return Y-", "y_ret", "exp_ret_eff", "valid_ret")]:
         tr_s = tr24[tr24[vc]].reset_index(drop=True)
         te_c = te25[te25[vc] & te25["station_id"].isin(active_2024)].reset_index(drop=True)
         te_cold = te25[te25[vc] & (~te25["station_id"].isin(active_2024))].reset_index(drop=True)
-        print(f"\n--- {side} ---")
-        for vname, d_m, lm_m, sig_g, lm_mult, use_nlm, d_cold, sig_c in variants:
+        print(f"\n--- {side} (common={len(active_2024)}, cold={len(cold_all_sids)}) ---")
+        b0_cache = None
+        for vname, d_m, lm_m, sig_g, lm_mult, use_nlm, d_cold, sig_c in v1_variants:
             stn_u, L_geo_u = build_custom_stn_and_Lgeo(stn, active_2024, d_m, lm_m, sig_g, lm_mult, use_nlm)
             rc, rcold = run_m16_variant(
                 tr_s, te_c, te_cold, stn_u, L_geo_u, L_func, active_2024, all_sids,
                 d_cold, sig_c, yc, ec, side, vname,
             )
-            common_rows.append(rc); cold_rows.append(rcold)
+            if vname.startswith("B0_"):
+                b0_cache = (rc, rcold)
+            v1_common_rows.append(rc); v1_cold_rows.append(rcold)
             print(
-                f"  {vname:40s} | RAW={rc['RAW_wRMSE']:.5f} (Ev={rc['RAW_Event_wRMSE']:.5f}) C14={rc['C14_wRMSE']:.5f} | "
-                f"COLD RAW={rcold['COLD_RAW_wRMSE']:.5f} (R2={rcold['COLD_RAW_wR2']:.4f}) C14={rcold['COLD_C14_wRMSE']:.5f}"
+                f"  [V1] {vname:42s} | RAW={rc['RAW_wRMSE']:.5f} C14={rc['C14_wRMSE']:.5f} | "
+                f"COLD RAW={rcold['COLD_RAW_wRMSE']:.5f} C14={rcold['COLD_C14_wRMSE']:.5f}"
+            )
+        for vname, d_m, lm_m, sig_g, lm_mult, use_nlm, d_cold, sig_c in v2_variants:
+            if vname.startswith("B0_") and b0_cache is not None:
+                rc, rcold = b0_cache
+            else:
+                stn_u, L_geo_u = build_custom_stn_and_Lgeo(stn, active_2024, d_m, lm_m, sig_g, lm_mult, use_nlm)
+                rc, rcold = run_m16_variant(
+                    tr_s, te_c, te_cold, stn_u, L_geo_u, L_func, active_2024, all_sids,
+                    d_cold, sig_c, yc, ec, side, vname,
+                )
+            v2_common_rows.append({k: rc[k] for k in ["side", "variant", "RAW_wRMSE", "RAW_wR2", "RAW_Event_wRMSE", "RAW_Rain_wRMSE", "C14_wRMSE", "C14_wR2"]})
+            v2_cold_rows.append({k: rcold[k] for k in ["side", "variant", "COLD_RAW_wRMSE", "COLD_RAW_wR2", "COLD_C14_wRMSE", "COLD_C14_wR2"]})
+            print(
+                f"  [V2] {vname:42s} | RAW={rc['RAW_wRMSE']:.5f} C14={rc['C14_wRMSE']:.5f} | "
+                f"COLD RAW={rcold['COLD_RAW_wRMSE']:.5f} C14={rcold['COLD_C14_wRMSE']:.5f}"
             )
 
-    pd.DataFrame(common_rows).to_csv(OUT_DIR / "human_bike_v2_vs_euclidean_common.csv", index=False)
-    pd.DataFrame(cold_rows).to_csv(OUT_DIR / "human_bike_v2_vs_euclidean_coldstart.csv", index=False)
+    pd.DataFrame(v1_common_rows).to_csv(OUT_DIR / "bike_network_vs_euclidean_common.csv", index=False)
+    pd.DataFrame(v1_cold_rows).to_csv(OUT_DIR / "bike_network_vs_euclidean_coldstart.csv", index=False)
+    pd.DataFrame(v2_common_rows).to_csv(OUT_DIR / "human_bike_v2_vs_euclidean_common.csv", index=False)
+    pd.DataFrame(v2_cold_rows).to_csv(OUT_DIR / "human_bike_v2_vs_euclidean_coldstart.csv", index=False)
 
-    print("\n[4/4] Rendering realistic Human-Cyclist map10...")
-    render_map10_human_cyclist(G, meta, stn, d_eucl, d_net, snap_info)
+    if not args.skip_map:
+        print("\n[4/4] Rendering realistic Human-Cyclist map10...")
+        render_map10_human_cyclist(G, meta, stn, d_eucl, d_net, snap_info)
+    else:
+        print("\n[4/4] Skipping map10 render (--skip-map; figures/map/ owned by @map-updater).")
     print(f"\nALL DONE in {time.perf_counter()-t0:.1f}s!")
 
 
