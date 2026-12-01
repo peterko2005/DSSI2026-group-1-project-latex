@@ -1,13 +1,13 @@
 {
   "weather": {
-    "rain": "R_B1F3_MornLockin",
-    "temp": "T_B2b_Hinge_Muggy_K3"
+    "rain": "R_B1F2_Binary_K1",
+    "temp": "T_B2c_SymBSG_Humd_K2"
   },
   "rhythm_event": {
-    "rhythm": "B3a_Fourier_H2_6reg",
+    "rhythm": "B3b_DayParts4_6reg",
     "event": "B6a_NoEvents"
   },
-  "spatial": "B4b_LowRank_r2",
+  "spatial": "B4b_LowRank_r3",
   "selection_criterion": "Strict 2024-only temporal CV (Train <= 2024-09-30 -> Val Q4 2024) using shape-aligned CV wRMSE to prevent Q4 macro level drift from distorting weather/diurnal/spatial shape selection; zero 2025 peeking.",
   "best_recency_hl": 60.0
 }

@@ -8,14 +8,14 @@
   ],
   "cv_2024_selected_m17_weights": {
     "Rent Y+": [
-      0.5,
-      0.2,
-      0.3
+      0.4,
+      0.4,
+      0.2
     ],
     "Return Y-": [
-      0.4,
+      0.7,
       0.2,
-      0.4
+      0.1
     ]
   },
   "derived_files": [
@@ -26,17 +26,17 @@
   "recommended_academic_champion": "M16_CHAMPION_DualGraph_QMLE",
   "recommended_production_champion": "M15b_Champ_plus_PyTorch / M17_GeoBlend_Ensemble",
   "headline_2025_raw_oos": {
-    "rent_m02_wrmse": 0.25822533242324475,
-    "rent_m16_wrmse": 0.23495465369703022,
-    "rent_m15b_wrmse": 0.23256727010552125,
-    "ret_m02_wrmse": 0.12328948878242024,
-    "ret_m16_wrmse": 0.10272806437510243,
-    "ret_m15b_wrmse": 0.1000526453121407
+    "rent_m02_wrmse": 0.25679708634682163,
+    "rent_m16_wrmse": 0.23368962421178804,
+    "rent_m15b_wrmse": 0.23188366199837068,
+    "ret_m02_wrmse": 0.12249274725903299,
+    "ret_m16_wrmse": 0.10210566839177876,
+    "ret_m15b_wrmse": 0.0996820852669572
   },
   "headline_2025_causal14d_oos": {
-    "rent_m02_wrmse": 0.2387627292552656,
-    "rent_m17_wrmse": 0.2285811860591964,
-    "ret_m02_wrmse": 0.11469933503434392,
-    "ret_m17_wrmse": 0.09882382861586222
+    "rent_m02_wrmse": 0.23741037538582382,
+    "rent_m17_wrmse": 0.22744257361304535,
+    "ret_m02_wrmse": 0.11391845077585301,
+    "ret_m17_wrmse": 0.09924949027004348
   }
 }

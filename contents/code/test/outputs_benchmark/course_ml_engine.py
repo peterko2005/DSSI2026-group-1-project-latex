@@ -5,7 +5,7 @@ Conducts a strict, 100% apples-to-apples empirical comparison of EVERY ML method
 taught in `Data_Science_and_Social_Inquiry_note.tex` (W1-W4, W11, W12 + Modern
 GBDT & PyTorch Deep Learning) against our parsimonious statistical champion
 `P3_LowRank2_NoPol (K=288) + F5_Adaptive_HQ_PG` on the exact same dataset,
-2024 Train -> 2025 OOS split (118 common stations + 2 cold-start stations),
+2024 Train -> 2025 OOS split (120 common stations + 3 cold-start stations = 123 total),
 and evaluation protocol (both RAW and + locked F5_Adaptive_HQ_PG).
 
 Strict Boundaries:
@@ -99,7 +99,7 @@ def _add_diurnal_harmonics(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _silhouette_score_exact(Z: np.ndarray, labels: np.ndarray) -> float:
-    """Exact mean silhouette coefficient on small station matrix (N ~ 118)."""
+    """Exact mean silhouette coefficient on small station matrix (N ~ 120)."""
     uniq = np.unique(labels)
     if len(uniq) < 2 or len(uniq) >= len(Z):
         return 0.0
@@ -183,7 +183,7 @@ def _fit_gmm_em(
 ) -> dict[str, Any]:
     """
     Gaussian Mixture Model via exact EM algorithm with regularized diagonal+full covariance.
-    Uses regularized diagonal covariance for clean identifiability & stable BIC on N~118, D=18.
+    Uses regularized diagonal covariance for clean identifiability & stable BIC on N~120, D=18.
     """
     rng = np.random.default_rng(seed + K * 31)
     n, d = Z.shape
@@ -1334,6 +1334,7 @@ def main() -> None:
     # Load Round 6 locked 2024-Q4 tuned F5 parameters (ZERO 2025 leakage!)
     with open(SHOCK_DIR / "shock_summary.json", "r", encoding="utf-8") as f:
         r6_summary = json.load(f)
+    r6_base_df = pd.read_csv(SHOCK_DIR / "shock_01_baseline_2025_oos.csv")
     f5_params_by_side = {
         s: r6_summary["tuned_params"][s]["F5_Adaptive_HQ_PG"]
         for s in ("Rent Y+", "Return Y-")
@@ -1371,6 +1372,8 @@ def main() -> None:
     resilience_rows: list[dict[str, Any]] = []
     best_pred_frames: list[pd.DataFrame] = []
     summary_meta: dict[str, Any] = {
+        "n_stations_total": int(panel["station_id"].nunique()),
+        "n_stations_stn_features": int(stn_raw["station_id"].nunique()),
         "W11_K_star": unsup_24["K_star"],
         "W12_q85": unsup_24["q85"],
         "W12_q90": unsup_24["q90"],
@@ -1957,7 +1960,14 @@ def main() -> None:
         tens_p3_te25 = sre.build_daily_tensors(te25_common, p25_all, p3_te25, y_col, exp_col, stn_raw)
         p3_te25_f5, _ = sre.apply_filter_to_rates(tens_p3_te25, p3_te25, "F5_Adaptive_HQ_PG", f5_prm)
         ref_p3_f5_wrmse = be.evaluate_predictions(te25_common, y_col, exp_col, p3_te25_f5, "P3_F5", side, "TE25")["wRMSE_rate"]
-        print(f"    -> Exact Round-6 parity check Stat_P3_Champion + F5: wRMSE = {ref_p3_f5_wrmse:.5f}")
+        r6_row = r6_base_df[(r6_base_df["side"] == side) & (r6_base_df["model"] == "F5_Adaptive_HQ_PG")]
+        r6_ref_wrmse = float(r6_row["TE25_wRMSE"].iloc[0])
+        r6_parity_diff = abs(ref_p3_f5_wrmse - r6_ref_wrmse)
+        print(
+            f"    -> Exact Round-6 parity check Stat_P3_Champion + F5: "
+            f"wRMSE = {ref_p3_f5_wrmse:.6f} vs R6={r6_ref_wrmse:.6f} (|diff|={r6_parity_diff:.3e})"
+        )
+        assert r6_parity_diff < 1e-5, f"Round-6 parity breach for {side}: |diff|={r6_parity_diff:.3e}"
 
         # Precompute normop mapping to common tensors
         norm_s = normop_common["station_id"].map(tens_p3_te25["sid_to_i"]).to_numpy(dtype=np.int32)
@@ -2032,12 +2042,21 @@ def main() -> None:
             md = models_out[m_name]
             K_m, G_m = md["K"], md["G"]
 
-            # S1a: 2025 Cold-Start 2 New Stations (run F5 on all 120 stations)
+            # S1a: 2025 Cold-Start New Stations (run F5 on all active 2025 stations, dynamically capturing all 2025-only stations)
             tens_all_m = sre.build_daily_tensors(te25_all, p25_all, md["pred_all25"], y_col, exp_col, stn_raw)
             p_all_f5, _ = sre.apply_filter_to_rates(tens_all_m, md["pred_all25"], "F5_Adaptive_HQ_PG", f5_prm)
             f5_preds_all25[m_name] = p_all_f5
-            for c_sid, c_lbl in [("500119097", "S1a_ColdStart_500119097_Humanities"), ("500101265", "S1a_ColdStart_500101265_Roosevelt283")]:
+            cold_known_labels = {
+                "500119097": "S1a_ColdStart_500119097_Humanities",
+                "500101265": "S1a_ColdStart_500101265_Roosevelt283",
+                "500101266": "S1a_ColdStart_500101266_NTUSTSideGate73",
+            }
+            cold_sids_25 = sorted(set(te25_all["station_id"].unique()) - common_sids)
+            for c_sid in cold_sids_25:
+                c_lbl = cold_known_labels.get(c_sid, f"S1a_ColdStart_{c_sid}")
                 cm = (te25_all["station_id"] == c_sid).to_numpy()
+                if not np.any(cm):
+                    continue
                 sub_c = te25_all.iloc[np.flatnonzero(cm)]
                 ms_raw = lab.evaluate_full(sub_c, y_col, exp_col, md["pred_all25"][cm], m_name, side, c_lbl, K_m, G_m)
                 ms_f5 = lab.evaluate_full(sub_c, y_col, exp_col, p_all_f5[cm], m_name, side, c_lbl, K_m, G_m)
@@ -2102,7 +2121,11 @@ def main() -> None:
             }))
 
         summary_meta["sides"][side] = {
+            "n_stations_common_2024": int(len(common_sids)),
+            "n_stations_all_2025": int(te25_all["station_id"].nunique()),
+            "coldstart_sids_2025": sorted(set(te25_all["station_id"].unique()) - common_sids),
             "P3_F5_TE25_wRMSE": round(ref_p3_f5_wrmse, 6),
+            "R6_parity_abs_diff": float(r6_parity_diff),
             "OLS_neg_pred_pct_2024": round(ols_res["neg_pred_pct_tr"], 3),
             "OLS_neg_pred_pct_2025": round(ols_res["neg_pred_pct_eval0"], 3),
             "W11_W12_ablation_RF_CV24Q4_with": round(rf_cv_w11_sc, 6),

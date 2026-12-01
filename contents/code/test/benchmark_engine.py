@@ -24,27 +24,27 @@ from scipy import optimize, sparse, special
 INPUT_SPECS: dict[str, tuple[str, str]] = {
     "stations": (
         "stations_in_field.csv",
-        "fbf0c1797ddbbe59de4852b077ce79dc8243ccc59f08caf4cff0ddfa5eba1ce4",
+        "21a7681ae0e8876fbe2d7534c1264f884f1b3c9836a9febc7124813030de9037",
     ),
     "flow_hourly": (
         "youbike_station_hourly_flow/youbike_station_hourly_flow_2024_2025.parquet",
-        "f2e21013892c58b9b5f93e347b4defb37999608ff45022003a0426840092dd23",
+        "bd0927627f9c24cced24c068ba772530c7ed4eabd23fc7a3c530ef2dc5e918bb",
     ),
     "rental_2024": (
         "youbike_rental/youbike_rental_in_field_2024.parquet",
-        "5c91e9b439f421bc41d7c247508bc9bdd01f7bac4e11e8887243cb6053d8b3b5",
+        "f5ab473ef912926af2073da8e341839a92f243c65904c856776d0c124321d022",
     ),
     "rental_2025": (
         "youbike_rental/youbike_rental_in_field_2025.parquet",
-        "d059c1457763ff8af3a327f52ddcc37262df2aa6370d1db6f7550b812b612a2e",
+        "317199e6aa1cb9dfa16eb888b3f47ac953f25ef513a0bc86f1264553606a0b10",
     ),
     "trough_2024": (
         "youbike_trough_hourly/youbike_trough_hourly_2024.parquet",
-        "30e2e4381422c0b38062474c6037263c390b0b2c5ec763133ecafc81cea11760",
+        "cd1ee0c976da604e8dee2c785f92e80245d1b29c79838861e5bf4a91c705dcaa",
     ),
     "trough_2025": (
         "youbike_trough_hourly/youbike_trough_hourly_2025.parquet",
-        "1532b91fc70e08dc3aa54248435a7b7dc0d3cf955743308fb8558a8225a15ffc",
+        "b3e4f6f390d68a3dcb48ebdfc2cab37a18f784e610241a2025394b5a46cfe9d5",
     ),
     "weather": (
         "weather/weather_taipei_hourly_2024_2025.parquet",
@@ -392,7 +392,7 @@ def build_or_load_derived_datasets(
         .sort_values("station_id")
         .reset_index(drop=True)
     )
-    assert len(stations_meta) == 120
+    assert len(stations_meta) == 123
     sid_to_idx = {s: i for i, s in enumerate(stations_meta["station_id"].tolist())}
 
     if force_rebuild or not (cal_path.is_file() and panel_path.is_file() and stn_path.is_file()):
@@ -480,10 +480,11 @@ def build_or_load_derived_datasets(
         panel["valid_rent"] = base_ok & (panel["exp_rent_eff"] >= 1.0)
         panel["valid_ret"] = base_ok & (panel["exp_ret_eff"] >= 1.0)
 
-        assert int(panel.loc[panel["year"] == 2024, "valid_rent"].sum()) == 753991
-        assert int(panel.loc[panel["year"] == 2024, "valid_ret"].sum()) == 912531
-        assert int(panel.loc[panel["year"] == 2025, "valid_rent"].sum()) == 750910
-        assert int(panel.loc[panel["year"] == 2025, "valid_ret"].sum()) == 997627
+        assert len(panel) == len(stations_meta) * (8784 + 8760)
+        assert int(panel.loc[panel["year"] == 2024, "valid_rent"].sum()) == 767217
+        assert int(panel.loc[panel["year"] == 2024, "valid_ret"].sum()) == 928643
+        assert int(panel.loc[panel["year"] == 2025, "valid_rent"].sum()) == 764531
+        assert int(panel.loc[panel["year"] == 2025, "valid_ret"].sum()) == 1016537
 
         stn_df = build_continuous_station_features(stations_meta, panel[panel["year"] == 2024])
         stn_df.to_csv(stn_path, index=False)
