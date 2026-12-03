@@ -1,0 +1,42 @@
+{
+  "tier": "Tier-0 Clean Baseline (OD4_Friend_Static_192Regime + P3+F5 Open-Network Coupling)",
+  "p3f5_parity_check": {
+    "Rent Y+": {
+      "TE25_common_F5_wRMSE": 0.22413190804678987,
+      "TE25_common_RAW_wRMSE": 0.23404273775791076,
+      "TE25_123_F5_wRMSE": 0.22430172291862627,
+      "TR24_F5_wRMSE": 0.11343555188730534,
+      "TE25_common_F5_MSE": 49.51456318030319,
+      "TE25_common_F5_MAE": 3.9105377081906223,
+      "TE25_common_F5_Bias_pct": -0.2542356066850493
+    },
+    "Return Y-": {
+      "TE25_common_F5_wRMSE": 0.0972347687266951,
+      "TE25_common_RAW_wRMSE": 0.10171520639932029,
+      "TE25_123_F5_wRMSE": 0.09704140189982988,
+      "TR24_F5_wRMSE": 0.08943732098026144,
+      "TE25_common_F5_MSE": 28.30806783310153,
+      "TE25_common_F5_MAE": 2.8276579618227737,
+      "TE25_common_F5_Bias_pct": 0.3274732137544589
+    },
+    "OutsideInflow": {
+      "TE25_common_F5_wRMSE": 0.0314996732539819,
+      "TE25_common_RAW_wRMSE": 0.032713844598827,
+      "TE25_123_F5_wRMSE": 0.031416669718002076,
+      "TR24_F5_wRMSE": 0.02808321215010351,
+      "TE25_common_F5_MSE": 3.0891764440658283,
+      "TE25_common_F5_MAE": 1.0172779632874862,
+      "TE25_common_F5_Bias_pct": 0.3041100876411962
+    }
+  },
+  "inputs_sha256": {
+    "transition_probs.parquet": "769fe94d1d4ca39dc08667f72f65129c8ec399826813101797126bcdd283b7ca",
+    "od_travel_time.parquet": "12791676dfd2061b355477837c4fa78edef91172eca871ae516e890b04a2780b",
+    "outside_inflow_rates.parquet": "5c6aabc7f219efd0fb22aa0701f79837055aa3a86f4a34635909485b7524f560",
+    "panel_minute_floored_2024_2025.parquet": "d9bff0e360258e759b59c07503c6c6bfe639cab4b7a8c87d52c2eaee4ee35ce0"
+  },
+  "outputs_sha256": {
+    "od_baseline_hourly_profile.csv": "1eac89cf11dbcaad5bca66b450c09ee6d7aa6b0bbcd92e4a5d3e73cdd8f24c49",
+    "od_baseline_summary.csv": "9c95e691327d6047ab95067994d2c3e4126f7227665cacb724b006976bfa7a27"
+  }
+}

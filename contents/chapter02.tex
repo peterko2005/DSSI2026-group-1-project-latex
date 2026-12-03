@@ -1,789 +1,393 @@
 % !TeX root = ../main.tex
 
-\chapter{資料特徵與真實需求還原}\label{chap:Data & Latent Demand Reconstruction}
+\chapter{研究場域界定、資料清理與需求截斷剖析}
+\label{ch:data}
 
-\section{資料來源與時空特徵}\label{sec:data_sources}
+要回答「若對臺大周邊 YouBike 2.0 進行動態調度，使用者體驗究竟能改善多少」，我們必須先看清現有網絡究竟在哪裡失效，以及既有的觀測資料為何會系統性地誤導對真實需求的判斷。若直接把歷史借還紀錄當作真實需求，並以此訓練預測或調度模型，模型學到的只會是「現有缺車網絡下被迫壓縮後的殘餘流量」，而非使用者原本想騎、卻因無車可借或無位可還而放棄的潛在需求。本章因此建立三道前置基礎：首先界定 123 個站點的研究場域並完成 2024 至 2025 年多源資料的對齊與異常清理；其次透過學期平日尖峰的空間潮汐與空滿站分佈，診斷現有網絡的結構性瓶頸；最後針對無車可借與故障車沉澱造成的右截斷偏誤，建構單小時谷底暴露時間 $E^{+,\text{trough}}_{i,s}$ 校正架構，並誠實界定其在無壞車情境下的推論邊界，為第三章的反事實建模與第四章的政策評估提供乾淨的計量輸入。
 
-\subsection{多源異質資料集架構}\label{subsec:data_sources_overview}
+\section{研究場域界定與 123 站多源資料整備}
+\label{sec:field_and_data}
 
-為完整描繪國立臺灣大學校總區及周邊生活圈（涵蓋捷運公館站、捷運臺電大樓站、捷運科技大樓站、臺灣科技大學、水源與長興學生宿舍群及溫州街生活圈）之共享單車供需動態，本研究整合四類來自政府開放資料平臺與學術機構之異質實證資料集，涵蓋 2024 年 1 月 1 日至 2025 年 12 月 31 日共兩整年（$731$ 日曆天、$17{,}544$ 小時）之微觀票證交易流水、高頻站點車位快照、氣象站逐時觀測，以及學術與行政行事曆。各資料集之來源、涵蓋期間、規模與時間解析度彙整於表~\ref{tab:data_sources_summary}，其結構特性分述如下：
+\subsection{123 站空間邊界與 2025 年新設冷啟動站點}
 
-\begin{enumerate}
-    \item \textbf{臺北市公共自行車 2.0 電子票證租借交易紀錄}：
-    取自臺北市資料大平臺按月釋出之 YouBike 2.0 票證刷卡資料，涵蓋 2024 年 1 月至 2025 年 12 月共 24 個月份檔，全市原始交易流水總計 $133{,}966{,}680$ 筆（2024 年 $55{,}881{,}184$ 筆、2025 年 $78{,}085{,}496$ 筆）。每筆紀錄記載借車時間（\texttt{rent\_time}）、借車站名（\texttt{rent\_station}）、還車時間（\texttt{return\_time}）、還車站名（\texttt{return\_station}）、精確至秒之騎乘歷時（\texttt{rent}，格式 \texttt{H+:MM:SS}）與歸屬日期（\texttt{infodate}）；自 2024 年 11 月起另增第 7 欄車種標記（\texttt{bike\_type}），區分一般車（YouBike 2.0）與電輔車（YouBike 2.0E），前 10 個月該欄為空字串（佔 2024 年研究區交易 $77.21\%$）。基於隱私去識別化規範，官方將借還時間戳記之分與秒統一截斷為整點（\texttt{:00:00}），故起訖站點流量（Origin-Destination, OD）僅具小時級精度，而單趟實際騎乘時間則由 \texttt{rent} 欄位提供至秒之解析度。經 120 站研究範圍「借站或還站任一端落入（OR 邏輯）」篩選後，兩年共保留 $19{,}413{,}667$ 筆旅次（2024 年 $8{,}393{,}579$ 筆、2025 年 $11{,}020{,}088$ 筆）。
+臺大公館生活圈的單車流動並非封閉系統，而是一個以校總區為核心、與捷運公館站、科技大樓站、台電大樓站及鄰近師大與臺科大生活圈高度耦合的開放網絡。我們以臺大校總區為中心劃定研究場域，共納入 $123$ 個 YouBike 2.0 實體站點，包含校內 $63$ 站與校外周邊 $60$ 站；原始站點對照表共 $128$ 筆紀錄，其中 $5$ 站因場域內微幅遷址而進行站點合併對齊。場域範圍完整涵蓋校內教學與宿舍區，以及北側和平東路二段、西側羅斯福路與南側基隆路沿線之主要通勤走廊，並納入和平東路二段 18 巷口、大安區健康服務中心與臺科大側門等緊鄰校園外圍之聯外站點。
 
-    \item \textbf{交通部 TDX 站點車位即時快照與站點基本資料}：
-    取自交通部運輸資料流通服務平臺（TDX）之臺北市公共自行車歷史資料，包含 2024 至 2025 年共 $731$ 個每日車位剩餘數量檔（\texttt{BikeAvailability}，2024 年 366 檔、2025 年 365 檔）以及 $730$ 個每日站點基本資料檔（提供各站座標演變與官方設置車柱數 \texttt{BikesCapacity}）。每筆車位快照記載站點唯一識別碼 \texttt{StationUID}（如 \texttt{TPE500101001}）、9 碼代碼 \texttt{StationID}、營運狀態 \texttt{ServiceStatus}、服務類型 \texttt{ServiceType}（全為 \texttt{YouBike2}）、帳面可借車數 \texttt{AvailableRentBikes}（$I_{i,\tau}$）、可還空柱數 \texttt{AvailableReturnBikes}（$O_{i,\tau}$）、設備來源更新時間 \texttt{SrcUpdateTime}、平臺接收時間 \texttt{UpdateTime}，以及一般車數（$B^{\text{gen}}_{i,\tau}$）與電輔車數（$B^{\text{elec}}_{i,\tau}$）。篩選至兩年聯集共 $|S| = 120$ 個研究範圍站點後，累計取得 $17{,}494{,}370$ 筆狀態更新紀錄（2024 年 $11{,}035{,}990$ 筆、涵蓋既有運作之 $118$ 站與 $356$ 個有資料日；2025 年隨 $2$ 座新設站點啟用擴增至完整 $120$ 站、共 $6{,}458{,}380$ 筆與 $362$ 個有資料日）。
+在時間橫斷面上，研究期間跨越 2024 年 1 月 1 日至 2025 年 12 月 31 日共兩年。2024 年場域內共有 $120$ 個營運站點，2025 年則陸續新增 $3$ 個冷啟動站點，使 2025 年底活躍站點數達到 $123$ 站，分別為 2025 年 2 月 4 日啟用的臺大人文館、2025 年 9 月 26 日啟用且全年營運 $97$ 天的臺科大側門（基隆路四段 73 巷），以及 2025 年 10 月 10 日啟用的羅斯福路三段 283 巷。在硬體供給規模上，以 2024 年底基準容量加計三個冷啟動站點計算，全區公告總車柱容量為 $3{,}824$ 柱；以 2025 年各站中位數可用容量加總則為 $3{,}845$ 柱。各站公告容量 $C_i$ 均採用 TDX 實測車柱數，場域內單站最大容量為 $99$ 柱，屬臺北市實體站點之車柱設計上限。
 
-    \item \textbf{中央氣象署局屬氣象站逐時地面觀測資料}：
-    取自 TDX 彙整之中央氣象署局屬氣象站每日觀測檔（2024 至 2025 年共 $731$ 檔，約每 10 分鐘更新一次）。本研究選用距臺大校總區約 $2.5$ 公里之局屬「臺北站」（\texttt{StationID = 466920}，位於中正區），而非校內自動測站「臺灣大學站」（\texttt{A0A010}），原因在於校內測站於 2024 年 1 月 1 日至 18 日及 2 月 9 日至 16 日存在大段缺測，而臺北站長期觀測穩定；經兩站重疊期間交叉比對，小時氣溫相關係數高達 $r = 0.993$（平均溫差僅 $0.4^\circ\text{C}$）、日降雨事件分類一致率達 $95\%$，足以代表臺大生活圈之天氣變化。整理後之兩年逐時氣象檔涵蓋 $17{,}544$ 個連續整點時段（$7$ 欄位），提供氣溫（\texttt{Temp}）、相對濕度（\texttt{HUMD}）、當日累積雨量（\texttt{D24R}）、雨跡標記（\texttt{D24R\_trace}）、降雨指示（\texttt{rain}）及當小時降雨量（\texttt{rain\_1h\_mm}）。
-
-    \item \textbf{學術行事曆、行政辦公日曆表與大型活動事件表}：
-    整合國立臺灣大學 112 學年度第 2 學期至 114 學年度第 1 學期共四個學期之教務行事曆、行政院人事行政總處 2024 至 2025 年辦公日曆表，以及臺大校內場館、商業售票、全國考場與周邊聚眾設施之事前公開檔期，建置研究場域專屬之逐日屬性表（\texttt{calendar\_2024.csv} 與 \texttt{calendar\_2025.csv}，合計 $731$ 日、$9$ 欄位）。除標記星期代碼（\texttt{day\_of\_week}）、實質上班上課日（\texttt{weekday}，已排除國定假日與 2024 年凱米、山陀兒、康芮等 $6$ 日颱風停班停課，並納入年度補班日）及放假事由（\texttt{day\_off\_reason}，非放假日統一編碼為 \texttt{0}）外，更依實證騎乘量變化於各學期前後加入過渡緩衝期，並以四層事前可觀測管道建置大型活動欄位（\texttt{event}、\texttt{event\_tier}、\texttt{event\_scope} 與 \texttt{event\_name}，無活動日統一編碼為 \texttt{0}；詳見第~\ref{subsec:data_preprocessing_pipeline}~節與表~\ref{tab:campus_event_definition}）。兩年合計包含 $491$ 個實質工作日（2024 年 $244$ 日、2025 年 $247$ 日）、$478$ 個學期日（2024 年 $240$ 日、2025 年 $238$ 日，其中學期中實質工作日共 $321$ 日），以及 $77$ 個大型活動日（2024 年 $40$ 日、2025 年 $37$ 日）。
-\end{enumerate}
-
-\begin{table}[htbp]
-\centering
-\caption{研究採用之多源異質實證資料集規模與特徵彙整表（2024--2025 年）}
-\label{tab:data_sources_summary}
-\small
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabular}{@{} l c r r >{\raggedright\arraybackslash}p{3.7cm} @{}}
-\toprule
-\textbf{資料集名稱} & \textbf{期間} & \textbf{原始規模} & \textbf{研究區規模} & \textbf{解析度與主要產出} \\
-\midrule
-1. YouBike 票證交易 & 2024--25 & $133{,}966{,}680$ 筆 & $19{,}413{,}667$ 筆 & 整點小時（歷時至秒）；$2{,}105{,}280$ 站時 \\
-\addlinespace[3pt]
-2. TDX 車位與站點檔 & 2024--25 & $731$ 日全市檔 & $17{,}494{,}370$ 筆 & 變動觸發；連續雙向暴露 $2{,}105{,}280$ 站時 \\
-\addlinespace[3pt]
-3. 氣象署臺北站觀測 & 2024--25 & $731$ 日全臺檔 & $17{,}544$ 小時 & 約 10 分鐘彙整至逐時 \\
-\addlinespace[3pt]
-4. 行事曆與大型活動表 & 2024--25 & $731$ 日曆天 & $491$ 工作/$77$ 活動 & 逐日 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{資料取得與多階段工程前處理管線}\label{subsec:data_preprocessing_pipeline}
-
-政府開放資料在長期採集過程中常伴隨站名截斷、編碼損毀、採樣頻率漂移、傳輸延遲、局部斷線以及跨表時間口徑不一致等實務雜訊。本研究之資料工程管線採取「上游只做可逆正規化與明確標記、保留原始異常證據、下游依模型需求執行一致化篩選」之原則，建構五階段可重現前處理流程：
-
-\begin{enumerate}
-    \item \textbf{第一階段：研究場域空間界定與站點演變追蹤}
-    \begin{enumerate}[label = \textbullet]
-        \item \textbf{多邊形篩選與生活圈邊界擴充}：為完整囊括臺大校園與高強度轉乘生活圈，管線首先自 $730$ 份每日 TDX 站點主檔彙整站點歷史位置，在 WGS84 座標系（CRS 4326）下透過 13 頂點封閉多邊形篩選出涵蓋校總區教學區、捷運公館站、捷運科技大樓站、長興與基隆路宿舍群及溫州街沿線之 $87$ 個站點；再依旅次起訖缺口檢核，分兩批以 \texttt{StationUID} 人工補入緊鄰多邊形外緣之 $33$ 個高互動站點（包含水源校區與宿舍群、復興南路二段、溫州公園、羅斯福路三段，以及臺灣科技大學三處校門、捷運臺電大樓站四處出口、大安運動中心與停車場、臺大永齡生醫工程館與和平臥龍街口），最終確立兩年研究範圍共 $|S| = 120$ 個站點：2024 年既有運作站點為 $118$ 站，2025 年再隨「臺大人文館」（\texttt{500119097}，2025 年 2 月 4 日啟用）與「羅斯福路三段283巷」（\texttt{500101265}，2025 年 10 月 10 日啟用）兩站新設啟用而加入研究範圍，使 2025 年總運作站數擴增至 $120$ 站。
-        \item \textbf{路側移位紀錄與多對一關聯控管}：受限於工程施工或路側微調，研究範圍內共有 $5$ 個站點（大安運動中心停車場、捷運科技大樓站（台北教育大學）、臺大禮賢樓東南側、臺大女九舍西南側、臺大鄭江樓北側）在兩年間曾調整座標，故站點主檔 \texttt{stations\_in\_field.csv} 實際記為 $125$ 筆「站點 $\times$ 位置」紀錄。下游進行空間圖繪或屬性合併前，皆先依 \texttt{StationID} 去重壓回 $120$ 筆唯一鍵，避免資料列倍增。
-    \end{enumerate}
-
-    \item \textbf{第二階段：票證交易流水清洗、分組編碼與小時流量彙總}
-    \begin{enumerate}[label = \textbullet]
-        \item \textbf{站名截斷修復與亂碼可逆保留}：檢核 2024 年 1 月至 2025 年 1 月原始票證檔時，發現「捷運科技大樓站(台北教育大學)」（\texttt{500101166}）遭系統截去右括號而記為 \texttt{捷運科技大樓站(台北教育大學}，若未處理將導致該站與範圍外往來旅次遭誤濾。管線於篩選前先行還原完整站名，統一加上 \texttt{YouBike2.0\_} 前綴並對應 9 碼 \texttt{StationID}；對於原始檔中偶發之損毀 UTF-8 位元組（2024 年 $1{,}041$ 格、2025 年 $144$ 格），則以 \texttt{<UNRESOLVED\_UTF8\_HEX:...>} 可逆編碼保留原位元並與範圍外及空白站名一併標記代碼 \texttt{-1}，不任意臆測或靜默刪除。
-        \item \textbf{四類旅次拆解與原始異常留存}：所有研究區旅次均依起訖結構標註 \texttt{trip\_group} 欄位，分為外借區內還（\texttt{a} 組，$3{,}510{,}166$ 筆）、區內借外還（\texttt{b} 組，$3{,}925{,}503$ 筆）、區內互流（\texttt{c} 組，$11{,}974{,}977$ 筆）及同站 3 分鐘內短時還車（\texttt{d} 組，$3{,}021$ 筆）。其中需特別留意跨期口徑差異：臺北市原始資料於 2025 年 7 月以前並未釋出 5 分鐘內之同站借還紀錄，\texttt{d} 組僅出現於 2025 年 8 月之後，故不可作為跨年比較指標。同時，交易主檔忠實保留極端騎乘時長（$\le 1$ 分鐘或 $> 4$ 小時，最長一筆達 10 年）、1 筆誤植還車年分為 \texttt{2034-08-26} 之紀錄及全欄完全重複列（2024 年 $78{,}395$ 列、2025 年 $83{,}281$ 列），交由下游依任務性質（如推估騎乘時間分佈 $f_{ij}(\tau)$ 時進行截尾）採一致標準濾除。
-        \item \textbf{平衡小時流量面板與開放網路結構}：由清洗後之 v7 交易檔彙總建置平衡之站點小時流量表（\texttt{youbike\_station\_\allowbreak hourly\_flow\_2024\_2025.parquet}，共 $120 \times 17{,}544 = 2{,}105{,}280$ 站時，時間鍵 \texttt{datetime} 定義為該小時起點 $[h, h+1)$）。兩年合計錄得借出 $15{,}903{,}501$ 筆（區內互流 $11{,}974{,}977$ 筆、流出區外 $3{,}925{,}503$ 筆、無效短借 $3{,}021$ 筆）與還入 $15{,}488{,}082$ 筆（區內互流 $11{,}974{,}933$ 筆、區外流入 $3{,}510{,}128$ 筆、無效短還 $3{,}021$ 筆；另有 $82$ 筆跨入 2026 年元旦凌晨或錯誤年份之還車未落入格點），總借還交易量達 $31{,}391{,}583$ 筆（單站單小時平均 $14.91$ 筆、中位數 $6$ 筆、最高達 $575$ 筆）。由此亦可見，來自研究區外之還車（\texttt{return\_from\_outside}）佔全區總還車量達 $22.66\%$，構成不可忽略之開放網路外生流入，亦為第~\ref{chap:Dynamic Rebalancing Models & Algorithms}~章轉移機率矩陣（\texttt{transition\_probs.parquet}）與網路流模型之關鍵實證依據。
-    \end{enumerate}
-
-    \item \textbf{第三階段：TDX 快照正規化、採樣率漂移診斷與連續時間雙向暴露重建}
-    \begin{enumerate}[label = \textbullet]
-        \item \textbf{狀態碼轉譯、時序校準與動態車柱識別}：針對兩年 $17{,}494{,}370$ 筆研究區 TDX 快照，首先將未列於官方規格文件之 \texttt{ServiceStatus} 代碼 \texttt{"2"}（2024 年 $20{,}968$ 筆、2025 年 $54$ 筆）對照平臺定義轉譯為「停止營運」（停止營運期間帳面仍殘留平均 $1.6$ 至 $1.9$ 輛車，須於下游以 \texttt{minutes\_stopped == 0} 濾除）。其次，因平臺接收時間 \texttt{UpdateTime} 較設備來源時間 \texttt{SrcUpdateTime} 普遍落後中位數 $24$ 至 $29$ 秒，且分別有 $5{,}553$ 筆（2024 年）與 $16{,}156$ 筆（2025 年）發生時序倒置（最大落差近 $3.9$ 小時），所有狀態排序與停留時長計算一律以 \texttt{SrcUpdateTime} 為準。此外，帳面總車數恆等式 $I_{i,\tau} = B^{\text{gen}}_{i,\tau} + B^{\text{elec}}_{i,\tau}$ 在兩年間僅 2024 年出現 $2$ 筆瞬時差 1 輛之例外，故直接合併為總庫存以對齊前期票證口徑。尤為關鍵的是，比對 730 日官方設置柱數 \texttt{BikesCapacity}（2024 年有 $27$ 站、2025 年有 $10$ 站曾動態增減柱數）與即時「可借 $+$ 可還」實際運作車柱數 $I_{i,\tau} + O_{i,\tau}$ 後發現，在全體正常營運站時中，分別有 $14.68\%$（2024 年）與 $23.52\%$（2025 年）之時段存在車柱故障或鎖定導致實際運作柱數低於官方柱數；若改以官方 \texttt{BikesCapacity} 判斷滿站將漏判大量真實無位可還情境，故本管線一律以 $O_{i,\tau} = 0$（即可還空柱歸零）界定滿站截斷。
-        \item \textbf{跨年度採樣頻率結構漂移與經驗門檻調度法之失效實證}：深度檢核兩年 TDX 快照揭示兩次顯著之系統採樣機制變化：其一為 2024 年 1 月 1 日至 13 日採約每分鐘定時輪詢（研究區日均約 14 萬列），自 1 月 14 日起改為狀態變動觸發紀錄（中位更新間隔約 2 分鐘、第 90 百分位約 10 分鐘，每日中位數降至 $28{,}461$ 列）；其二為 2025 年 4 月起資料更新密度大幅轉稀，單站每小時平均更新次數由 2024 年之 $10\text{--}12$ 筆驟降至 $2.7\text{--}4.6$ 筆（12 月更新間隔中位數拉長至 7 分鐘、第 90 百分位達 50 分鐘，全年每日中位數降至 $12{,}404$ 列，不及 2024 年一半）。此一採樣漂移直接暴露傳統單步差分調度門檻（\texttt{youbike\_flow\_hourly} 所採之 $|\Delta I_{i,\tau}| \ge 10$ 輛）的結構脆弱性：在 2024 年高頻更新下，被該門檻歸類為卡車調度之搬運量僅佔全區庫存變動量之 $0.34\%\text{--}3.15\%$（僅 $0.70\%$ 正常站時觸發）；然而 2025 年 4 月之後，因多趟自然借還被壓縮合併於單一稀疏更新步長中，同套門檻竟將高達 $13.85\%\text{--}24.40\%$ 之流量（12 月達 $24.40\%$）誤判為貨車調度。此項實證結果強力支撐第~\ref{sec:latent_demand_identification}~與~\ref{sec:demand_reconstruction}~節放棄經驗差分門檻、改以「票證刷卡流水搭配連續時間波谷暴露」進行無偏需求還原之核心方法論。
-        \item \textbf{連續時間波谷與滿站暴露重建（\texttt{youbike\_trough\_hourly}）}：取代早期粗糙之固定網格抽樣，最新管線針對每個平衡站時 $[h, h+1)$，取整點前最近有效快照作為期初狀態，並串聯該小時內所有 \texttt{SrcUpdateTime} 變動點，以分段常數軌跡精確積分連續分鐘數，同步產出借車端之局部庫存波谷 \texttt{trough\_bikes}（$b_{i,s}$）、波谷停留時間 \texttt{minutes\_at\_trough} 與借車有效暴露時間 \texttt{exposure\_rent\_min}（$= 60 - \texttt{minutes\_at\_trough}$），以及還車端之滿站時間 \texttt{minutes\_full}（$O_{i,\tau} = 0$）與還車有效暴露時間 \texttt{exposure\_return\_min}（$= 60 - \texttt{minutes\_full}$，兩年正常站時均值分別達 $56.75$ 與 $57.86$ 分鐘）。上游先實施三道不延續防呆遮罩——設站前或年度首小時無快照（\texttt{no record yet}）、跨全天缺檔日（\texttt{no-data day}，2024 年 10 天、2025 年 3 天）及單站逾 24 小時未更新（\texttt{stale > 24h}，涵蓋如 2025 年和平東路二段90巷停傳 56 日與臺大獸醫館南側停傳 18 日之單站中斷）——使 2024 年保留 $947{,}646$ 個可用站時（$89.90\%$）、2025 年保留 $1{,}032{,}230$ 個可用站時（$98.20\%$）。
-    \end{enumerate}
-
-    \item \textbf{第四階段：氣象異常碼清洗、逐時雨量還原與日曆暨大型活動界定}
-    \begin{enumerate}[label = \textbullet]
-        \item \textbf{氣象觀測清洗與逐時降雨差分}：針對臺北站（\texttt{466920}）原始觀測，管線將儀器異常碼 \texttt{-99} 轉為缺值 \texttt{NA} 且不進行人工插補（兩年共 $17{,}544$ 小時中，氣溫與濕度缺 $201$ 小時，其中 2024 年 $46$、2025 年 $155$；\texttt{D24R} 缺 $309$ 小時）；將代表未達雨量計 $0.5\text{ mm}$ 解析度之微量雨跡代碼 \texttt{-990} 獨立標記為 \texttt{D24R\_trace = TRUE} 並令數值為 $0$。由於氣象署日累積雨量於每日 \texttt{00:00} 仍記載前一日總量、\texttt{01:00} 始重新起算，管線於同一累積日內對相鄰整點 \texttt{D24R} 執行正差分（\texttt{01:00} 直接取當期 \texttt{D24R}），還原連續之當期小時降雨量 \texttt{rain\_1h\_mm}（兩年共 $1{,}763$ 個降雨小時、$1{,}490$ 個小時具可測降雨量，最大時雨量達 $54.5\text{ mm}$；缺值 $327$ 小時）。
-        \item \textbf{實證驅動之學期緩衝邊界延伸}：檢視四學期（112-2 至 114-1）開學前後與期末考後之全區每日借還量走勢發現，開學前週末之騎乘水準即已回升至學期常態，而期末考結束後約需一週時間始完全回落至寒暑假基線。據此，\texttt{calendar\_semester\_buffer.R} 腳本將各學期之 \texttt{semester = 1} 標記系統性往前延伸 2 日、往後延伸 7 日，使學期作息指標更貼合實際校園人潮切換時點；第~\ref{chap:Dynamic Rebalancing Models & Algorithms}~章計數迴歸亦於此基礎上進一步疊加開學週、考週與大型活動標記。
-        \item \textbf{大型活動（$\text{Event}_s$）之事前記錄管線、雙軸界定準則與排除邊界}：為防止第~\ref{chap:Dynamic Rebalancing Models & Algorithms}~章需求預測模型發生時間序列資料洩漏，所有納入 $\text{Event}_s$ 之日期皆嚴格要求來自「活動舉行前即已對外公開之事前管道」。在操作型定義上，本研究參照《臺北市大型群聚活動安全管理自治條例》與《國立臺灣大學校總區及水源校區戶外場地租借管理要點》之法定規模門檻（聚眾達 $1{,}000$ 人且持續 $2$ 小時須報備並附交通維管計畫、達 $3{,}000$ 人須專案聯審），並結合「人數規模 $\times$ 空間移動型態」雙軸判準，透過四層事前公開管道彙整全場域活動：
-        \begin{enumerate}
-          \item \textbf{臺大校方場館與行政系統}（教務處行事曆、體育室場地租借系統 \texttt{rent.pe.ntu.edu.tw} 主球場專案封館公告、學生活動中心與總務處戶外場地）；
-          \item \textbf{商業售票與全國賽事專網}（KKTIX、Ticket Plus、ibon、tixCraft、FamiTicket 等以「臺大綜合體育館」檢索之演藝與格鬥檔期、CWT 官網及中華民國排球協會賽程）；
-          \item \textbf{大型入學、語言與國家考場公告}（臺大碩士班筆試與暑假轉學考、考選部司律二試與地方特考臺大試區、校內 LTTC 主辦之 JLPT 日檢）；
-          \item \textbf{場域內鄰近聚眾節點}（研究範圍 $120$ 站涵蓋之臺灣科技大學、國北教大校慶與畢業典禮，以及臺北自來水園區大型節慶開幕免費入園日）。
-        \end{enumerate}
-        據此，將所有合規活動寫入逐日日曆，新增二元指標 \texttt{event}（$0/1$）、分級 \texttt{event\_tier}（第一級核心高衝擊 \texttt{1}、第二級重要場館與考試 \texttt{2}、無活動 \texttt{0}）、空間影響範疇 \texttt{event\_scope}（全校擴散型 \texttt{campus}、場館局部型 \texttt{venue}、兩者兼具 \texttt{both} 或 \texttt{0}）及活動名稱 \texttt{event\_name}（無活動記為 \texttt{0}），並將 \texttt{day\_off\_reason} 非放假日統一補為 \texttt{0} 以消除缺值。相對地，未達法定千人門檻或侷限於單館定點且實證無顯著騎乘外溢之中小型活動（例如 2024 年 10 月 12 日於體育館舉辦、限額 $300$ 隊共 $900$ 人之遊戲王 OCG 團體賽，以及單場規模較小且未造成顯著滿站截斷之部分粉絲見面會）、家長多以汽車接送之常規高中大考（學測次日與分科測驗）與單純系所小型講座皆予以排除，以免稀釋迴歸估計效果。兩年共確立 $77$ 個大型活動日（2024 年 $40$ 日、2025 年 $37$ 日，含第一級 $37$ 日與第二級 $40$ 日；依空間範疇分為 \texttt{campus} $13$ 日、\texttt{venue} $35$ 日與 \texttt{both} $29$ 日），詳細分類與完整日期彙整於表~\ref{tab:campus_event_definition}。
-    \end{enumerate}
-
-    \item \textbf{第五階段：跨表整合對齊規範與品質稽核防呆機制}
-    \begin{enumerate}[label = \textbullet]
-        \item \textbf{跨表時間區間方向校準}：所有 YouBike 小時面板（流量表與波谷表）之時間鍵 \texttt{datetime} 均採字元格式且指向區間起點 $[h, h+1)$；相對地，逐時氣象表 \texttt{weather\_taipei\_\allowbreak hourly\_2024\_2025.parquet} 之 \texttt{datetime} 為時區時間戳且指向前一時段終點 $(t - 60\text{ 分}, t]$。跨表併接前必須先將氣象時間鍵減去 1 小時並統一格式，使 $(h, h+1]$ 之天氣觀測精確對應 $[h, h+1)$ 之騎乘行為，避免一小時之系統性錯位。
-        \item \textbf{跨源對帳防呆與邊界情境控管}：將 TDX 狀態更新總數與票證刷卡實借量進行逐時交叉對帳後，本團隊進一步識別出三類須於下游建模階段嚴格把關之邊界情境：
-        \begin{enumerate}
-          \item \textbf{同日局部系統斷線與無資料日零點邊界}——TDX 於 2024 年約 $75$ 小時（如 2024 年 11 月 6 日 13 至 23 時全區實借逾兩萬趟卻零更新）及 2025 年 $4$ 小時出現 3 至 17 小時不等之全區集體中斷（經核對皆非颱風假），以及各 \texttt{no-data day} 當天 \texttt{00:00} 誤延用前晚狀態，下游透過「全區更新數極低卻與實借數顯著矛盾」之跨源遮罩予以剔除；
-          \item \textbf{有效營運篩選口徑}——由於靜態欄位 \texttt{in\_service} 一經啟用即不回轉（例如臺大共同教室北側 2024 年 1 至 5 月實質未投入營運卻標為 $1$），下游分析一律改採 \texttt{!is.na(trough\_bikes)} 且 \texttt{minutes\_stopped == 0} 作為有效樣本條件；
-          \item \textbf{正庫存零變動時段（常數水位）}——當站點整小時皆有車可借但恰無狀態更新時（2024 年佔正常站時 $13.66\%$、2025 年受更新變稀影響升至 $20.66\%$，多分布於深夜離峰），嚴格套用 $I_{i,\tau} > b_{i,s}$ 將使 \texttt{exposure\_rent\_min} 歸零，下游計數迴歸須與局部波谷理論配套設定常數正庫存之暴露保護規則，以避免低需求離峰時段遭系統性排除而引發向上選樣偏誤。
-        \end{enumerate}
-    \end{enumerate}
-\end{enumerate}
-
-\begin{table}[htbp]
-\centering
-\caption{研究場域大型活動指標（$\text{Event}_s$）分級定義與 2024--2025 年收錄清冊彙整表}
-\label{tab:campus_event_definition}
-\footnotesize
-\setlength{\tabcolsep}{3.0pt}
-\renewcommand{\arraystretch}{1.18}
-\begin{tabular}{@{} c >{\raggedright\arraybackslash}p{2.15cm} >{\raggedright\arraybackslash}p{4.9cm} >{\raggedright\arraybackslash}p{4.9cm} @{}}
-\toprule
-\textbf{分級} & \textbf{活動類別} & \textbf{2024 年收錄項目（$40$ 日）} & \textbf{2025 年收錄項目（$37$ 日）} \\
-\midrule
-\shortstack{\textbf{Tier 1（$37$ 日）}} & 全校傳統校務與典禮 & \textbf{8 日}：校園徵才博覽會（3/2）、杜鵑花節暨社博（3/9--10）、全校暨臺科大畢典（5/25）、新生書院核心日（8/29--30）、開學典禮暨宿舍搬入（9/1）、96 週年校慶（11/15） & \textbf{8 日}：校園徵才暨企排挑戰賽（3/8）、杜鵑花節暨社博（3/15--16）、全校暨臺科大畢典（5/24）、電機學群大畢典（6/8）、新生書院核心日（8/28）、開學典禮暨宿舍搬入（8/31）、97 週年校慶暨園遊會（11/15） \\
-\addlinespace[4pt]
- & 體育館萬人展演與賽事特會 & \textbf{9 日}：CWT-66/67/68 同人展（2/24--25、8/10--11、12/14--15）、校園馬拉松暨企排 19 總冠軍賽（3/30--31）、黃仁勳 COMPUTEX 主題演講（6/2） & \textbf{12 日}：CWT-69 暨臺大碩考（2/8--9）、CWT-70/71 同人展（8/16--17、12/13--14）、企排 20 總冠軍賽（3/22--23）、校園馬拉松暨召會萬人青年大會 D1（3/29）、校慶運動會 D2 暨 LisAni! 動漫音祭（11/22--23）、拳願格鬥賽暨李俊昊見面會 D1（12/27） \\
-\midrule
-\shortstack{\textbf{Tier 2（$40$ 日）}} & 次核心校務與鄰校慶典 & \textbf{5 日}：新生書院 D1--D2（8/27--28）、上學期社團聯展（9/7）、校慶運動會（11/22--23，23 日疊加 BoA 演唱會） & \textbf{5 日}：國北教畢典暨臺大各院撥穗週末（6/7）、新生書院 D1/D3（8/27、8/29）、上學期社團聯展（9/6）、校慶運動會 D1（11/21） \\
-\addlinespace[4pt]
- & 大型入學、語言與國家考試 & \textbf{9 日}：113 臺大碩士班筆試（2/3--4）、JLPT 日檢（7/7、12/1）、司法官律師二試（10/19--20）、地方特考（12/7--9） & \textbf{7 日}：學測 D1 暨幻藍小熊演唱會（1/18）、臺大轉學考暨親水節開幕（6/28）、JLPT 第一回（7/6）、司律二試 D1 暨 BTOB 延長賽（10/18）、國北教校慶暨地特與 JLPT 第二回（12/6--8） \\
-\addlinespace[4pt]
- & 體育館大型商演與特會 & \textbf{9 日}：Jessica（4/21）、EMBA 畢典暨 KARA（6/22）、avantgardey 巡演（6/28--30，29 日疊加轉學考與親水節開幕）、EPIK HIGH（7/27）、南優鉉／李起光（10/5--6）、CRAVITY 暨公館聖誕季開幕（11/30） & \textbf{5 日}：李俊昊 FAN-CON（2/22--23）、召會萬人青年大會 D2（3/30）、BTOB FAN-CON（4/12）、Kep1er 演唱會（12/20） \\
-\midrule
-\multicolumn{2}{@{} l}{\textbf{合計（\texttt{event = 1}）}} & \multicolumn{2}{>{\raggedright\arraybackslash}p{10.02cm}@{}}{\textbf{$77$ 日}（2024 年 $40$ 日、2025 年 $37$ 日；含 Tier 1 共 $37$ 日、Tier 2 共 $40$ 日；依空間範疇分 \texttt{campus} $13$ 日、\texttt{venue} $35$ 日、\texttt{both} $29$ 日）} \\
-\bottomrule
-\end{tabular}
-%\par\vspace{3pt}
-%\parbox{\linewidth}{\raggedright\scriptsize\textcolor{black!70}{註：本表所有日期均由事前公開管道核對並以 \texttt{calendar\_add\_events.py} 寫入 \texttt{calendar\_2024.csv} 與 \texttt{calendar\_2025.csv}；同日多項活動重疊者僅於最高層級類別計次一次，無重複計算。非活動日於 \texttt{event}、\texttt{event\_tier}、\texttt{event\_scope} 與 \texttt{event\_name} 欄位統一編碼為 \texttt{0}。}}
-\end{table}
-\FloatBarrier
-
-\subsection{研究場域之空間格局、潮汐反轉與截斷風險特徵}\label{subsec:spatiotemporal_features}
-
-在完成上述跨源資料正規化後，以下基於 2024 至 2025 年完整兩年之 120 站實證資料與開放街圖（OpenStreetMap）路網向量底圖，從「靜態場域拓撲與流量規模」、「學期平日尖離峰淨流量潮汐」及「空滿站單邊截斷風險」三個層面剖析研究場域之時空結構特徵。
+圖~\ref{fig:map_field_topology} 繪製了 123 個研究站點在開放街圖路網上的空間分佈與車柱容量分級，並以灰色節點標示視窗範圍內其餘 $51$ 個場域外參考站點，清楚呈現「校內高密度教學與宿舍群聚」與「校外羅斯福路、新生南路、和平東路及基隆路捷運轉乘環帶」的雙層拓撲結構。
 
 \begin{figure}[htbp]
-\centering
-\definecolor{mapCampusFill}{HTML}{FBF1CF}
-\definecolor{mapCampusEdge}{HTML}{C8A028}
-\definecolor{mapOnCampus}{HTML}{1D6FD8}
-\definecolor{mapOnCampusEdge}{HTML}{0B4EA8}
-\definecolor{mapOffCampus}{HTML}{D95338}
-\definecolor{mapOffCampusEdge}{HTML}{B93218}
-\definecolor{mapOutside}{HTML}{6B7280}
-\setlength{\fboxsep}{0pt}%
-\setlength{\fboxrule}{0.5pt}%
-\fcolorbox{black!25}{white}{%
-  \includegraphics[width=\dimexpr0.92\linewidth-1pt\relax]{contents/figures/map/map_field_topology_capacity.pdf}%
-}\\[4pt]
-\begin{tikzpicture}
-  \node[
-    draw=black!20,
-    fill=black!2,
-    rounded corners=2pt,
-    text width=\dimexpr0.92\linewidth-14pt\relax,
-    inner xsep=6pt,
-    inner ysep=5pt,
-    align=center,
-    font=\footnotesize\linespread{1.25}\selectfont
-  ] {%
-    \mbox{\tikz[baseline=-0.5ex]{\filldraw[fill=mapCampusFill, draw=mapCampusEdge, line width=0.8pt] (0,0) rectangle (0.30,0.18);}~臺大校總區}\quad
-    \mbox{\tikz[baseline=-0.6ex]{\filldraw[fill=mapOnCampus!26, draw=mapOnCampusEdge, line width=0.7pt] (0,0) circle (0.10); \fill[mapOnCampus] (0,0) circle (0.042);}~校內站（$63$ 站）}\quad
-    \mbox{\tikz[baseline=-0.6ex]{\filldraw[fill=mapOffCampus!26, draw=mapOffCampusEdge, line width=0.7pt] (0,0) circle (0.10); \fill[mapOffCampus] (0,0) circle (0.042);}~校外站（$57$ 站）}\quad
-    \mbox{\tikz[baseline=-0.6ex]{\fill[mapOutside] (0,0) circle (0.06);}~範圍外站（$54$ 站）}\\[3pt]
-    \textcolor{black!70}{\scriptsize 圓圈面積 $\propto$ 2024--2025 累計借還量（全場域合計 $31{,}391{,}583$ 筆；運作車柱中位數合計 $3{,}714$ 柱）}%
-  };
-\end{tikzpicture}
-\caption{臺大研究場域 120 個 YouBike 2.0 站點空間拓撲與兩年累計借還流量分佈圖}
-\label{fig:field_topology_volume}
+  \centering
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map_field_topology_capacity.pdf}
+  \caption{臺大研究場域 123 站（校內 63 站、校外 60 站）空間拓撲與車柱容量分佈圖；灰色圓點為視窗內其餘 51 個場域外參考站點。}
+  \label{fig:map_field_topology}
 \end{figure}
 
-圖~\ref{fig:field_topology_volume}~呈現研究場域之空間配置與兩年累計借還規模。為清晰辨識校園內部與外圍轉乘生活圈之結構分工，底圖沿新生南路三段、辛亥路二至三段、基隆路三至四段與羅斯福路四段之主要道路邊界標示出臺大校總區範圍（含銘傳國小與第二學生活動中心街廓）。在視窗涵蓋之全數 $174$ 個開放街圖公共自行車站點中，本研究納入之 $120$ 個站點可分為校總區內部及同側人行道之 $63$ 個校內站（藍色）與周邊生活圈之 $57$ 個校外站（橘紅色），其餘 $54$ 個未納入之周邊站點則以灰色標示作為空間參照。由圓圈面積所反映之兩年總借還量（合計 $31{,}391{,}583$ 筆）可見，高流量核心高度集中於三大類節點：其一為對外大眾運輸門戶（以捷運公館站 2 號出口兩年累計借出 $1{,}059{,}785$ 筆居全場域之冠，捷運公館站 3 號出口與捷運科技大樓站緊隨其後）；其二為鄰校與宿舍通勤軸帶（臺灣科技大學後門與側門分別位居全場域借出量第 5、6 名，水源舍區與長興街男宿群亦具龐大流量）；其三為校內主要教學與活動樞紐（女九舍、社科館、第一活動中心與椰林大道兩側教學館群）。
+\subsection{多源資料對齊、異常清理與 2025 年 TDX 輪詢稀疏化}
 
-\begin{figure}[htbp]
-\centering
-\definecolor{mapCampusFill}{HTML}{FBF1CF}
-\definecolor{mapCampusEdge}{HTML}{C8A028}
-\definecolor{mapGreen}{HTML}{129E4B}
-\definecolor{mapGreenEdge}{HTML}{0A6E31}
-\definecolor{mapRed}{HTML}{D93B3B}
-\definecolor{mapRedEdge}{HTML}{A61E1E}
-\setlength{\fboxsep}{0pt}%
-\setlength{\fboxrule}{0.45pt}%
-\begin{subfigure}[t]{0.485\linewidth}
-  \vspace{0pt}%
-  \centering
-  \fcolorbox{black!25}{white}{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{contents/figures/map/map5_netflow_09.pdf}}
-  \caption{早尖峰 09:00（校內淨流 $+341.4$ 輛/時）}
-  \label{fig:netflow_09}
-\end{subfigure}\hfill
-\begin{subfigure}[t]{0.485\linewidth}
-  \vspace{0pt}%
-  \centering
-  \fcolorbox{black!25}{white}{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{contents/figures/map/map5_netflow_12.pdf}}
-  \caption{午間過渡 12:00（校內淨流 $-43.7$ 輛/時）}
-  \label{fig:netflow_12}
-\end{subfigure}
+為了同時掌握單車旅次流向、微觀站點水位與外生環境衝擊，我們整合了四類官方與公開資料源：臺北市 YouBike 2.0 歷史騎乘紀錄，2025 年與本場域相關旅次逾 $913$ 萬筆；運輸資料流通服務平台 TDX 即時車位快照；中央氣象署臺北測站逐時降雨量、氣溫與相對濕度觀測；以及臺大行事曆與校內大型活動紀錄，涵蓋學期上課日、期中期末考週、寒暑假、國定假日、農曆春節及杜鵑花節等一級大型活動。
 
-\vspace{7pt}
-\begin{subfigure}[t]{0.485\linewidth}
-  \vspace{0pt}%
+針對 TDX 即時車位快照，2024 年共收錄 $11{,}195{,}715$ 筆紀錄，涵蓋 $120$ 站與 $356$ 個有效觀測日；2025 年收錄 $6{,}549{,}366$ 筆紀錄，涵蓋 $123$ 站與 $362$ 個有效觀測日，兩年合計 $17{,}745{,}081$ 筆微觀快照。將其映射至 $123$ 站的平衡小時面板後，2024 年共有 $1{,}080{,}432$ 筆站點小時，2025 年共有 $1{,}077{,}480$ 筆站點小時，兩年總計 $2{,}157{,}912$ 筆站點小時觀測值。
+
+在進入建模前，我們對資料進行了嚴格的物理一致與營運異常清理：
+\begin{enumerate}[label = \textbullet]
+  \item \textbf{站點停運與系統斷訊排除}：TDX 停止營運狀態紀錄在 2024 年佔 $21{,}007$ 筆、2025 年佔 $54$ 筆；系統性 TDX 斷訊小時在 2024 年共 $89$ 小時、2025 年共 $14$ 小時。凡該小時非完整正常營運、遭遇 TDX 斷訊或缺失完整氣象觀測者，一律標記為無效時段並排除於參數估計之外。
+  \item \textbf{無效負時間或異常旅次剔除}：對 2025 年騎乘紀錄進行起訖時間檢核，剔除 $3{,}054$ 筆不合常理之異常紀錄。
+  \item \textbf{有效可用車柱 $C^{\text{eff}}_{i,s}$ 校準}：實地場域常存在個別車柱故障鎖死的情況，導致單站實際「可借車數 $+$ 可還空位數」小於公告容量 $C_i$。2024 年有 $13.7\%$ 的正常營運小時出現可用車柱低於公告容量的現象，2025 年更上升至 $22.3\%$。因此，在第三章的所有佇列與水位計算中，我們皆以實測可用車柱上限 $C^{\text{eff}}_{i,s}$ 作為邊界，避免高估可還空間。
+  \item \textbf{2025 年第二至第四季 TDX 輪詢稀疏化診斷}：檢核兩年資料品質時，我們發現一個極關鍵的測量結構變化——TDX 每小時平均快照更新次數在 2024 年為 $11.71$ 次、2025 年第一季維持在 $9.64$ 次，但自 2025 年第二季起驟降至平均 $5.01$ 次，中位數僅 $2.0$ 次。輪詢稀疏化直接導致「整小時帳面庫存維持正值不變」的比例從 2024 年的 $13.8\%$ 攀升至 2025 年的 $20.8\%$。若線上濾波器未對此測量雜訊設防，極易將系統採樣稀疏誤判為需求驟降，這也是我們在第三章設計品質閘門的直接動機。
+\end{enumerate}
+
+表~\ref{tab:data_audit_123} 彙整了 2024 與 2025 年 123 站完整資料稽核指標。經完整篩選後，2024 年保留 $767{,}217$ 筆有效借車 $Y^+$ 與 $928{,}643$ 筆有效還車 $Y^-$ 訓練樣本，2025 年則保留 $764{,}531$ 筆有效借車與 $1{,}016{,}537$ 筆有效還車樣本作為嚴格樣本外測試基準。
+
+\begin{table}[htbp]
   \centering
-  \fcolorbox{black!25}{white}{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{contents/figures/map/map5_netflow_17.pdf}}
-  \caption{晚尖峰 17:00（校內淨流 $-304.3$ 輛/時）}
-  \label{fig:netflow_17}
-\end{subfigure}\hfill
-\begin{minipage}[t]{0.485\linewidth}
-  \vspace{0pt}%
-  \centering
-  \begin{tikzpicture}
-    \node[
-      draw=black!22,
-      fill=black!2,
-      rounded corners=3pt,
-      text width=\dimexpr\linewidth-11pt\relax,
-      minimum height=4.92cm,
-      inner xsep=5pt,
-      inner ysep=5.5pt,
-      align=left,
-      font=\footnotesize\linespread{1.22}\selectfont
-    ] {%
-      \textbf{圖例與時段淨流量摘要}\\[4pt]
-      \mbox{\tikz[baseline=-0.6ex]{\filldraw[fill=mapGreen!28, draw=mapGreenEdge, line width=0.7pt] (0,0) circle (0.10);}~淨流入（還 $>$ 借）}\enspace
-      \mbox{\tikz[baseline=-0.6ex]{\filldraw[fill=mapRed!28, draw=mapRedEdge, line width=0.7pt] (0,0) circle (0.10);}~淨流出（借 $>$ 還）}\\[3pt]
-      \mbox{\tikz[baseline=-0.5ex]{\filldraw[fill=mapCampusFill, draw=mapCampusEdge, line width=0.7pt] (0,0) rectangle (0.28,0.17);}~臺大校總區}\enspace
-      {\scriptsize 三圖共用比例（上限 $127.8$ 輛/時）}\\[6pt]
-      \renewcommand{\arraystretch}{1.22}%
-      \setlength{\tabcolsep}{2.2pt}%
-      \scriptsize
-      \begin{tabular}{@{} l r r l @{}}
+  \caption{2024 至 2025 年臺大 123 站多源資料稽核與 TDX 採樣品質彙整表}
+  \label{tab:data_audit_123}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrr}
       \toprule
-      \textbf{時段} & \textbf{校內} & \textbf{校外} & \textbf{極值站（輛/時）} \\
+      稽核項目 & 2024 年（訓練期） & 2025 年（樣本外測試期） & 兩年合計／說明 \\
       \midrule
-      09:00 & $+341.4$ & $-108.0$ & 女九 $+78.3$/長興 $-17.5$ \\
-      12:00 & $-43.7$ & $-9.6$ & 農陳 $+8.9$/女九 $-16.9$ \\
-      17:00 & $-304.3$ & $-65.0$ & 公館3 $+127.8$/女九 $-62.7$ \\
+      活躍站點數（校內／校外） & $120$（$62$／$58$） & $123$（$63$／$60$） & 新增 $3$ 個冷啟動站點 \\
+      公告總車柱容量（柱） & $3{,}824$（基準含冷啟動） & $3{,}845$（2025 中位數） & 單站最高 $99$ 柱為實體上限 \\
+      TDX 微觀快照筆數 & $11{,}195{,}715$ & $6{,}549{,}366$ & 合計 $17{,}745{,}081$ 筆 \\
+      平衡小時面板總數（站點小時） & $1{,}080{,}432$ & $1{,}077{,}480$ & 合計 $2{,}157{,}912$ 站點小時 \\
+      TDX 停運筆數 & $21{,}007$ & $54$ & 嚴格排除非正常營運時段 \\
+      TDX 系統斷訊小時數 & $89$ & $14$ & 排除全區資料缺口 \\
+      平均每小時快照次數 & $11.71$ & Q1: $9.64$ ／ Q2--Q4: $5.01$ & Q2--Q4 中位數僅 $2.0$ 次 \\
+      可用車柱低於公告容量比例 & $13.7\%$ & $22.3\%$ & 佇列模型採用 $C^{\text{eff}}_{i,s}$ \\
+      整小時帳面正庫存不變比例 & $13.8\%$ & $20.8\%$ & 反映 2025 採樣稀疏化 \\
+      整小時持續滿站比例 & $1.1\%$ & $0.5\%$ & 滿站風險集中於特定尖峰站 \\
+      有效借車樣本數（$Y^+$） & $767{,}217$ & $764{,}531$ & 經暴露時間與正常營運篩選 \\
+      有效還車樣本數（$Y^-$） & $928{,}643$ & $1{,}016{,}537$ & 2025 剔除 $3{,}054$ 筆異常旅次 \\
       \bottomrule
-      \end{tabular}\\[6pt]
-      {\scriptsize\textcolor{black!70}{註：樣本為 2024--2025 學期中實質工作日（$N = 321$ 日），僅顯示 120 個研究站點；淨流量定義為還入減借出。}}%
-    };
-  \end{tikzpicture}
-\end{minipage}
-\caption{學期中平日三代表時段（09:00、12:00、17:00）站點小時淨流量空間潮汐反轉圖}
-\label{fig:netflow_tidal_reversal}
-\end{figure}
+    \end{tabular}%
+  }
+\end{table}
 
-為檢驗單車網絡之動態不平衡特徵，圖~\ref{fig:netflow_tidal_reversal}~繪製兩年間全數 $321$ 個學期中實質工作日在早尖峰（09:00）、午間（12:00）與晚尖峰（17:00）三個關鍵整點小時之站點平均淨流量（還入減借出），三張子圖採用一致之面積上限（$127.8$ 輛/時）以利跨時段直接比較：
+\section{校園潮汐失衡與尖峰空滿站空間診斷}
+\label{sec:spatial_diagnosis}
+
+要理解現有單車網絡為何在尖峰時段反覆失靈，我們不能只看全天平均的借還總量，因為早上流進校園的車與傍晚流出校園的車在全天加總後會互相抵銷，掩蓋掉真正致命的時段性斷鏈。我們將兩年資料聚焦於 $321$ 個學期上課日，分別檢視 09:00 早尖峰、12:00 午間換課尖峰與 17:00 晚尖峰三個最具代表性的時段，從「淨流入潮汐」與「空滿站截斷風險」兩個維度進行空間診斷。
+
+\subsection{早、午、晚三時段空間淨流量潮汐}
+
+定義站點 $i$ 於時段 $t$ 之小時淨流量為還車數減去借車數 $Y^-_{i,t} - Y^+_{i,t}$，正值代表單車持續堆積的淨流入與滿站風險，負值代表單車迅速流失的淨流出與空站風險。圖~\ref{fig:map_netflow_09}、圖~\ref{fig:map_netflow_12} 與圖~\ref{fig:map_netflow_17} 分別呈現 09:00、12:00 與 17:00 的 123 站空間淨流量分佈：
 
 \begin{enumerate}[label = \textbullet]
-    \item \textbf{早尖峰強單向湧入校園（09:00）}：上午 9 時至 10 時為學生通勤入校與上午課堂啟動高峰，校內 63 站合計呈現 $+341.4$ 輛/時之巨額淨流入（37 站淨流入、26 站淨流出），車輛迅速沉積於臺大女九舍西南側（$+78.3$ 輛/時）、臺大社會系館南側（$+55.7$ 輛/時）及臺大第一活動中心西南側（$+36.8$ 輛/時）等校內核心站；相對地，校外 57 站合計呈現 $-108.0$ 輛/時淨流出，尤以基隆長興路口（$-17.5$ 輛/時）、臺大男六舍前（$-12.9$ 輛/時）與臺大男一舍前（$-12.8$ 輛/時）等宿舍出發點之車輛消耗最劇。
-    \item \textbf{午間短暫動態均衡（12:00）}：中午 12 時至 13 時因校內外用餐與換堂雙向交錯，潮汐強度明顯趨緩，校內合計僅微幅淨流出 $-43.7$ 輛/時（30 站淨流入、33 站淨流出），校外合計 $-9.6$ 輛/時，單站淨流幅多收斂於 $\pm 17$ 輛/時以內（如女九舍 $-16.9$ 輛/時、農陳館 $+8.9$ 輛/時）。
-    \item \textbf{晚尖峰全面潮汐反轉（17:00）}：傍晚 17 時至 18 時下課離校人潮引發徹底之空間反轉，校內 63 站中有 54 站轉為淨流出，校內合計驟降至 $-304.3$ 輛/時（女九舍 $-62.7$、社科館 $-51.4$、第一活動中心 $-42.8$ 輛/時）；巨量車流全數回湧至捷運轉乘門戶，使捷運公館站 3 號與 2 號出口分別暴增至 $+127.8$ 與 $+125.0$ 輛/時之極端淨流入。
+  \item \textbf{09:00 早尖峰}：大量通勤師生從捷運公館站、科技大樓站與台電大樓站借車湧入校內教學區，形成由外向內的單向潮汐，造成校外 $60$ 站合計淨流出 $-112.9$ 輛／小時，而校內 $63$ 站合計淨流入高達 $+341.4$ 輛／小時，其中校內 $37$ 站淨流入、$26$ 站淨流出。此時捷運轉乘站迅速見底，校內綜合教學館、博雅教學館與社科院等熱點則迅速逼近滿站，見圖~\ref{fig:map_netflow_09}。
+  \item \textbf{12:00 午間尖峰}：午間跨區潮汐明顯緩和，校外合計淨流出僅 $-6.3$ 輛／小時，但校內呈現劇烈的「教學區往餐廳與公館商圈」短距移動，校內整體淨流出 $-43.7$ 輛／小時，其中 $30$ 站淨流入、$33$ 站淨流出，形成局部缺車，見圖~\ref{fig:map_netflow_12}。
+  \item \textbf{17:00 晚尖峰}：下課與下班人潮逆向湧出校園，校內 $63$ 站中高達 $54$ 站呈現淨流出、僅 $9$ 站淨流入，校內合計淨流出達 $-304.3$ 輛／小時；同時校外場域受限於通勤者繼續騎往公館以外的住宅區，亦呈淨流出 $-68.4$ 輛／小時，見圖~\ref{fig:map_netflow_17}。
 \end{enumerate}
 
 \begin{figure}[htbp]
-\centering
-\definecolor{mapCampusFill}{HTML}{FBF1CF}
-\definecolor{mapCampusEdge}{HTML}{C8A028}
-\definecolor{mapGreen}{HTML}{129E4B}
-\definecolor{mapGreenEdge}{HTML}{0A6E31}
-\definecolor{mapRed}{HTML}{D93B3B}
-\definecolor{mapRedEdge}{HTML}{A61E1E}
-\setlength{\fboxsep}{0pt}%
-\setlength{\fboxrule}{0.45pt}%
-\begin{subfigure}[t]{0.485\linewidth}
-  \vspace{0pt}%
   \centering
-  \fcolorbox{black!25}{white}{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{contents/figures/map/map7_truncation_09.pdf}}
-  \caption{早尖峰 09:00（外空 $28.3\%$、內滿 $12.8\%$）}
-  \label{fig:truncation_09}
-\end{subfigure}\hfill
-\begin{subfigure}[t]{0.485\linewidth}
-  \vspace{0pt}%
-  \centering
-  \fcolorbox{black!25}{white}{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{contents/figures/map/map7_truncation_12.pdf}}
-  \caption{午間 12:00（外空 $13.3\%$、內空 $7.5\%$）}
-  \label{fig:truncation_12}
-\end{subfigure}
-
-\vspace{7pt}
-\begin{subfigure}[t]{0.485\linewidth}
-  \vspace{0pt}%
-  \centering
-  \fcolorbox{black!25}{white}{\includegraphics[width=\dimexpr\linewidth-0.9pt\relax]{contents/figures/map/map7_truncation_17.pdf}}
-  \caption{晚尖峰 17:00（內空 $18.7\%$、外滿 $8.6\%$）}
-  \label{fig:truncation_17}
-\end{subfigure}\hfill
-\begin{minipage}[t]{0.485\linewidth}
-  \vspace{0pt}%
-  \centering
-  \begin{tikzpicture}
-    \node[
-      draw=black!22,
-      fill=black!2,
-      rounded corners=3pt,
-      text width=\dimexpr\linewidth-11pt\relax,
-      minimum height=4.92cm,
-      inner xsep=5pt,
-      inner ysep=5.5pt,
-      align=left,
-      font=\footnotesize\linespread{1.22}\selectfont
-    ] {%
-      \textbf{圖例與單邊截斷風險摘要}\\[4pt]
-      \mbox{\tikz[baseline=-0.6ex]{\filldraw[fill=mapRed!28, draw=mapRedEdge, line width=0.7pt] (0,0) circle (0.10);}~空站主導（無車）}\enspace
-      \mbox{\tikz[baseline=-0.6ex]{\filldraw[fill=mapGreen!28, draw=mapGreenEdge, line width=0.7pt] (0,0) circle (0.10);}~滿站主導（無柱）}\\[3pt]
-      \mbox{\tikz[baseline=-0.5ex]{\filldraw[fill=mapCampusFill, draw=mapCampusEdge, line width=0.7pt] (0,0) rectangle (0.28,0.17);}~臺大校總區}\enspace
-      {\scriptsize 三圖共用比例（上限 $76.4\%$）}\\[6pt]
-      \renewcommand{\arraystretch}{1.22}%
-      \setlength{\tabcolsep}{2.0pt}%
-      \scriptsize
-      \begin{tabular}{@{} l c c l @{}}
-      \toprule
-      \textbf{時段} & \textbf{校內空/滿} & \textbf{校外空/滿} & \textbf{最高風險站（$\%$）} \\
-      \midrule
-      09:00 & $14.9/12.8$ & $28.3/2.5$ & 大一女空 $76$/電二滿 $65$ \\
-      12:00 & $7.5/4.9$ & $13.3/3.6$ & 長興空 $35$/溫州滿 $30$ \\
-      17:00 & $18.7/2.7$ & $10.7/8.6$ & 溫州滿 $50$/電二空 $49$ \\
-      \bottomrule
-      \end{tabular}\\[6pt]
-      {\scriptsize\textcolor{black!70}{註：單位皆為 $\%$；樣本為學期平日（$N = 321$ 日）。空站採 $b_{i,s}=0$ 停留佔比，滿站採 $O_{i,\tau}=0$ 分鐘佔比，圓面積對應合計不可用佔比。}}%
-    };
-  \end{tikzpicture}
-\end{minipage}
-\caption{學期中平日三代表時段（09:00、12:00、17:00）站點空滿站單邊截斷風險空間分佈圖}
-\label{fig:truncation_risk_spatial}
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map5_netflow_09.pdf}
+  \caption{學期平日 09:00 早尖峰 123 站空間淨流量分佈圖（$N = 321$ 日）：校內淨流入 $+341.4$ 輛／小時，校外淨流出 $-112.9$ 輛／小時。}
+  \label{fig:map_netflow_09}
 \end{figure}
 
-上述劇烈之單向潮汐流動在有限車柱容量下，隨即轉化為嚴重的站點「無車可借（空站）」與「無位可還（滿站）」服務截斷。圖~\ref{fig:truncation_risk_spatial}~直接以連續時間波谷暴露表計算 321 個學期平日於同時段之站點不可用時間佔比（空站比例與滿站比例之和，共用上限 $76.4\%$），並以紅色標示空站主導、綠色標示滿站主導站點：
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map5_netflow_12.pdf}
+  \caption{學期平日 12:00 午間尖峰 123 站空間淨流量分佈圖（$N = 321$ 日）：校內淨流出 $-43.7$ 輛／小時，校外淨流出 $-6.3$ 輛／小時。}
+  \label{fig:map_netflow_12}
+\end{figure}
 
-\begin{enumerate}[label = \textbullet]
-    \item \textbf{早尖峰「外空內滿」雙重截斷（09:00）}：校外 57 站平均有 $28.3\%$ 的時間處於完全空站狀態（校內空站 $14.9\%$、滿站 $12.8\%$），臺大大一女舍北側與銘傳國小側門之空站佔比更高達 $76\%$ 與 $74\%$；與此同時，校內教學核心則因大量還入而飽和，臺大電機二館東南側在該小時有高達 $65\%$ 之時間處於無空柱可還之滿站截斷。
-    \item \textbf{午間風險局部緩和（12:00）}：午間全區平均空滿站比例回落（校內空 $7.5\%$、滿 $4.9\%$；校外空 $13.3\%$、滿 $3.6\%$），惟基隆長興路口（空 $35\%$）與溫州公園（滿 $30\%$）等局部瓶頸站點仍存在三成以上之單邊截斷。
-    \item \textbf{晚尖峰「內空外滿」空間對調（17:00）}：傍晚下課潮使風險版圖完全翻轉，校內平均空站佔比攀升至 $18.7\%$（滿站降至 $2.7\%$），臺大電機二館東南側由早尖峰之 $65\%$ 滿站劇烈翻轉為 $49\%$ 空站，臺大動物醫院前亦達 $43\%$ 空站；反之，外圍轉乘與生活圈站點承受強烈還車壓力（校外滿站升至 $8.6\%$），溫州公園與捷運公館站 4 號出口之滿站佔比分別高達 $50\%$ 與 $43\%$。
-\end{enumerate}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map5_netflow_17.pdf}
+  \caption{學期平日 17:00 晚尖峰 123 站空間淨流量分佈圖（$N = 321$ 日）：校內 54 站呈現淨流出，合計 $-304.3$ 輛／小時，校外合計 $-68.4$ 輛／小時。}
+  \label{fig:map_netflow_17}
+\end{figure}
 
-綜合上述實證診斷可見，臺大 YouBike 系統同時面臨兩項使傳統資料分析失效之結構挑戰：一方面，熱點站點在尖峰時段有高達五成至七成以上的時間處於空站或滿站之單邊截斷狀態，直接拿票證刷卡成交數作為需求將嚴重低估真實借還潛力；另一方面，TDX 快照在 2025 年後採樣密度轉稀且混雜人為調度與故障車沉澱，使依賴單步庫存差分門檻之拆解方法產生劇烈失真。此二實證特徵正構成下一節提出「局部庫存波谷遮罩與雙通道解耦識別策略」之核心出發點。
+\subsection{空站與滿站截斷風險的結構性不對稱}
 
-\section{無效庫存與調度事件識別}\label{sec:latent_demand_identification}
+潮汐淨流量直接轉化為使用者在現場遭遇的無車可借與無位可還服務失敗。我們進一步統計各站在學期平日三個尖峰小時內，帳面庫存觸及空站與滿站的時間比例，結果繪製於圖~\ref{fig:map_trunc_09}、圖~\ref{fig:map_trunc_12} 與圖~\ref{fig:map_trunc_17}，並將關鍵指標彙整於表~\ref{tab:tidal_truncation_123}。
 
-\subsection{潛在無效庫存與人為調度之識別困境}
-
-在共享單車系統之實證研究中，欲由歷史營運資料還原使用者於各時段之期望需求率，核心原則在於必須以「站點實質能夠發生借還交互之有效暴露時間」作為計量分母。然而，站點庫存快照與自然借還交互之間存在兩項不可觀測之非隨機干擾：其一為站點車數因觸及某一下界而無法繼續向下借出之「單邊截斷底線」；其二為營運維運團隊以調度貨車或人工方式進行之「批次車輛搬移」。
-
-在微觀時點 $\tau$（屬於巨觀決策時段 $s$），考量 YouBike 2.0 與 2.0E 電輔車共用相同之車柱與扣款介面，且 2024 年前 10 個月之票證資料未區分車種，站點 $i$ 回傳之帳面可借單車總數 $I_{i,\tau} = B^{\text{gen}}_{i,\tau} + B^{\text{elec}}_{i,\tau}$，在交互結構上可分解為「高於截斷底線之可交互車數 $B^{\text{eff}}_{i,\tau}$」與該時段內「無法完成向下借出交互之單邊截斷底線 $D_{i,s}$（涵蓋機械故障、低電量鎖定、車柱硬體受限或任何無法被借出之沉澱車數）」：
-\begin{align}
-I_{i,\tau} &= B^{\text{eff}}_{i,\tau} + D_{i,s}
-\end{align}
-（此處重點並非個別單車在機械上是否完好，而在於當車數降至 $D_{i,s}$ 時，站點向下的借車交互即發生單邊截斷。）與此同時，相鄰微觀時點間之帳面庫存變動量 $\Delta I_{i,\tau} = I_{i,\tau} - I_{i,\tau-1}$，則同時受自然借車量 $Y^+_{i,\tau}$、自然還車量 $Y^-_{i,\tau}$、調度補入量 $R^{\text{in}}_{i,\tau}$ 與調度移出量 $R^{\text{out}}_{i,\tau}$ 之交互驅動：
-\begin{align}
-\Delta I_{i,\tau} &= Y^-_{i,\tau} - Y^+_{i,\tau} + R^{\text{in}}_{i,\tau} - R^{\text{out}}_{i,\tau}
-\end{align}
-
-由於官方開放資料並未提供截斷底線明細與調度貨車之派工紀錄，$D_{i,s}$ 與 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 在計量模型中皆屬於不可觀測之潛在干擾變數。傳統文獻多仰賴研究者主觀設定之經驗啟發式門檻（例如假設車輛連續滯留超過特定時數即判定為故障車，或設定固定之單分鐘庫存跳躍門檻以切割調度事件）。然而，此類硬性推估極易在離峰時段將正常閒置車輛誤判為故障車，或在換堂尖峰將密集自然借還誤判為卡車調度，進而引入嚴重的測量誤差與內生性偏誤。
-
-為徹底解決上述識別困境，本研究提出「基於局部波谷遮罩之需求識別策略」。本研究在理論架構中完整保留 $D_{i,s}$ 與 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 之物理定義，但透過結合「電子票證租借交易流水」與「庫存快照局部波谷下界」，在數學上嚴格證明真實需求率估計量對此二潛在干擾變數具備完全不變性，從而無須對干擾變數進行主觀經驗推估即可獲得零誤差之真實需求還原。
-
-\subsection{局部庫存波谷與單邊截斷之包絡性質}\label{subsec:trough_envelope}
-
-考慮站點 $i$ 於觀測時段 $s$ 內之微觀快照時間集合 $\mathcal{T}_s$。定義該時段內站點帳面可借總車數之局部庫存波谷為 $b_{i,s}$：
-\begin{align}
-b_{i,s} &\equiv \min_{\tau \in \mathcal{T}_s} I_{i,\tau}
-\end{align}
-依據可交互車數之非負性條件（$B^{\text{eff}}_{i,\tau} \ge 0$），站點在時段 $\mathcal{T}_s$ 內任意時點 $\tau$ 之帳面車數恆無法跌破該時段之單邊截斷底線 $D_{i,s}$：
-\begin{align}
-I_{i,\tau} &= B^{\text{eff}}_{i,\tau} + D_{i,s} \ge 0 + D_{i,s} = D_{i,s}, \quad \forall\ \tau \in \mathcal{T}_s
-\end{align}
-對全時段取最小值後，局部庫存波谷 $b_{i,s}$ 必然構成單邊截斷底線 $D_{i,s}$ 之上界包絡：
-\begin{align}
-b_{i,s} &= \min_{\tau \in \mathcal{T}_s} I_{i,\tau} \ge D_{i,s}
-\end{align}
-此一軌跡性質具有直接的物理意義：既然站點車數在時段 $s$ 內實際曾經向下減少並觸達 $b_{i,s}$，代表任何高於 $b_{i,s}$ 之水位皆未受單邊截斷阻擋；反之，當車數觸底停留於 $b_{i,s}$ 時，向下的借車交互即處於單邊截斷狀態（無論柱上剩餘車輛本身是否完好，該觸底期間皆無法繼續向下借出，理應自有效暴露分母中移除）。
-基於此性質，本研究定義時段 $s$ 內站點 $i$ 之「真實可交互有效借車暴露時間集合」$\mathcal{T}^+_{i,s}$ 為帳面總庫存嚴格高於局部波谷之微觀時點集合：
-\begin{align}
-\mathcal{T}^+_{i,s} &\equiv \left\{ \tau \in \mathcal{T}_s \;\middle|\; I_{i,\tau} > b_{i,s} \right\}
-\end{align}
-當 $I_{i,\tau} > b_{i,s}$ 時，因車輛計數為離散整數，必有 $I_{i,\tau} \ge b_{i,s} + 1$。結合包絡不等式 $b_{i,s} \ge D_{i,s}$，即可確保站點在該時點高於截斷底線之可交互車數嚴格大於或等於 $1$：
-\begin{align}
-B^{\text{eff}}_{i,\tau} &= I_{i,\tau} - D_{i,s} \ge \left(b_{i,s} + 1\right) - b_{i,s} = 1
-\end{align}
-由於臺北市票證資料將借還時間戳記截斷為整點小時（僅能觀測時段內之借車總次數 $Y^+_{i,s}$，無從得知單一分鐘 $\tau$ 內是否發生借車），實務上直接由 TDX 快照序列統計滿足 $I_{i,\tau} > b_{i,s}$ 之分鐘數作為有效暴露時間 $\text{Exposure}^+_{i,s}$；在有效暴露時間集合 $\mathcal{T}^+_{i,s}$ 涵蓋之每一有效時點內，站點在物理上皆處於「未受單邊截斷、可實質進行借車交互」之狀態。
-
-\subsection{現場營運交互狀況之穩健性檢驗}
-
-基於庫存差分平衡式 $\Delta I_{i,\tau} = (Y^-_{i,\tau} - Y^+_{i,\tau}) + (R^{\text{in}}_{i,\tau} - R^{\text{out}}_{i,\tau})$ 與有效暴露集合 $\mathcal{T}^+_{i,s}$，以下檢驗五種現場營運狀況對需求率估計量 $\hat{\lambda}_{i,s} = Y^+_{i,s} / \text{Exposure}^+_{i,s}$ 之影響：
-
-\begin{enumerate}
-    \item \textbf{狀況一：維運移出與自然還車交錯（$R^{\text{out}}_{i,\tau} = 1, \, Y^-_{i,\tau} = 1$）}
-    \begin{equation}
-    \begin{aligned}
-    \Delta I_{i,\tau} &= \left(Y^-_{i,\tau} - Y^+_{i,\tau}\right) + \left(R^{\text{in}}_{i,\tau} - R^{\text{out}}_{i,\tau}\right) \\
-    &= (1 - 0) + (0 - 1) = 0, \qquad Y^+_{i,\tau} = 0
-    \end{aligned}
-    \end{equation}
-    維運拉車（$-1$）與民眾還車（$+1$）一加一減相互抵銷，帳面車數不變（$I_{i,\tau} = I_{i,\tau-1}$）。還車僅計入 $Y^-_{i,s}$ 而不觸動借車分子 $Y^+_{i,s}$，分母暴露狀態亦維持原狀，故不影響 $\hat{\lambda}_{i,s}$。
-
-    \item \textbf{狀況二：維運補入與自然借車交錯（$R^{\text{in}}_{i,\tau} = 1, \, Y^+_{i,\tau} = 1$）}
-    \begin{align}
-    \Delta I_{i,\tau} &= (0 - 1) + (1 - 0) = 0, \qquad I_{i,\tau} = I_{i,\tau-1} > b_{i,s} \;\Rightarrow\; \tau \in \mathcal{T}^+_{i,s}
-    \end{align}
-    供車狀態（$I_{i,\tau-1} > b_{i,s}$）下維運補車（$+1$）並於同分鐘被民眾借走（$-1$），快照車數雖因一加一減抵銷而無淨變動（$\Delta I_{i,\tau} = 0$），但因水位高於波谷故分母仍納入 $\mathcal{T}^+_{i,s}$（$+1$），且刷卡交易計入時段總分子 $Y^+_{i,s}$（$+1$），分子與分母同步對齊。
-
-    \item \textbf{狀況三：故障與低電量無效車長期滯留（$B^{\text{eff}}_{i,\tau} = 0, \, I_{i,\tau} = D_{i,s}$）}
-    \begin{align}
-    I_{i,\tau} &= B^{\text{eff}}_{i,\tau} + D_{i,s} = D_{i,s} = b_{i,s} \;\Rightarrow\; \tau \notin \mathcal{T}^+_{i,s}
-    \end{align}
-    正常車耗盡後僅存 $D_{i,s}$ 輛沉澱車滯留，帳面車數收斂於波谷 $b_{i,s}$，波谷遮罩自動將該段期間自有效暴露時間 $\text{Exposure}^+_{i,s}$ 中剔除，不稀釋分母。
-
-    \item \textbf{狀況四：貨車批次大量補車或移車（$R^{\text{in}}_{i,\tau} \gg 0$ 或 $R^{\text{out}}_{i,\tau} \gg 0$）}
-    \begin{align}
-    \Delta I_{i,\tau} &= R^{\text{in}}_{i,\tau} - R^{\text{out}}_{i,\tau}, \qquad Y^+_{i,\tau} = 0, \qquad \mathbb{I}\left(\tau \in \mathcal{T}^+_{i,s}\right) = \mathbb{I}\left(I_{i,\tau} > b_{i,s}\right)
-    \end{align}
-    即便調度作業橫跨數分鐘，工程搬運皆不經由民眾扣款系統，分子 $Y^+_{i,s}$ 不混入調度移出量；分母則隨快照車數 $I_{i,\tau}$ 即時反映站點有車可借之時長變化，故巨量調度跳躍不干擾單位時間借車率。
-
-    \item \textbf{狀況五：自然尖峰需求借光導致空站截斷（$B^{\text{eff}}_{i,\tau} = 0 \Rightarrow I_{i,\tau} = b_{i,s}$）}
-    \begin{align}
-    \text{Exposure}^+_{i,s} &= \Delta t_s - \sum_{\tau \in \mathcal{T}_s} \mathbb{I}\left(I_{i,\tau} = b_{i,s}\right) = \Delta t_s - \text{EmptyMin}_{i,s}
-    \end{align}
-    尖峰需求將正常車借光後跌入波谷 $b_{i,s}$，斷貨期間之缺車分鐘數 $\text{EmptyMin}_{i,s}$ 自動自總時長 $\Delta t_s$ 中扣除，僅以斷貨前實質有車期間之借車數與暴露時間相除，消除截斷偏誤。
-\end{enumerate}
-
-表~\ref{tab:red_team_scenarios} 彙整五種營運狀況下分子、分母與估計量之反應：
+從三張截斷風險地圖與彙整表可以讀出一個極具政策意涵的現象：\textbf{臺大周邊網絡的主要瓶頸是「空站主導」，但「滿站風險」在特定時空熱點同樣無法忽視}。09:00 時校外轉乘站空站風險高達 $27.4\%$、滿站僅 $2.6\%$，而校內卻同時出現 $14.9\%$ 的空站與 $12.8\%$ 的滿站風險，全區 $123$ 站中有 $79$ 站以空站為主導、$44$ 站以滿站為主導；到了 17:00 晚尖峰，空站主導站點進一步擴大至 $91$ 站，校內空站率升至 $18.7\%$、滿站率降至 $2.7\%$，而校外捷運站周邊的滿站率則反彈至 $8.2\%$。這項實證診斷直接說明了為何單純「把所有車都堆滿」或「把各站維持在半滿」都無法解決問題——網絡需要的是隨時間與空間流向動態調整的非對稱庫存水位。
 
 \begin{table}[htbp]
-\centering
-\caption{現場營運狀況對分子、分母與真實需求率估計量之影響彙整表}
-\label{tab:red_team_scenarios}
-\small
-\setlength{\tabcolsep}{3.2pt}
-\begin{tabular}{@{} l l l c @{}}
-\toprule
-\textbf{營運狀況} & \textbf{分子 $Y^+_{i,s}$} & \textbf{分母 $\text{Exposure}^+_{i,s}$} & \textbf{偏誤 $\text{Bias}$} \\
-\midrule
-1. 維運移出與還車交錯 & 不受影響（還車寫入 $Y^-$） & 庫存淨差 $0$，維持原暴露 & $0$ \\
-\addlinespace[3pt]
-2. 維運補入與借車交錯 & 精確計入（刷卡 $+1$） & 高於波谷維持暴露（$+1$） & $0$ \\
-\addlinespace[3pt]
-3. 故障與沉澱車滯留 & 不受影響（無借車交易） & 波谷遮罩自動扣除無效期 & $0$ \\
-\addlinespace[3pt]
-4. 貨車批次大量調度 & 不受影響（工程無刷卡） & 快照即時反映供車時長 & $0$ \\
-\addlinespace[3pt]
-5. 自然尖峰空站截斷 & 完整累計有車期借車 & 自動扣除缺車分鐘數 & $0$ \\
-\bottomrule
-\end{tabular}
+  \centering
+  \caption{學期平日（$N = 321$ 日）三尖峰時段 123 站淨流量與空滿站截斷風險彙整}
+  \label{tab:tidal_truncation_123}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrr}
+      \toprule
+      \multirow{2}{*}{尖峰時段} & \multicolumn{2}{c}{區域淨流量（輛／小時）} & \multicolumn{2}{c}{校內 63 站截斷率} & \multicolumn{2}{c}{校外 60 站截斷率} \\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+      & 校內 63 站 & 校外 60 站 & 空站率 & 滿站率 & 空站率 & 滿站率 \\
+      \midrule
+      09:00 早尖峰（空 $79$／滿 $44$ 站） & $+341.4$ & $-112.9$ & $14.9\%$ & $12.8\%$ & $27.4\%$ & $2.6\%$ \\
+      12:00 午尖峰（空 $86$／滿 $37$ 站） & $-43.7$ & $-6.3$ & $7.5\%$ & $4.9\%$ & $12.9\%$ & $3.4\%$ \\
+      17:00 晚尖峰（空 $91$／滿 $32$ 站） & $-304.3$ & $-68.4$ & $18.7\%$ & $2.7\%$ & $11.4\%$ & $8.2\%$ \\
+      \bottomrule
+    \end{tabular}%
+  }
 \end{table}
 
-為具體說明上述五種現場營運狀況交錯發生時，模型如何自動分離出有效暴露時間，圖~\ref{fig:trough_exposure_example} 舉出一單一小時（$60$ 分鐘）之實務範例。設站內實際滯留 $2$ 輛未標記之故障車，期初帳面共 $6$ 輛車（$4$ 輛正常車、$2$ 輛故障車），全時段歷經三個階段：
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map7_truncation_09.pdf}
+  \caption{學期平日 09:00 早尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 79 站、滿站主導 44 站）。}
+  \label{fig:map_trunc_09}
+\end{figure}
 
-\begin{figure}[!t]
-\centering
-{
-\tikzexternalenable
-\begin{tikzpicture}[
-    xscale=0.188,
-    yscale=0.39,
-    >=Stealth,
-    callout/.style={
-        draw=#1!75!black,
-        fill=#1!6!white,
-        rounded corners=2pt,
-        inner sep=2.2pt,
-        font=\scriptsize,
-        align=center,
-        line width=0.5pt
-    }
-]
-    % === 1. 背景分區（上層：安全供車區 vs 故障沉澱區） ===
-    \fill[green!6!white] (0, 2) rectangle (60, 14.0);
-    \fill[gray!22] (0, 0) rectangle (60, 2);
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map7_truncation_12.pdf}
+  \caption{學期平日 12:00 午間尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 86 站、滿站主導 37 站）。}
+  \label{fig:map_trunc_12}
+\end{figure}
 
-    % 階段垂直分隔虛線
-    \draw[gray!55, dashed, line width=0.5pt] (15, -5.2) -- (15, 14.0);
-    \draw[gray!55, dashed, line width=0.5pt] (30, -5.2) -- (30, 14.0);
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map7_truncation_17.pdf}
+  \caption{學期平日 17:00 晚尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 91 站、滿站主導 32 站）。}
+  \label{fig:map_trunc_17}
+\end{figure}
 
-    % 頂部階段標記
-    \node[font=\scriptsize\bfseries, text=teal!65!black] at (7.5, 13.3) {階段 I：正常供車};
-    \node[font=\scriptsize\bfseries, text=red!75!black] at (22.5, 13.3) {階段 II：斷貨觸底};
-    \node[font=\scriptsize\bfseries, text=teal!65!black] at (45.0, 13.3) {階段 III：貨車調度與供車};
+\section{右截斷偏誤、故障車沉澱與暴露時間校正}
+\label{sec:exposure_correction}
 
-    % 水平網格線
-    \foreach \y in {4, 6, 8, 10, 12} {
-        \draw[gray!22, line width=0.3pt] (0, \y) -- (60, \y);
-    }
+上述空滿站診斷揭示了一個在計量建模上無法迴避的識別難題：當捷運公館站出口在 09:00 有近三成時間處於空站狀態時，該小時實際發生的借車次數 $Y^+_{i,s}$ 只是「在有車時段裡勉強被滿足的殘餘交易量」，而非完整 60 分鐘內的真實潛在借車需求。若直接以 $Y^+_{i,s}$ 配適需求模型，模型會把「因為沒車而借不到」誤認為「這站本來就沒什麼人想借」，進而在調度階段分配更少的車輛，形成嚴重的內生性惡性循環。要將殘餘交易量還原為每小時潛在到達率 $\lambda_{i,s}$，必須同時克服兩層現場測量障礙：沉澱故障車所造成的「帳面非零卻實質無車」，以及營運貨車不定時補移車所造成的庫存外生跳動。
 
-    % 局部庫存波谷線
-    \draw[red!80!black, dashed, line width=1.1pt] (0, 2) -- (60, 2);
-    \node[fill=green!6!white, inner sep=1pt, font=\scriptsize\bfseries, text=red!80!black, anchor=south east] at (59.5, 2.15) {局部波谷線（$2$ 輛）};
+\subsection{雙通道物理分解與局部庫存谷底包絡}
+\label{subsec:trough_decomposition}
 
-    % 狀況三：底層故障車標記
-    \node[font=\scriptsize\bfseries, text=gray!35!black] at (30, 1.0) {\textbf{狀況三}：$2$ 輛故障車長期滯留};
+在 YouBike 2.0 的實際營運現場，經常有少數車輛因鍊條脫落、煞車故障、坐墊反轉標記或電輔車電量過低而無法租借，但 TDX 即時介面仍將其計入帳面可借車數 $I_{i,\tau}$。當尖峰時段所有正常車輛都被借光後，站點帳面庫存並不會跌到 $0$，而是會長時間卡在 $I_{i,\tau} = 1$ 或 $I_{i,\tau} = 2$ 的非零低水位且完全不再減少。此時若僅把 $I_{i,\tau} = 0$ 視為截斷，這些卡在故障車水位的實質空站分鐘數會被錯算成正常營業暴露時間，依然會低估真實需求。
 
-    % === 2. 帳面庫存軌跡 ===
-    \draw[blue!75!black, line width=1.35pt]
-        (0,6) -- (2,6) -- (2,5) -- (4.5,5) -- (4.5,4) -- (6,4) -- (6,5)
-        -- (9,5) -- (9,4) -- (12,4) -- (12,3) -- (14,3) -- (14,4) -- (15,4) -- (15,2)
-        -- (30,2)
-        -- (30,12) -- (31.8,12) -- (31.8,10) -- (33.8,10) -- (33.8,9) -- (39,9) -- (39,8)
-        -- (41,8) -- (41,9) -- (45,9) -- (45,8) -- (47,8) -- (47,9) -- (48,9)
-        -- (48,5) -- (50,5) -- (50,4) -- (52,4) -- (52,5) -- (54,5) -- (54,4)
-        -- (56,4) -- (56,5) -- (58,5) -- (58,4) -- (60,4);
+為嚴密刻畫此物理機制，我們將站點 $i$ 於小時區間 $s$ 內任意時點 $\tau \in s$ 的帳面可借車數 $I_{i,\tau}$ 分解為兩部分：
+\begin{align}
+  I_{i,\tau} &= B^{\text{eff}}_{i,\tau} + D_{i,s}, \qquad B^{\text{eff}}_{i,\tau} \ge 0,\quad D_{i,s} \ge 0, \label{eq:inventory_decomp}
+\end{align}
+其中 $B^{\text{eff}}_{i,\tau}$ 為當下真正可被民眾騎走的健康車輛數，$D_{i,s}$ 則為該時段滯留於站內、無法被租借的故障與鎖定車輛下限。在微觀時間步長上，帳面庫存的淨變動滿足物理流量守恆：
+\begin{align}
+  \Delta I_{i,\tau} &= Y^-_{i,\tau} - Y^+_{i,\tau} + R^{\text{in}}_{i,\tau} - R^{\text{out}}_{i,\tau}, \label{eq:micro_balance}
+\end{align}
+其中 $Y^+_{i,\tau}, Y^-_{i,\tau}$ 分別為民眾實際借車與還車數，而 $R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau}$ 則為營運貨車的批次補車與移車量。在公開資料架構下，故障車數 $D_{i,s}$ 與貨車調度量 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 皆為不可直接觀測的干擾參數；但我們同時握有兩個結構互補的資料通道：其一是臺北市官方票證紀錄，由於維運人員以工程權限調度而不刷悠遊卡，該通道所彙總的小時借還總量 $Y^+_{i,s}$ 與 $Y^-_{i,s}$ 天然不受貨車調度污染，代價是官方時間戳記皆被截尾至整點，無法直接讀取小時內逐筆刷卡時刻；其二是 TDX 高頻快照，雖無法直接區分庫存跳動源自民眾騎乘或貨車調度，卻能完整記錄全時段帳面庫存軌跡 $\{I_{i,\tau}\}_{\tau \in s}$ 與可用還車空柱軌跡 $\{O_{i,\tau}\}_{\tau \in s}$。
 
-    % 單行精簡標註（無算式、零重疊）
-    % (1) 狀況一：tau = 8
-    \filldraw[fill=teal!80!black, draw=white, line width=0.6pt] (8, 5) circle [x radius=0.45, y radius=0.22];
-    \node[callout=teal, anchor=south west] (c1) at (1.5, 6.8) {\textbf{狀況一}：移車與還車抵銷};
-    \draw[->, teal!75!black, line width=0.6pt] (8, 6.8) -- (8, 5.32);
+基於式~\eqref{eq:inventory_decomp} 之非負性，我們定義站點 $i$ 於小時區間 $s$ 內的局部帳面庫存谷底為
+\begin{align}
+  b_{i,s} &= \min_{\tau \in s} I_{i,\tau}. \label{eq:trough_def}
+\end{align}
+由於任何時刻健康車數皆滿足 $B^{\text{eff}}_{i,\tau} \ge 0$，帳面庫存必然受限於故障車下界，亦即 $I_{i,\tau} \ge D_{i,s}$ 對所有 $\tau \in s$ 恆成立，進而導出局部谷底的單邊包絡性質：
+\begin{align}
+  b_{i,s} &\ge D_{i,s}. \label{eq:trough_envelope}
+\end{align}
+因為車輛數為非負整數，只要左極限庫存嚴格高於谷底線 $I_{i,\tau-} > b_{i,s}$，必有 $I_{i,\tau-} \ge b_{i,s} + 1$，連帶保證
+\begin{align}
+  B^{\text{eff}}_{i,\tau-} &= I_{i,\tau-} - D_{i,s} \ge I_{i,\tau-} - b_{i,s} \ge 1. \label{eq:guaranteed_healthy}
+\end{align}
+換言之，在事件 $\{I_{i,\tau-} > b_{i,s}\}$ 成立的每一刻，站點內在物理上都必然至少存在一輛可立即租借的健康單車。據此，我們以左連續零階保持積分定義借車端之單小時谷底有效暴露時間 $E^{+,\text{trough}}_{i,s}$ 與還車端之有效暴露時間 $E^{-}_{i,s}$：
+\begin{align}
+  E^{+,\text{trough}}_{i,s} &= \int_{s} \mathbb{I}\!\left(I_{i,\tau-} > b_{i,s}\right) \mathrm{d}\tau, \qquad
+  E^{-}_{i,s} = \int_{s} \mathbb{I}\!\left(O_{i,\tau-} > 0\right) \mathrm{d}\tau. \label{eq:exp_trough}
+\end{align}
+在還車端，由於故障車柱已由實測有效容量 $C^{\text{eff}}_{i,s}$ 預先扣除，可用空柱 $O_{i,\tau-}$ 不存在與故障車同等的假性累積問題，故還車暴露時間嚴格以 $O_{i,\tau-} > 0$ 判定。
 
-    % (2) 狀況五：tau in (15, 30]
-    \node[callout=red, anchor=south east] (c5) at (29.2, 9.8) {\textbf{狀況五}：好車借光觸底};
-    \draw[->, red!75!black, line width=0.6pt] (28.0, 9.8) -- (28.0, 2.22);
+\begin{comment}
 
-    % (3) 狀況二：tau = 43 (供車期補車與借車抵銷)
-    \filldraw[fill=orange!90!red, draw=white, line width=0.6pt] (43, 9) circle [x radius=0.45, y radius=0.22];
-    \node[callout=orange, anchor=south] (c2) at (38.5, 11.3) {\textbf{狀況二}：補車與借車抵銷};
-    \draw[->, orange!85!red, line width=0.6pt] (41.0, 11.3) -- (42.85, 9.25);
+\subsection{五大現場營運狀況解耦機制與圖解範例}
+\label{subsec:five_scenarios}
 
-    % (4) 狀況四：tau = 30 補車 & tau = 48 移車
-    \draw[->, purple!80!black, line width=1.6pt] (30, 2.2) -- (30, 11.8);
-    \node[fill=green!6!white, inner sep=1pt, font=\scriptsize\bfseries, text=purple!80!black, anchor=west] at (30.4, 6.8) {$+10$};
-    \draw[->, purple!80!black, line width=1.6pt] (48, 8.8) -- (48, 5.2);
-    \node[fill=green!6!white, inner sep=1pt, font=\scriptsize\bfseries, text=purple!80!black, anchor=west] at (48.4, 7.0) {$-4$};
-    \node[callout=purple] (c4) at (52.5, 11.3) {\textbf{狀況四}：貨車補車與移車};
-    \draw[->, purple!75!black, line width=0.6pt] (c4.west) -- (30.4, 11.3);
-    \draw[->, purple!75!black, line width=0.6pt] (48, 10.55) -- (48, 9.05);
+單小時谷底暴露時間架構之所以能在缺乏貨車軌跡與維修工單的條件下運作，關鍵在於它將「刷卡計數分子 $Y^+_{i,s}$」與「庫存狀態分母 $E^{+,\text{trough}}_{i,s}$」在物理通道上徹底分離。面對現場最常交錯出現的五種複雜營運狀況，雙通道解耦機制表現如下：
+\begin{enumerate}[label = \textbullet]
+  \item \textbf{狀況一：維運移車與民眾還車在同採樣窗抵銷}。當 $R^{\text{out}}_{i,\tau} = 1$ 且 $Y^-_{i,\tau} = 1$ 時，帳面庫存淨變動 $\Delta I_{i,\tau} = 0$。由於兩者皆不產生借車刷卡，分子 $Y^+_{i,s}$ 完全不受影響；同時分母忠實反映當下庫存水位是否高於谷底，無需拆解該筆零變動背後的人為調度。
+  \item \textbf{狀況二：維運補車與民眾借車在同採樣窗抵銷}。當 $R^{\text{in}}_{i,\tau} = 1$ 且 $Y^+_{i,\tau} = 1$ 時，帳面庫存同樣呈現 $\Delta I_{i,\tau} = 0$。若只看庫存差分會漏算這筆借車，但雙通道架構中分子直接讀取票證系統，已完整計入 $+1$ 次借車；且站點於有車狀態下分母持續累計有效暴露，估計不失真。
+  \item \textbf{狀況三：故障車與低電量電輔車長期沉澱}。當所有健康車輛耗盡、僅剩 $D_{i,s}$ 輛故障車滯留時，$I_{i,\tau} = D_{i,s} = b_{i,s}$。此時無法產生正常借車交易，且谷底遮罩 $\mathbb{I}(I_{i,\tau-} > b_{i,s}) = 0$ 自動將該段停滯時間自暴露分母扣除。
+  \item \textbf{狀況四：貨車批次大量補車或抽車}。無論營運貨車單次投入十數輛車或大批清場，工程作業均不觸發票證刷卡，分子維持零污染；TDX 快照則於補車瞬間立即拉升 $I_{i,\tau} > b_{i,s}$ 重新開啟暴露計時，於抽空時立即關閉計時。
+  \item \textbf{狀況五：尖峰需求自然借空觸底}。當尖峰人潮將健康車借光而觸及 $b_{i,s}$ 時，有車期間的刷卡次數完整留存於分子，後續無車停滯分鐘數則由谷底遮罩自動剔除。
+\end{enumerate}
 
-    % 上層座標軸與刻度
-    \draw[->, black, line width=0.8pt] (0, 0) -- (61.2, 0);
-    \draw[->, black, line width=0.8pt] (0, -5.2) -- (0, 14.4);
-    \node[font=\scriptsize\bfseries, anchor=south east] at (-0.2, 13.1) {帳面車數};
-    \foreach \y in {0, 2, 4, 6, 8, 10, 12} {
-        \draw[black, line width=0.6pt] (-0.4, \y) -- (0, \y);
-        \node[font=\scriptsize, anchor=east] at (-0.45, \y) {$\y$};
-    }
+表~\ref{tab:red_team_scenarios} 彙整了上述五種營運狀況對分子與分母的影響及估計偏誤結構。
 
-    % === 3. 中層：刷卡借車（分子：小時總計） ===
-    \node[font=\scriptsize\bfseries, anchor=east] at (-0.5, -1.75) {刷卡借車};
-    \node[font=\scriptsize, text=gray!70!black, anchor=east] at (-0.5, -2.55) {（分子）};
-    \filldraw[fill=blue!8!white, draw=blue!65!black, line width=0.5pt] (0, -2.75) rectangle (60, -1.5);
-    \node[font=\scriptsize\bfseries, text=blue!80!black] at (30.0, -2.12) {臺北市票證資料（僅記錄小時總量）：全時段累計刷卡借車 $Y^+_{i,s} = 18$ 次};
+\begin{table}[htbp]
+  \centering
+  \caption{雙通道谷底暴露架構對五大現場營運狀況之解耦效果彙整}
+  \label{tab:red_team_scenarios}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llll}
+      \toprule
+      現場營運狀況 & 分子 $Y^+_{i,s}$（票證通道） & 分母 $E^{+,\text{trough}}_{i,s}$（TDX 通道） & 系統干擾 \\
+      \midrule
+      1. 移車與還車同窗抵銷 & 不受影響，無借車刷卡 & 忠實反映當下庫存水位 & 零污染 \\
+      2. 補車與借車同窗抵銷 & 票證完整累計借車 $+1$ & 有車期間持續計入暴露 & 零漏算 \\
+      3. 故障與低電量車沉澱 & 不受影響，無有效借車 & 谷底遮罩自動扣除停滯期 & 自動遮蔽 \\
+      4. 貨車批次大量補移車 & 工程調度不刷卡 & 快照即時開關供車時長 & 無需偵測 \\
+      5. 尖峰自然借空觸底 & 完整累計有車期借車 & 自動扣除無車截斷時長 & 截斷校正 \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{table}
 
-    % === 4. 下層：有效暴露（分母：TDX 快照序列） ===
-    \node[font=\scriptsize\bfseries, anchor=east] at (-0.5, -3.8) {有效暴露};
-    \node[font=\scriptsize, text=gray!70!black, anchor=east] at (-0.5, -4.6) {（分母）};
+為直觀呈現上述五種狀況交錯發生時的運作邏輯，圖~\ref{fig:trough_exposure_example} 繪製了一段 $60$ 分鐘的實務軌跡範例。設站內長期滯留 $D_{i,s} = 2$ 輛未標記故障車，期初帳面共有 $6$ 輛車，亦即 $4$ 輛健康車與 $2$ 輛故障車，全時段歷經三個階段：
 
-    % [0, 15] 有效暴露 (15 分)
-    \filldraw[fill=teal!65!green!75, draw=teal!50!black, line width=0.5pt] (0, -4.7) rectangle (15, -3.45);
-    \node[font=\scriptsize\bfseries, text=white] at (7.5, -4.08) {有效暴露 $15$ 分（$I > 2$）};
+\begin{figure}[htbp]
+  \centering
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tikzpicture}[
+        xscale=0.188,
+        yscale=0.39,
+        >=Stealth,
+        callout/.style={
+            draw=#1!75!black,
+            fill=#1!6!white,
+            rounded corners=2pt,
+            inner sep=2.2pt,
+            font=\scriptsize,
+            align=center,
+            line width=0.5pt
+        }
+    ]
+        \fill[green!6!white] (0, 2) rectangle (60, 14.0);
+        \fill[gray!22] (0, 0) rectangle (60, 2);
 
-    % (15, 30] 遮蔽 (15 分)
-    \filldraw[fill=gray!30, draw=gray!60!black, line width=0.5pt] (15, -4.7) rectangle (30, -3.45);
-    \node[font=\scriptsize\bfseries, text=gray!30!black] at (22.5, -4.08) {波谷遮蔽 $15$ 分（$I = 2$）};
+        \draw[gray!55, dashed, line width=0.5pt] (15, -5.2) -- (15, 14.0);
+        \draw[gray!55, dashed, line width=0.5pt] (30, -5.2) -- (30, 14.0);
 
-    % (30, 60] 有效暴露 (30 分)
-    \filldraw[fill=teal!65!green!75, draw=teal!50!black, line width=0.5pt] (30, -4.7) rectangle (60, -3.45);
-    \node[font=\scriptsize\bfseries, text=white] at (45.0, -4.08) {有效暴露 $30$ 分（$I > 2$）};
+        \node[font=\scriptsize\bfseries, text=teal!65!black] at (7.5, 13.3) {階段 I：正常供車};
+        \node[font=\scriptsize\bfseries, text=red!75!black] at (22.5, 13.3) {階段 II：斷貨觸底};
+        \node[font=\scriptsize\bfseries, text=teal!65!black] at (45.0, 13.3) {階段 III：貨車調度與供車};
 
-    % 時間軸刻度 (底部)
-    \draw[->, black, line width=0.8pt] (0, -5.2) -- (61.2, -5.2);
-    \node[font=\scriptsize\bfseries, anchor=west] at (61.3, -5.2) {時間（分）};
-    \foreach \x in {0, 8, 15, 30, 43, 48, 60} {
-        \draw[black, line width=0.6pt] (\x, -5.2) -- (\x, -5.55);
-        \node[font=\scriptsize, anchor=north] at (\x, -5.55) {$\x$};
-    }
-\end{tikzpicture}
-}
-\caption{單一小時時段內五大現場營運狀況與有效借車暴露時間識別範例}
-\label{fig:trough_exposure_example}
+        \foreach \y in {4, 6, 8, 10, 12} {
+            \draw[gray!22, line width=0.3pt] (0, \y) -- (60, \y);
+        }
+
+        \draw[red!80!black, dashed, line width=1.1pt] (0, 2) -- (60, 2);
+        \node[fill=green!6!white, inner sep=1pt, font=\scriptsize\bfseries, text=red!80!black, anchor=south east] at (59.5, 2.15) {局部谷底線（$2$ 輛）};
+
+        \node[font=\scriptsize\bfseries, text=gray!35!black] at (30, 1.0) {\textbf{狀況三}：$2$ 輛故障車長期滯留};
+
+        \draw[blue!75!black, line width=1.35pt]
+            (0,6) -- (2,6) -- (2,5) -- (4.5,5) -- (4.5,4) -- (6,4) -- (6,5)
+            -- (9,5) -- (9,4) -- (12,4) -- (12,3) -- (14,3) -- (14,4) -- (15,4) -- (15,2)
+            -- (30,2)
+            -- (30,12) -- (31.8,12) -- (31.8,10) -- (33.8,10) -- (33.8,9) -- (39,9) -- (39,8)
+            -- (41,8) -- (41,9) -- (45,9) -- (45,8) -- (47,8) -- (47,9) -- (48,9)
+            -- (48,5) -- (50,5) -- (50,4) -- (52,4) -- (52,5) -- (54,5) -- (54,4)
+            -- (56,4) -- (56,5) -- (58,5) -- (58,4) -- (60,4);
+
+        \filldraw[fill=teal!80!black, draw=white, line width=0.6pt] (8, 5) circle [x radius=0.45, y radius=0.22];
+        \node[callout=teal, anchor=south west] (c1) at (1.5, 6.8) {\textbf{狀況一}：移車與還車抵銷};
+        \draw[->, teal!75!black, line width=0.6pt] (8, 6.8) -- (8, 5.32);
+
+        \node[callout=red, anchor=south east] (c5) at (29.2, 9.8) {\textbf{狀況五}：好車借光觸底};
+        \draw[->, red!75!black, line width=0.6pt] (28.0, 9.8) -- (28.0, 2.22);
+
+        \filldraw[fill=orange!90!red, draw=white, line width=0.6pt] (43, 9) circle [x radius=0.45, y radius=0.22];
+        \node[callout=orange, anchor=south] (c2) at (38.5, 11.3) {\textbf{狀況二}：補車與借車抵銷};
+        \draw[->, orange!85!red, line width=0.6pt] (41.0, 11.3) -- (42.85, 9.25);
+
+        \draw[->, purple!80!black, line width=1.6pt] (30, 2.2) -- (30, 11.8);
+        \node[fill=green!6!white, inner sep=1pt, font=\scriptsize\bfseries, text=purple!80!black, anchor=west] at (30.4, 6.8) {$+10$};
+        \draw[->, purple!80!black, line width=1.6pt] (48, 8.8) -- (48, 5.2);
+        \node[fill=green!6!white, inner sep=1pt, font=\scriptsize\bfseries, text=purple!80!black, anchor=west] at (48.4, 7.0) {$-4$};
+        \node[callout=purple] (c4) at (52.5, 11.3) {\textbf{狀況四}：貨車補車與移車};
+        \draw[->, purple!75!black, line width=0.6pt] (c4.west) -- (30.4, 11.3);
+        \draw[->, purple!75!black, line width=0.6pt] (48, 10.55) -- (48, 9.05);
+
+        \draw[->, black, line width=0.8pt] (0, 0) -- (61.2, 0);
+        \draw[->, black, line width=0.8pt] (0, -5.2) -- (0, 14.4);
+        \node[font=\scriptsize\bfseries, anchor=south east] at (-0.2, 13.1) {帳面車數};
+        \foreach \y in {0, 2, 4, 6, 8, 10, 12} {
+            \draw[black, line width=0.6pt] (-0.4, \y) -- (0, \y);
+            \node[font=\scriptsize, anchor=east] at (-0.45, \y) {$\y$};
+        }
+
+        \node[font=\scriptsize\bfseries, anchor=east] at (-0.5, -1.75) {刷卡借車};
+        \node[font=\scriptsize, text=gray!70!black, anchor=east] at (-0.5, -2.55) {（分子）};
+        \filldraw[fill=blue!8!white, draw=blue!65!black, line width=0.5pt] (0, -2.75) rectangle (60, -1.5);
+        \node[font=\scriptsize\bfseries, text=blue!80!black] at (30.0, -2.12) {臺北市票證資料（僅記錄小時總量）：全時段累計刷卡借車 $Y^+_{i,s} = 18$ 次};
+
+        \node[font=\scriptsize\bfseries, anchor=east] at (-0.5, -3.8) {有效暴露};
+        \node[font=\scriptsize, text=gray!70!black, anchor=east] at (-0.5, -4.6) {（分母）};
+
+        \filldraw[fill=teal!65!green!75, draw=teal!50!black, line width=0.5pt] (0, -4.7) rectangle (15, -3.45);
+        \node[font=\scriptsize\bfseries, text=white] at (7.5, -4.08) {有效暴露 $15$ 分（$I > 2$）};
+
+        \filldraw[fill=gray!30, draw=gray!60!black, line width=0.5pt] (15, -4.7) rectangle (30, -3.45);
+        \node[font=\scriptsize\bfseries, text=gray!30!black] at (22.5, -4.08) {谷底遮蔽 $15$ 分（$I = 2$）};
+
+        \filldraw[fill=teal!65!green!75, draw=teal!50!black, line width=0.5pt] (30, -4.7) rectangle (60, -3.45);
+        \node[font=\scriptsize\bfseries, text=white] at (45.0, -4.08) {有效暴露 $30$ 分（$I > 2$）};
+
+        \draw[->, black, line width=0.8pt] (0, -5.2) -- (61.2, -5.2);
+        \node[font=\scriptsize\bfseries, anchor=west] at (61.3, -5.2) {時間（分）};
+        \foreach \x in {0, 8, 15, 30, 43, 48, 60} {
+            \draw[black, line width=0.6pt] (\x, -5.2) -- (\x, -5.55);
+            \node[font=\scriptsize, anchor=north] at (\x, -5.55) {$\x$};
+        }
+    \end{tikzpicture}%
+  }
+  \caption{單一小時時段內五大現場營運狀況與有效借車暴露時間識別範例。}
+  \label{fig:trough_exposure_example}
 \end{figure}
 
 \begin{enumerate}
-    \item \textbf{階段 I（$0\text{--}15$ 分）：正常供車與維運抵銷（狀況一）}。第 $8$ 分鐘維運移出 $1$ 輛與民眾歸還 $1$ 輛相互抵銷，因均不觸發借車刷卡而不影響分子，且車數恆高於波谷線（$2$ 輛），全段 $15$ 分鐘計入有效暴露。
-
-    \item \textbf{階段 II（$15\text{--}30$ 分）：好車借光觸底與故障車滯留（狀況三、五）}。第 $15$ 分鐘正常車借光，帳面僅剩 $2$ 輛故障車滯留並形成全時段波谷線（$b_{i,s} = 2$），系統直接依 $I_{i,\tau} = b_{i,s}$ 判定無車可借，自動遮蔽扣除全段 $15$ 分鐘缺車期。
-
-    \item \textbf{階段 III（$30\text{--}60$ 分）：貨車批次調度與供車抵銷（狀況二、四）}。第 $30$ 與 $48$ 分鐘貨車分別批次補入 $10$ 輛與移出 $4$ 輛，工程搬運不產生刷卡紀錄故不干擾分子；第 $43$ 分鐘維運補車 $1$ 輛與民眾借車 $1$ 輛相互抵銷（狀況二），刷卡計入時段分子 $Y^+_{i,s}$，且全段車數維持於波谷線之上，完整計入 $30$ 分鐘有效暴露。
+  \item \textbf{階段 I（$0\text{--}15$ 分）}：正常供車期間，第 $8$ 分鐘發生維運移車 $1$ 輛與民眾還車 $1$ 輛相互抵銷的狀況一。由於均不觸發借車刷卡，分子不受干擾，且庫存恆高於谷底線 $b_{i,s} = 2$，全段 $15$ 分鐘完整計入有效暴露。
+  \item \textbf{階段 II（$15\text{--}30$ 分）}：第 $15$ 分鐘所有健康車輛借空，帳面庫存觸及 $I_{i,\tau} = 2$ 並因兩輛故障車滯留而水平停滯至第 $30$ 分鐘，同時呈現狀況三與狀況五。谷底遮罩將這 $15$ 分鐘自有效暴露扣除。
+  \item \textbf{階段 III（$30\text{--}60$ 分）}：第 $30$ 分鐘貨車大批補車 $+10$ 輛、第 $48$ 分鐘移出 $-4$ 輛（狀況四），第 $43$ 分鐘補車與借車同窗抵銷（狀況二）。期間庫存恆維持在 $I_{i,\tau} > 2$，整段 $30$ 分鐘計入有效暴露。
 \end{enumerate}
 
-綜觀全時段，臺北市票證資料記錄該小時刷卡借車共 $Y^+_{i,s} = 18$ 次。傳統做法因帳面車數恆大於零（$\ge 2$）而誤將 $60$ 分鐘全數計入分母，低估借車率為 $18 / 60 = 0.300$ 輛/分；本研究則由 TDX 快照自動扣除 $15$ 分鐘波谷缺車期，精確抓出 $15 + 30 = 45$ 分鐘有效暴露，還原真實需求率 $\hat{\lambda}_{i,s} = 18 / 45 = 0.400$ 輛/分。
+最終票證系統錄得該小時共發生 $Y^+_{i,s} = 18$ 次借車，而 TDX 通道給出有效暴露總時長 $E^{+,\text{trough}}_{i,s} = 15 + 30 = 45$ 分鐘（即 $0.75$ 小時）。若忽略截斷而直接以 $60$ 分鐘計算，表觀借車率為 $18 / 60 = 0.300$ 輛／分，系統性低估了 $25\%$；經有效暴露校正後的潛在借車率為 $18 / 45 = 0.400$ 輛／分（即 $24.0$ 輛／小時），方能還原真實需求強度。至於偶發的同站短時測試借還與小時內故障車數 $D_{i,s}$ 階躍變動，前者已於騎乘資料清理階段濾除異常短途紀錄，後者於單一小時尺度屬低頻事件，對全區小時級估計影響甚微。
 
-\subsection{特殊邊界交互狀況之討論}\label{subsec:edge_case_interactions}
+\end{comment}
 
-除上述五種常態營運狀況外，針對實務現場極少數可能發生之特殊邊界交互，本識別架構之處置機制與大樣本性質說明如下：
+\subsection{分段齊次抵達假設、可預測門檻無偏性與卡車不變性}
+\label{subsec:unbiased_proof}
 
-\begin{enumerate}
-    \item \textbf{同站異常試借之秒借秒還}：若少數異常車尚未被鎖定，民眾刷出後始察覺車況不佳並立即推回同站歸還，帳面上將成對產生一筆借車（$Y^+ + 1$）與一筆還車（$Y^- + 1$）。本研究於資料前處理可直接過濾同站極短時試借紀錄；即便部分留存，成對發生之同站借還在站點淨流量（$\lambda_{i,s} - \mu_{i,s}$）中一加一減自然抵銷，於跨站轉移矩陣中亦僅為原地自迴圈（$i \to i$），完全維持系統流量守恆，且車柱具備短時歸還異常鎖定機制，於大樣本匯總下不影響估計結果。
+在建立計量估計式之前，我們必須先釐清一項核心假設的物理與資訊依據：為何在單一小時 $s$ 內將潛在借車抵達過程設定為強度常數 $\lambda_{i,s}$ 之齊次Poisson過程？由於臺北市官方票證紀錄將所有交易時間截尾至整點，從 $(Y^+_{i,s}, E^+_{i,s})$ 的小時彙總資料中，小時內部的連續波形 $\lambda_i(t)$ 在統計上原本即不可識別；在僅知小時總量與有效暴露時長的條件下，依據最大熵原理，假設小時內強度分段齊次、且給定總數下抵達時刻服從均勻分佈，是不引入額外主觀先驗的唯一基準設定，同時與後續第三章小時級生滅佇列的決策尺度一致。
 
-    \item \textbf{單一時段內截斷底線之階梯跳變}：波谷遮罩係假設單邊截斷底線 $D_{i,s}$ 於單一決策時段 $s$（60 分鐘）內維持局部平穩；若同一時段內先於低水位觸底，中途因壞車還入（或維運清運壞車）使截斷底線墊高（或降低）並再次觸底，單一水平波谷 $b_{i,s}$ 僅能捕捉較低之截斷水位。然而，車輛損壞與維修清運本身皆屬低頻率事件，在單一短時段內同時發生「先觸底、中途底線跳變、再二次觸底」之複合機率極低，於跨期大樣本匯總下屬可忽略之微小擾動。
-
-    \item \textbf{還車端車柱鎖定與分鐘網格之微觀時間差}：在還車端，理論上雖可定義對稱之局部空柱波谷 $o_{i,s} \equiv \min_{\tau \in \mathcal{T}_s} O_{i,\tau}$，惟實務上車柱斷電或硬體鎖定時，TDX 回傳之可還空柱數 $O_{i,\tau}$ 已由系統自動即時扣減（反映於第~\ref{subsec:data_preprocessing_pipeline}~節之 $I_{i,\tau} + O_{i,\tau} < C_i$，與故障車仍停於柱上計入 $I_{i,\tau}$ 之機制不同），且多數未滿站時段之 $o_{i,s} > 0$ 係源於充裕空柱而非故障卡死；故直接以 $O_{i,\tau} = 0$ 即可避免過度遮蔽充裕空柱時段並捕捉實質滿站截斷。至於極少數發生於波谷（$I_{i,\tau} = b_{i,s}$）或滿站（$O_{i,\tau} = 0$）交界分鐘內之「一進一出抵銷」，雖因票證資料僅記錄小時總量而無從逐分識別，惟此類交界瞬間於單小時內至多發生 1～2 次，於全年大樣本網格匯總下皆自然平滑抵銷。
+在此分段齊次Poisson架構下，我們給出暴露時間校正得以無偏識別真實需求率、且對未知貨車調度完全免疫的精確數學條件。設 $\mathcal{F}_{t^-}$ 為截至時刻 $t^-$ 之前、由民眾借還與貨車調度共同生成的自然資訊流。考慮任一相對於 $\mathcal{F}_{t^-}$ 具備\textbf{可預測性}的庫存門檻 $k_{i,s}$，亦即 $k_{i,s}$ 僅依賴小時 $s$ 開始前已實現的歷史資訊，且滿足物理包絡條件 $k_{i,s} \ge D_{i,s}$。定義左連續暴露指示過程與有效暴露時間：
+\begin{align}
+  H_{i,s}(t) &= \mathbb{I}\!\left(I_{i,t^-} > k_{i,s}\right), \qquad
+  E^{+}_{i,s}(k_{i,s}) = \int_{0}^{\Delta t_s} H_{i,s}(t)\,\mathrm{d}t. \label{eq:pred_exposure}
+\end{align}
+由於 $I_{i,t^-}$ 為左連續適應過程且 $k_{i,s}$ 為 $\mathcal{F}_{0}$-可測，指示過程 $H_{i,s}(t)$ 嚴格屬於 $\mathcal{F}_{t^-}$-可預測過程。再者，凡 $H_{i,s}(t) = 1$ 時必有 $I_{i,t^-} - D_{i,s} \ge 1$，站點確實處於未截斷供車狀態，故觀測借車計數過程 $Y^+_{i,s}(t)$ 之 $\mathcal{F}_{t^-}$-隨機補償強度在 $\{H_{i,s}(t) = 1\}$ 上恆等於真實潛在到達率 $\lambda_{i,s}$：%。依杜布--邁耶分解與鞅積分零均值性質，立得：
+\begin{align}
+  E\!\left[\int_{0}^{\Delta t_s} H_{i,s}(t)\,\mathrm{d}Y^+_{i,s}(t)\right]
+  &= E\!\left[\int_{0}^{\Delta t_s} H_{i,s}(t)\,\lambda_{i,s}\,\mathrm{d}t\right]
+  = \lambda_{i,s} \cdot E\!\left[E^{+}_{i,s}(k_{i,s})\right]. \label{eq:doob_meyer}
+\end{align}
+當觀測時段未於門檻 $k_{i,s}$ 處發生額外漏算交易時，式~\eqref{eq:doob_meyer} 導出兩項關鍵結構性質：
+\begin{enumerate}[label = \textbullet]
+  \item \textbf{貨車調度不變性}：未知的貨車補移車流 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 僅透過影響可預測庫存軌跡 $I_{i,t^-}$ 而進入 $H_{i,s}(t)$，絕不向分子 $Y^+_{i,s}$ 注入任何虛擬刷卡，亦不改變有車狀態下的條件強度 $\lambda_{i,s}$。因此，在任何隨機或動態貨車調度策略下，估計式 $\hat{\lambda}_{i,s} = \sum Y^+_{i,s} / \sum E^+_{i,s}(k_{i,s})$ 均嚴格收斂至真實 $\lambda_{i,s}$，完全無需仰賴啟發式規則去反向偵測貨車補車事件。
+  \item \textbf{最小充分統計量}：對數條件似然函數對 $\lambda_{i,s}$ 的相依性僅透過 $\sum Y^+_{i,s} \ln \lambda_{i,s} - \lambda_{i,s} \sum E^+_{i,s}(k_{i,s})$ 進入。二元組 $(Y^+_{i,s}, E^+_{i,s})$ 與 $(Y^-_{i,s}, E^-_{i,s})$ 分別為潛在借車率 $\lambda_{i,s}$ 與潛在還車率 $\mu_{i,s}$ 之最小充分統計量，證實將微觀 TDX 軌跡壓縮為暴露偏移項 $\ln(E^+_{i,s})$ 並不會損失任何關於小時需求強度的統計資訊。
 \end{enumerate}
 
-\section{截斷借還需求之還原}\label{sec:demand_reconstruction}
+\subsection{單小時事後谷底之退化等價、前瞻選擇偏誤與四條暴露基準線}
+\label{subsec:trough_boundary}
 
-\subsection{基準抵達過程之設定動機與資料物理邊界}\label{subsec:poisson_data_boundary}
+上述可預測性定理同時也精準劃出了單小時事後谷底 $b_{i,s} = \min_{\tau \in s} I_{i,\tau}$ 的適用邊界，並解答了一個在計量識別上極易被忽略的關鍵問題：當我們用當小時的最小值 $b_{i,s}$ 作為遮罩門檻時，是否仍能享有式~\eqref{eq:doob_meyer} 的無偏保證？答案取決於 $b_{i,s}$ 與真實故障車數 $D_{i,s}$ 的相對關係，必須嚴格區分兩種情境：
 
-在建立潛在借還需求之統計證明前，須先由雙源資料之資訊集邊界與實務作業尺度出發，闡明本研究以「分段常數齊次 Poisson 過程」建模之計量必然性：
+\paragraph{情境一：觸底歸零時的嚴格退化等價。}
+只要站點在小時 $s$ 內確實曾經跌至帳面歸零 $b_{i,s} = 0$，由式~\eqref{eq:exp_trough} 立即可得：
+\begin{align}
+  b_{i,s} = 0 \quad \Longrightarrow \quad \mathbb{I}\!\left(I_{i,\tau-} > b_{i,s}\right) \equiv \mathbb{I}\!\left(I_{i,\tau-} > 0\right) \quad \Longrightarrow \quad E^{+,\text{trough}}_{i,s} = E^{+,\text{empty}}_{i,s}. \label{eq:trough_collapse}
+\end{align}
+此時單小時谷底暴露時間與純空站暴露時間 $E^{+,\text{empty}}_{i,s} = \int_s \mathbb{I}(I_{i,\tau-} > 0)\,\mathrm{d}\tau$ 完全重合，與可預測門檻 $k_{i,s} = 0$ 無異，不會對正常供車時間造成任何額外扣除。兩種定義的差異，\textbf{嚴格只發生在 $b_{i,s} \ge 1$ 的小時}。
 
-\begin{enumerate}
-    \item \textbf{次時段時變強度之不可辨識性與最大熵基準}：
-    微觀交通流之抵達強度雖隨時間波動（非齊次強度 $\lambda_i(t)$），惟配適連續時變函數 $\lambda_i(t)$ 必須具備分秒級之微觀交易時間戳記。受限於官方票證資料將時間戳記截斷至整點（\texttt{:00:00}），且 TDX 快照差分 $\Delta I_{i,\tau}$ 混雜未記載之卡車調度 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 與截斷底線 $D_{i,s}$，實證上在有效暴露時間集合 $\mathcal{T}^+_{i,s}$ 內僅能觀測到時段交易總量 $Y^+_{i,s}$，無法取得次時段內之微觀事件序列。在「僅具區間總量與暴露時長」之資訊集約束下，小時內之連續波形 $\lambda_i(t)$ 在統計上屬不可辨識。依據最大熵原理，在已知區間總期望值而無次時段微觀先驗資訊下，將單一決策時段 $s$ 內之潛在抵達強度設為局部平穩常數 $\lambda_{i,s}$（分段常數齊次 Poisson 過程），是不引入武斷函數形式假設之唯一無偏基準。
+\paragraph{情境二：非零谷底與違反可預測性所引發的前瞻選擇偏誤。}
+當某小時的帳面最低點為 $b_{i,s} \ge 1$ 時，存在兩種在沒有維修工單下無法單從單小時軌跡完全區分的物理狀態：若 $b_{i,s} = D_{i,s} \ge 1$，代表健康車輛確已借空並停滯於故障車下界，此時 $E^{+,\text{trough}}_{i,s}$ 能精準剝除無效停滯時間；然而若 $b_{i,s} > D_{i,s}$，代表該站原本全程皆有健康車可借，只是隨機波動使該小時最低庫存停在 $b_{i,s}$。此時 $b_{i,s}$ 是由整個小時結束後才揭曉的事後隨機變數，不再屬於 $\mathcal{F}_{t^-}$-可預測門檻。
 
-    \item \textbf{車隊調度週期與下游佇列模型之尺度契合}：
-    實務上，營運商調度貨車於城市路網巡迴補車，受限於道路行車與裝卸作業歷時，其資源再平衡決策本質上即以小時（或課堂節次區段）為作業週期。在分秒尺度上強行配適高階參數化波形，對宏觀車隊調度並無實質增益；反之，以時段 $s$ 為單位還原之局部平穩需求率 $\left(\hat{\lambda}_{i,s}, \hat{\mu}_{i,s}\right)$，恰能直接作為第~\ref{chap:Dynamic Rebalancing Models & Algorithms}~章分時段非齊次生滅佇列（$M_t/M_t/1/C_i$）與混合整數規劃之精確參數輸入。
+更重要的是，即便小時內真實抵達嚴格服從齊次Poisson過程且抵達時刻完全均勻分佈，排除事件 $\{I_{i,t^-} = b_{i,s}\}$ 仍會引入一個可被數學精確刻畫的\textbf{向上選擇偏誤}。原因在於：依據最小值的定義，庫存停留在 $b_{i,s}$ 的區間內必然「恰好沒有發生任何向下借車跳動」，排除這段時間等同於事後挑選並刪除了原本就沒人借車的靜止片段，從而系統性壓縮分母。我們可用一個純借車的極簡閉式模型驗證此現象：設某完全健康的單車站在單位小時 $[0,1]$ 內僅有強度為 $\lambda$ 的齊次Poisson借車抵達 $N(1) \sim \mathrm{Poisson}(\lambda)$，且期初庫存充足使站點永不歸零。給定 $N(1) = n \ge 1$ 次借車，這 $n$ 筆抵達時刻的條件分佈等同於 $n$ 個獨立 $\mathrm{Uniform}(0,1)$ 隨機變數的次序統計量 $U_{(1)} < \dots < U_{(n)}$。因為庫存單調遞減，帳面谷底 $b$ 必然在最後一筆借車時刻 $U_{(n)}$ 達成，使得單小時谷底暴露時間恰好等於最後一次借車時刻 $E^{+,\text{trough}} = U_{(n)}$，其條件期望嚴格小於 $1$：
+\begin{align}
+  E\!\left[E^{+,\text{trough}} \mid N(1) = n\right] = E\!\left[U_{(n)}\right] = \frac{n}{n+1} < 1. \label{eq:uniform_bias_cond}
+\end{align}
+對Poisson分佈取無條件期望可得 $E[E^{+,\text{trough}}] = 1 - (1 - e^{-\lambda})/\lambda$，因此在大樣本下，單小時谷底彙總估計式會收斂至嚴格高於真實強度的極限：
+\begin{align}
+  \frac{E[N(1)]}{E\!\left[E^{+,\text{trough}}\right]}
+  &= \frac{\lambda}{1 - \left(1 - e^{-\lambda}\right)/\lambda} \approx \lambda + 1 > \lambda. \label{eq:uniform_bias_limit}
+\end{align}
+此一閉式反例清楚指出：單小時谷底在「有沉澱故障車且觸底」時能修正低估，但在「完全無故障車的充裕時段」則會將真實到達率向上推高，進而使調度模型配置偏高的車輛數，並在尖峰還車波到來時增加滿站風險。
+
+基於上述嚴格的數學界定，本研究不將任何單一暴露定義視為無條件的絕對真理，而是將四條物理意義明確的暴露基準線共同納入識別光譜，構成下界、嚴格因果中界與上界的完整包絡：
+\begin{enumerate}[label = \textbullet]
+  \item \textbf{無截斷校正基準 $E^{+,\text{const}}_{i,s} \equiv 1$}：直接以完整 $60$ 分鐘配適觀測借車數，代表忽略缺車截斷的下偏基準。
+  \item \textbf{純空站暴露下界 $E^{+,\text{empty}}_{i,s}$}：採用嚴格可預測門檻 $k_{i,s} = 0$，僅扣除 $I_{i,\tau-} = 0$ 之時間，代表假設場域內無未通報故障車的無偏下界。
+  \item \textbf{過去 72 小時因果滾動谷底 $E^{+,\text{72h}}_{i,s}$}：僅以過去 $72$ 小時之歷史谷底定義嚴格 $\mathcal{F}_{0}$-可測之因果門檻 $\hat{k}_{i,s} = \min\!\left(3, \min_{u \in [s-72, s-1]} b_{i,u}\right)$，對應 $E^{+,\text{72h}}_{i,s} = \int_s \mathbb{I}(I_{i,\tau-} > \hat{k}_{i,s})\,\mathrm{d}\tau$；此設計既滿足式~\eqref{eq:doob_meyer} 的可預測性條件以消除單小時前瞻偏誤，又保留識別長期沉澱故障車的能力。
+  \item \textbf{單小時谷底暴露上界 $E^{+,\text{trough}}_{i,s}$}：以當小時局部谷底 $b_{i,s}$ 捕捉即時故障車停滯效應，作為高水位防缺車的上限參照。
 \end{enumerate}
 
-\subsection{真實需求率之無偏性與干擾參數不變性證明}
-
-為將上述五種營運狀況之零誤差特性予以一般化，本節建立嚴格之計量統計證明，推導暴露量校正需求率估計量之無偏性與對未知干擾參數之不變性。
-
-設站點 $i$ 於時段 $s$（總時長 $\Delta t_s$）內，使用者之潛在無約束借車抵達行為外生於車柱硬體狀態，服從強度為 $\lambda_{i,s}$ 之齊次 Poisson 點過程 $\{N_{i,s}(t), t \in [0, \Delta t_s]\}$。給定時點 $t^-$ 前之歷史資訊過濾集 $\mathcal{F}_{t^-}$，由獨立增量性質，無窮小時間增量 $dt$ 內之條件期望抵達數滿足：
-\begin{align}
-E\left[dN_{i,s}(t) \;\middle|\; \mathcal{F}_{t^-}\right] &= \lambda_{i,s} \, dt
-\end{align}
-令 $dY^+_{i,s}(t)$ 為電子票證租借資料庫在時點 $t$ 實際記錄到之借車交易增量。由於維運人員之貨車調度作業 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 不產生票證刷卡紀錄，且潛在使用者抵達站點時，唯有當站點處於未受單邊截斷之可交互狀態（即 $B^{\text{eff}}_{i,t^-} = I_{i,t^-} - D_{i,s} \ge 1$）時方能實際完成借車交互，故觀測借車過程與潛在抵達過程之結構關係式可嚴格寫為：
-\begin{align}
-dY^+_{i,s}(t) &= \mathbb{I}\left(I_{i,t^-} - D_{i,s} \ge 1\right) \cdot dN_{i,s}(t) \label{eq:censored_poisson_increment}
-\end{align}
-其中 $\mathbb{I}(\cdot)$ 為指示函數。
-
-現透過波谷遮罩將觀測時間軸限制於有效暴露時間集合 $\mathcal{T}^+_{i,s}$。由第~\ref{subsec:trough_envelope}~節之單邊截斷包絡性質 $b_{i,s} \ge D_{i,s}$ 可知，$\forall\ t \in \mathcal{T}^+_{i,s}$（忽略單分鐘交界瞬間之高階網格離散化微差），站點於借車發生前夕之左連續可交互車數恆滿足 $I_{i,t^-} - D_{i,s} \ge 1$，是以 $\mathcal{F}_{t^-}$-可預測之指示函數在 $\mathcal{T}^+_{i,s}$ 上恆等於 $1$：
-\begin{align}
-\mathbb{I}\left(I_{i,t^-} - D_{i,s} \ge 1\right) &= 1, \quad \forall\ t \in \mathcal{T}^+_{i,s}
-\end{align}
-對有效暴露集合 $\mathcal{T}^+_{i,s}$ 進行積分，即可得時段 $s$ 內之觀測借車總次數 $Y^+_{i,s}$：
-\begin{align}
-Y^+_{i,s} &= \int_{t \in \mathcal{T}^+_{i,s}} dY^+_{i,s}(t) = \int_{t \in \mathcal{T}^+_{i,s}} 1 \cdot dN_{i,s}(t) = \int_{t \in \mathcal{T}^+_{i,s}} dN_{i,s}(t)
-\end{align}
-由計數過程之 Doob-Meyer 分解與獨立增量性質，即便於未完全斷貨時段 $b_{i,s} > D_{i,s}$ 對最低水位產生保守修剪，只要有效暴露區間內指示函數恆為 $1$，子區間上之抵達強度仍保持 $\lambda_{i,s}$ 不變。給定有效暴露時間集合 $\mathcal{T}^+_{i,s}$（其總測度即為有效暴露分鐘數 $\text{Exposure}^+_{i,s} = \int_{t \in \mathcal{T}^+_{i,s}} 1 \, dt = \Delta t_s - \text{EmptyMin}_{i,s}$）、單邊截斷底線 $D_{i,s}$ 與調度跳躍量 $(R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s})$，求取 $Y^+_{i,s}$ 之條件期望值可得：
-\begin{equation}
-\begin{aligned}
-E\left[Y^+_{i,s} \;\middle|\; \mathcal{T}^+_{i,s}, D_{i,s}, R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s}\right] &= \int_{t \in \mathcal{T}^+_{i,s}} E\left[dN_{i,s}(t) \mid \mathcal{F}_{t^-}\right] = \int_{t \in \mathcal{T}^+_{i,s}} \lambda_{i,s} \, dt \\
-&= \lambda_{i,s} \cdot \text{Exposure}^+_{i,s}
-\end{aligned}
-\end{equation}
-由此定義站點 $i$ 於時段 $s$ 之真實潛在借車率估計量 $\hat{\lambda}_{i,s}$ 為：
-\begin{align}
-\hat{\lambda}_{i,s} &= \frac{Y^+_{i,s}}{\text{Exposure}^+_{i,s}}
-\end{align}
-當 $\text{Exposure}^+_{i,s} > 0$ 時，在給定有效暴露時間 $\mathcal{T}^+_{i,s}$（或於跨期大樣本匯總 $\sum Y^+_{i,s} / \sum \text{Exposure}^+_{i,s}$ 下由線性期望與大數法則求取極限）對該估計量取期望值，即可得無偏性與大樣本一致性：
-\begin{equation}
-\begin{aligned}
-E\left[\hat{\lambda}_{i,s} \;\middle|\; \mathcal{T}^+_{i,s}, D_{i,s}, R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s}\right] &= \frac{E\left[Y^+_{i,s} \;\middle|\; \mathcal{T}^+_{i,s}, D_{i,s}, R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s}\right]}{\text{Exposure}^+_{i,s}} \\
-&= \frac{\lambda_{i,s} \cdot \text{Exposure}^+_{i,s}}{\text{Exposure}^+_{i,s}} = \lambda_{i,s}
-\end{aligned}
-\end{equation}
-進而計算估計量之統計偏誤：
-\begin{align}
-\text{Bias}\left(\hat{\lambda}_{i,s}\right) &= E\left[\hat{\lambda}_{i,s}\right] - \lambda_{i,s} = \lambda_{i,s} - \lambda_{i,s} = 0
-\end{align}
-同時，對不可觀測之單邊截斷底線 $D_{i,s}$ 及人為調度跳躍量 $R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s}$ 取偏導數，可得：
-\begin{align}
-\frac{\partial E\left[\hat{\lambda}_{i,s}\right]}{\partial D_{i,s}} &= 0, \qquad \frac{\partial E\left[\hat{\lambda}_{i,s}\right]}{\partial R^{\text{in}}_{i,s}} = 0, \qquad \frac{\partial E\left[\hat{\lambda}_{i,s}\right]}{\partial R^{\text{out}}_{i,s}} = 0
-\end{align}
-此式表明，潛在干擾變數 $\left(D_{i,s}, R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s}\right)$ 僅透過改變分母有效暴露時長 $\text{Exposure}^+_{i,s}$ 影響估計量之有限樣本變異數（$\text{Var}\left(\hat{\lambda}_{i,s} \mid \mathcal{T}^+_{i,s}\right) = \lambda_{i,s} / \text{Exposure}^+_{i,s}$），而與估計量之一階期望值嚴格正交，故不引入系統性截斷偏誤。
-
-同理，在還車需求端，使用者歸還單車僅受限於站點是否處於滿站單邊截斷狀態（無空柱可還）。對稱定義有效還車暴露時間集合 $\mathcal{T}^-_{i,s} \equiv \{\tau \in \mathcal{T}_s \mid O_{i,\tau} > 0\}$，其總測度為有效還車暴露分鐘數 $\text{Exposure}^-_{i,s} = \Delta t_s - \text{FullMin}_{i,s}$（其中 $\text{FullMin}_{i,s}$ 為時段 $s$ 內 $O_{i,\tau} = 0$ 之滿站截斷分鐘數），並以票證資料庫記錄之實際還車次數 $Y^-_{i,s}$ 除以有效還車暴露時間，即可對稱獲得真實潛在還車率估計量：
-\begin{align}
-\hat{\mu}_{i,s} &= \frac{Y^-_{i,s}}{\text{Exposure}^-_{i,s}}, \qquad E\left[\hat{\mu}_{i,s}\right] = \mu_{i,s}
-\end{align}
-
-由上述嚴格證明，我們可以得出以下核心結論：無論在借車端抑或還車端，只要將觀測時間軸限制於站點實質具備交互能力之有效暴露集合（未受借車截斷之 $\mathcal{T}^+_{i,s}$ 與未受還車截斷之 $\mathcal{T}^-_{i,s}$），估計量即具備嚴格之統計無偏性與一致性：
-\begin{empheq}[box=\fbox]{align}
-E\left[\hat{\lambda}_{i,s}\right] = \lambda_{i,s}, \qquad E\left[\hat{\mu}_{i,s}\right] = \mu_{i,s}
-\end{empheq}
-更為本質的是，估計量之期望值對系統中不可觀測之單邊截斷底線 $D_{i,s}$ 及人為貨車調度量 $(R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s})$ 之偏導數恆等於零。此一數學性質在理論與實務上確立了以下特性：
-\begin{enumerate}
-    \item \textbf{干擾參數完全不變性}：估計量之期望值嚴格獨立於截斷底線與卡車調度之存在與否，證明本方法在數學結構上不受現場營運雜訊影響，無須依賴文獻常見之主觀經驗門檻進行人為修剪。
-    \item \textbf{微觀對帳零偏誤}：藉由波谷包絡與雙資料通道解耦，成功將工程搬運與自然交易進行物理隔離，使尖峰時段借車分子 $Y^+_{i,s}$ 與分母有效暴露時間 $\text{Exposure}^+_{i,s}$ 精確對齊，徹底消除因觸底單邊截斷所造成的估計偏誤。
-    \item \textbf{實證可計算性}：實證研究者無須耗費龐大算力去「猜測」個別單車是否損壞或追蹤調度車輛軌跡，僅憑公開之刷卡流水與站點快照即可直接計算出真實無偏之借還需求率。\hfill$\blacksquare$
-\end{enumerate}
-
-\subsection{實證估算之最小充分統計量與干擾參數消除}
-
-依據機率統計中之 Neyman-Fisher 因子分解定理，在給定有效暴露集合 $\mathcal{T}^+_{i,s}$ 下，由於觀測借車次數服從參數為 $\lambda_{i,s} \cdot \text{Exposure}^+_{i,s}$ 之計數分佈，其對數概似函數僅透過觀測交易總數 $Y^+_{i,s}$ 與有效暴露時間 $\text{Exposure}^+_{i,s}$ 依賴於樣本資料：
-\begin{equation}
-\begin{aligned}
-\ln \mathcal{L}\left(\lambda_{i,s} \;\middle|\; Y^+_{i,s}, \text{Exposure}^+_{i,s}, D_{i,s}, R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s}\right) &= Y^+_{i,s} \ln\left(\lambda_{i,s} \cdot \text{Exposure}^+_{i,s}\right) \\
-&\quad - \lambda_{i,s} \cdot \text{Exposure}^+_{i,s} - \ln\left(Y^+_{i,s}!\right)
-\end{aligned}
-\end{equation}
-此一數學結構嚴格證明：二元數據配對 $\left(Y^+_{i,s}, \text{Exposure}^+_{i,s}\right)$ 與 $\left(Y^-_{i,s}, \text{Exposure}^-_{i,s}\right)$ 即為識別真實借還需求率 $\left(\lambda_{i,s}, \mu_{i,s}\right)$ 之「最小充分統計量」。
-
-基於上述不變性與充分性證明，本研究在實證資料處理管線中，實現了對不可觀測干擾參數之完全消除：
-\begin{enumerate}
-    \item \textbf{實證唯一必算之核心充分數據}：在構建各站點各時段之需求分析矩陣時，針對單站供需狀態，僅需由電子票證租借流水帳匯總實際借車次數 $Y^+_{i,s}$ 與還車次數 $Y^-_{i,s}$，並由 TDX 微觀庫存快照提取高於局部波谷之有效借車暴露分鐘數 $\text{Exposure}^+_{i,s}$ 與空柱大於零之有效還車暴露分鐘數 $\text{Exposure}^-_{i,s}$。
-    \item \textbf{理論保留但實證免算之干擾變數}：單邊截斷底線 $D_{i,s}$ 與調度貨車補移車跳躍量 $\left(R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s}\right)$ 雖於理論模型中保留其符號以完整刻畫物理系統，但在求算真實需求率時，因其在概似函數與估計式中之偏導數恆為零，實證上完全無須編寫啟發式規則進行推估或剝離。
-\end{enumerate}
-此一設計不僅大幅簡化了巨量歷史資料之前處理運算複雜度，更重要的是從根源上杜絕了人為設定過濾門檻所造成的估計偏誤，為第~\ref{chap:Dynamic Rebalancing Models & Algorithms}~章之時變計數迴歸與非齊次生滅佇列模型提供統計上嚴格無偏之真實需求輸入。
-
-\subsection{結構還原法對純機器學習之偏誤與均方風險佔優證明}\label{subsec:ml_strict_dominance_proof}
-
-在確立最小充分統計量後，本節進一步回應實證資料科學常見之方法論提問：若放寬第~\ref{subsec:poisson_data_boundary}~節之局部齊次假設，允許時段內之潛在需求率隨時間連續波動，逕以高階監督式機器學習（如深度神經網路或梯度提升決策樹等通用函數逼近器）直接擬合原始觀測資料，能否在預測精確度上超越本研究之暴露量校正結構估計量？以下結合雙源實證資料之物理結構與統計決策理論，定義以「未受硬體截斷之真實潛在需求率」為基準的均方誤差風險，並給出結構還原估計量對純機器學習具備嚴格偏誤佔優性之數理證明。
-
-首先檢視純機器學習在雙源原始資料上面臨之監督訊號缺陷。設外生環境特徵向量為 $X_{i,s} \in \mathcal{X}$（涵蓋局屬臺北站氣象觀測之降雨與氣溫、學術與行政日曆屬性及時空索引）。若不經波谷遮罩與雙通道解耦，直接將機器學習模型訓練於現有之任一原始資料源，其監督標籤皆存在無法由樣本規模或模型複雜度消除之系統性偏誤：
-\begin{enumerate}
-    \item \textbf{以票證原始時段交易率（$Y^{\text{raw}}_{i,s} \equiv Y^+_{i,s} / \Delta t_s$）作為監督標籤之截斷盲區}：
-    由式~\eqref{eq:censored_poisson_increment}~之結構關係 $dY^+_{i,s}(t) = \mathbb{I}(I_{i,t^-} - D_{i,s} \ge 1) \cdot dN_{i,s}(t)$ 可知，當站點因無車可借觸及單邊截斷底線（$I_{i,t^-} \le D_{i,s}$）時，指示函數恆為零，觀測交易增量 $dY^+_{i,s}(t) \equiv 0$。自資訊理論觀點視之，在斷貨子區間 $\mathcal{T}_s \setminus \mathcal{T}^+_{i,s}$ 內，觀測刷卡紀錄與真實潛在抵達間之條件互資訊恆等於零（$I(dN_{i,s}; dY^+_{i,s} \mid I_{i,t^-} \le D_{i,s}) = 0$）。實證檢核臺大場域資料顯示，平日晚間 21～22 時高達 $32\%$ 之站點發生空站斷貨（日間 09～10 時與 13～14 時教學區亦有 $10\%\text{--}12\%$ 之站點發生滿站無柱截斷）；在斷貨時段內，純機器學習僅能觀測到帳面成交量驟降，無法區辨「真實無借車需求」與「硬體缺車導致需求被截斷」。
-
-    \item \textbf{以 TDX 庫存快照差分（$\Delta I_{i,\tau}$）作為監督標籤之三種結構性污染}：
-    若試圖繞過票證整點截斷、改以 TDX 變動觸發快照之相鄰庫存差分 $\Delta I_{i,\tau} = I_{i,\tau} - I_{i,\tau-1}$ 訓練機器學習模型，實證管線檢核證實其標籤將同時遭受三類非自然流量干擾：
-    \begin{enumerate}
-      \item \textbf{慢速人工補車混淆}——例如捷運公館站於凌晨 03:00～05:00（捷運停駛且無通勤人潮）仍呈現每小時 $5\text{--}12$ 輛之淨流入，經查係維運人員以每次 $1\text{--}3$ 輛之微幅步長陸續推進車柱，完全逃逸傳統 $|\Delta I_{i,\tau}| \ge 10$ 之調度過濾門檻；
-      \item \textbf{車柱感測器 $\pm 1$ 跳動雜訊}——部分站點於離峰時段出現硬體感測器反覆 $\pm 1$ 振盪，直接累加負差分將嚴重虛增借車量；
-      \item \textbf{微觀步長內借還相消}——在相鄰快照中位數 $1.9$ 分鐘之採樣區間內，同時發生之自然借車與還車在淨差分 $\Delta I_{i,\tau}$ 中相互抵銷，導致高周轉時段之總需求被系統性低估。
-    \end{enumerate}
-\end{enumerate}
-
-為在數理上精確量化上述截斷偏誤，現放寬時段內之齊次性假設，設站點 $i$ 於決策時段 $s$（總時長 $\Delta t_s$）內之潛在無約束借車抵達服從一般非齊次時變強度 $\lambda_{i,s}(t)$。定義時段 $s$ 內未受硬體截斷之「真實平均需求率」為：
-\begin{align}
-\lambda^*_{i,s} &\equiv \frac{1}{\Delta t_s} \int_0^{\Delta t_s} \lambda_{i,s}(t) \, dt
-\end{align}
-並記給定外生特徵 $X_{i,s}$ 下之真實條件期望需求率為 $g^*(X_{i,s}) \equiv E\left[\lambda^*_{i,s} \;\middle|\; X_{i,s}\right]$。對於任意需求率預測函數 $f(X_{i,s})$，定義其衡量真實潛在需求之均方誤差風險為：
-\begin{equation}
-\begin{aligned}
-R_{\text{true}}(f) &\equiv E\left[ \left( f(X_{i,s}) - \lambda^*_{i,s} \right)^2 \right] \\
-&= E\left[ \left( f(X_{i,s}) - g^*(X_{i,s}) \right)^2 \right] + E\left[ \text{Var}\left( \lambda^*_{i,s} \;\middle|\; X_{i,s} \right) \right]
-\end{aligned}
-\end{equation}
-其中第二項 $E\left[\text{Var}(\lambda^*_{i,s} \mid X_{i,s})\right]$ 為潛在抵達過程固有之不可約隨機變異，與模型選擇無關；故比較不同方法之真實需求均方風險，完全等價於比較其對真實條件期望需求率 $g^*(X_{i,s})$ 之偏誤平方。
-
-依第~\ref{subsec:trough_envelope}~節之有效暴露時間集合 $\mathcal{T}^+_{i,s}$，定義時段 $s$ 之單邊截斷時間比例為 $\pi_{i,s} \equiv \text{EmptyMin}_{i,s} / \Delta t_s \in [0, 1)$，則有效暴露時長滿足 $\text{Exposure}^+_{i,s} = (1 - \pi_{i,s})\Delta t_s$。將時段 $[0, \Delta t_s]$ 嚴格分割為有效暴露子集 $\mathcal{T}^+_{i,s}$ 與觸底截斷子集 $\mathcal{T}_s \setminus \mathcal{T}^+_{i,s}$，分別定義站點在有車暴露期間與斷貨截斷期間之真實子區間平均需求強度：
-\begin{equation}
-\begin{aligned}
-\bar{\lambda}^+_{i,s} &\equiv \frac{1}{\text{Exposure}^+_{i,s}} \int_{t \in \mathcal{T}^+_{i,s}} \lambda_{i,s}(t) \, dt, \\
-\bar{\lambda}^{\text{empty}}_{i,s} &\equiv \frac{1}{\text{EmptyMin}_{i,s}} \int_{t \in \mathcal{T}_s \setminus \mathcal{T}^+_{i,s}} \lambda_{i,s}(t) \, dt
-\end{aligned}
-\end{equation}
-由此，未受截斷之真實平均需求率 $\lambda^*_{i,s}$ 可精確分解為兩子區間強度之加權組合：
-\begin{align}
-\lambda^*_{i,s} &= (1 - \pi_{i,s}) \bar{\lambda}^+_{i,s} + \pi_{i,s} \bar{\lambda}^{\text{empty}}_{i,s}
-\end{align}
-
-現考慮直接以原始觀測交易率 $Y^{\text{raw}}_{i,s} = Y^+_{i,s} / \Delta t_s$ 進行監督式學習之通用機器學習模型族 $\mathcal{H}$。在無窮大樣本極限（$n \to \infty$）且假說空間具備完美逼近能力之最有利條件下，藉由最小化經驗平方損失 $\frac{1}{n}\sum (Y^{\text{raw}}_{i,s} - f(X_{i,s}))^2$ 所收斂之理論極限預測函數 $f^*_{\text{ML}}(X_{i,s})$，在數學上嚴格等於觀測交易率之條件期望值：
-\begin{equation}
-\begin{aligned}
-f^*_{\text{ML}}(X_{i,s}) &= E\left[ \frac{Y^+_{i,s}}{\Delta t_s} \;\middle|\; X_{i,s} \right] \\
-&= E\left[ \frac{\text{Exposure}^+_{i,s}}{\Delta t_s} \cdot \frac{1}{\text{Exposure}^+_{i,s}} \int_{t \in \mathcal{T}^+_{i,s}} \lambda_{i,s}(t) \, dt \;\middle|\; X_{i,s} \right] \\
-&= E\left[ (1 - \pi_{i,s}) \bar{\lambda}^+_{i,s} \;\middle|\; X_{i,s} \right]
-\end{aligned}
-\end{equation}
-為清晰對比兩方法在給定時段狀態下之估計偏誤，以下在給定特徵與截斷比例 $(X_{i,s}, \pi_{i,s})$ 下進行條件展開。純機器學習預測函數相對於真實條件期望需求率 $g^*(X_{i,s}) = (1 - \pi_{i,s})\bar{\lambda}^+_{i,s} + \pi_{i,s}\bar{\lambda}^{\text{empty}}_{i,s}$ 之漸近偏誤為：
-\begin{align}
-\text{Bias}_{\text{ML}}(X_{i,s}) &\equiv f^*_{\text{ML}}(X_{i,s}) - g^*(X_{i,s}) = -\pi_{i,s} \bar{\lambda}^{\text{empty}}_{i,s}
-\end{align}
-其偏誤絕對值 $\left|\text{Bias}_{\text{ML}}(X_{i,s})\right| = \pi_{i,s} \bar{\lambda}^{\text{empty}}_{i,s}$ 直接正比於斷貨期間之全部潛在抵達強度 $\bar{\lambda}^{\text{empty}}_{i,s}$，屬於一階階數（$O(1)$）之系統性低估。
-
-反觀本研究之暴露量校正結構估計量 $\hat{\lambda}_{i,s} = Y^+_{i,s} / \text{Exposure}^+_{i,s}$，透過將分母精確縮減至有效暴露集合 $\mathcal{T}^+_{i,s}$（即便於未完全斷貨時段因 $b_{i,s} > D_{i,s}$ 保守修剪波谷分鐘，Poisson 過程在 $\mathcal{T}^+_{i,s}$ 上之期望強度仍維持不變），其期望預測函數 $f^*_{\text{prop}}(X_{i,s})$ 嚴格收斂至有車暴露期間之真實子區間平均強度：
-\begin{align}
-f^*_{\text{prop}}(X_{i,s}) &\equiv E\left[ \frac{Y^+_{i,s}}{\text{Exposure}^+_{i,s}} \;\middle|\; X_{i,s} \right] = \bar{\lambda}^+_{i,s}
-\end{align}
-將 $f^*_{\text{prop}}(X_{i,s})$ 與真實條件期望需求率 $g^*(X_{i,s})$ 相減，可得本研究結構估計量在非齊次時變環境下之唯一殘餘偏誤：
-\begin{equation}
-\begin{aligned}
-\text{Bias}_{\text{prop}}(X_{i,s}) &\equiv f^*_{\text{prop}}(X_{i,s}) - g^*(X_{i,s}) = \bar{\lambda}^+_{i,s} - \left[ (1 - \pi_{i,s}) \bar{\lambda}^+_{i,s} + \pi_{i,s} \bar{\lambda}^{\text{empty}}_{i,s} \right] \\
-&= \pi_{i,s} \left( \bar{\lambda}^+_{i,s} - \bar{\lambda}^{\text{empty}}_{i,s} \right)
-\end{aligned}
-\end{equation}
-其偏誤絕對值為：
-\begin{align}
-\left| \text{Bias}_{\text{prop}}(X_{i,s}) \right| &= \pi_{i,s} \left| \bar{\lambda}^{\text{empty}}_{i,s} - \bar{\lambda}^+_{i,s} \right|
-\end{align}
-上式揭示了一個關鍵之數理性質：結構估計量已於第一階上完全還原基準人潮強度 $\bar{\lambda}^+_{i,s}$，其殘餘誤差僅取決於「同一個小時內斷貨子區間與有車子區間之次時段時變差額」$\left|\bar{\lambda}^{\text{empty}}_{i,s} - \bar{\lambda}^+_{i,s}\right|$，屬於二階時變微擾（當小時內抵達強度局部平穩時，$\bar{\lambda}^{\text{empty}}_{i,s} = \bar{\lambda}^+_{i,s}$，偏誤即嚴格歸零）。
-
-現證明結構估計量在真實需求均方風險下對純機器學習之嚴格佔優性。考慮發生單邊截斷（$\pi_{i,s} > 0$）之尖峰時段集合 $\mathcal{X}_{\text{peak}} \subset \mathcal{X}$，其在全年樣本中具嚴格正測度 $P(\mathcal{X}_{\text{peak}}) > 0$。由於站點之所以在時段 $s$ 內由有車耗盡至觸底斷貨，必然是在斷貨前夕經歷了實質的正向借車需求，故必有 $\bar{\lambda}^+_{i,s} > 0$；同時，在通勤與換堂尖峰引發之斷貨期間，外界持續抵達之未滿足需求強度滿足 $\bar{\lambda}^{\text{empty}}_{i,s} \ge \bar{\lambda}^+_{i,s} > 0$（事實上，以下均方風險佔優定理僅需更寬鬆之條件 $2\bar{\lambda}^{\text{empty}}_{i,s} > \bar{\lambda}^+_{i,s} > 0$ 即可成立）。在此物理條件下，恆有：
-\begin{align}
-0 \le \bar{\lambda}^{\text{empty}}_{i,s} - \bar{\lambda}^+_{i,s} < \bar{\lambda}^{\text{empty}}_{i,s}
-\end{align}
-不等式兩端同乘以嚴格正值 $\pi_{i,s} > 0$，即得逐點嚴格偏誤佔優不等式：
-\begin{align}
-\left| \text{Bias}_{\text{prop}}(X_{i,s}) \right| &< \left| \text{Bias}_{\text{ML}}(X_{i,s}) \right|, \quad \forall\ X_{i,s} \in \mathcal{X}_{\text{peak}}
-\end{align}
-進而計算兩者在全域真實需求均方風險 $R_{\text{true}}$ 下之期望損失差額：
-\begin{equation}
-\begin{aligned}
-R_{\text{true}}\left(f^*_{\text{ML}}\right) - R_{\text{true}}\left(f^*_{\text{prop}}\right) &= E\left[ \text{Bias}_{\text{ML}}(X_{i,s})^2 - \text{Bias}_{\text{prop}}(X_{i,s})^2 \right] \\
-&= E\left[ \pi_{i,s}^2 \left( \left(\bar{\lambda}^{\text{empty}}_{i,s}\right)^2 - \left(\bar{\lambda}^{\text{empty}}_{i,s} - \bar{\lambda}^+_{i,s}\right)^2 \right) \right] \\
-&= E\left[ \pi_{i,s}^2 \bar{\lambda}^+_{i,s} \left( 2\bar{\lambda}^{\text{empty}}_{i,s} - \bar{\lambda}^+_{i,s} \right) \right]
-\end{aligned}
-\end{equation}
-由於在正測度尖峰集合 $\mathcal{X}_{\text{peak}}$ 上，$\pi_{i,s} > 0$、$\bar{\lambda}^+_{i,s} > 0$ 且 $2\bar{\lambda}^{\text{empty}}_{i,s} - \bar{\lambda}^+_{i,s} \ge \bar{\lambda}^{\text{empty}}_{i,s} > 0$，被積函數嚴格正定。定義正實數下界常數：
-\begin{align}
-\delta &\equiv \int_{\mathcal{X}_{\text{peak}}} \pi_{i,s}^2 \bar{\lambda}^+_{i,s} \left( 2\bar{\lambda}^{\text{empty}}_{i,s} - \bar{\lambda}^+_{i,s} \right) dP(X_{i,s}) > 0
-\end{align}
-則真實需求均方風險恆滿足嚴格不等式：
-\begin{align}
-R_{\text{true}}\left(f^*_{\text{ML}}\right) - R_{\text{true}}\left(f^*_{\text{prop}}\right) \ge \delta > 0 \tag*{\text{$\blacksquare$}}
-\end{align}
-
-上述定理在計量方法論與本專案之全系統架構上確立了兩項核心結論：
-\begin{enumerate}
-    \item \textbf{一階截斷盲區與二階時變擾動之量級分離}：
-    純機器學習直接擬合原始觀測值時，其預測偏誤為一階截斷損失 $\pi_{i,s}\bar{\lambda}^{\text{empty}}_{i,s}$（例如當站點於單小時內斷貨 40 分鐘即 $\pi_{i,s} = 2/3$，且斷貨前 $\bar{\lambda}^+_{i,s} = 1.0$、斷貨期間尖峰抵達 $\bar{\lambda}^{\text{empty}}_{i,s} = 1.5$ 時，純機器學習預測值僅 $0.33$，相較於真實潛在需求率 $1.33$ 產生高達 $-75\%$ 之嚴重低估，平方誤差達 $1.00$）；反觀本研究之結構還原法僅承擔二階次時段時變差額 $\pi_{i,s}(\bar{\lambda}^+_{i,s} - \bar{\lambda}^{\text{empty}}_{i,s})$（同例中預測值為 $1.00$，相對誤差僅 $-25\%$，平方誤差降至 $0.11$，均方風險改善達 $9$ 倍）。黑盒子模型在常規交叉驗證中看似具備極低之測試集誤差，實係在受截斷污染之觀測標籤 $Y^{\text{raw}}_{i,s}$ 上過度擬合「硬體缺車之供給上限」，而非捕捉真實借車需求。
-
-    \item \textbf{結構暴露量校正與外生特徵預測之兩階段互補分工}：
-    本定理嚴格證明，任何監督式學習演算法皆無法在未經暴露量校正之原始資料上自動消除單邊截斷偏誤；然而，建立無偏需求標籤並非終點，而是確立了本研究「先結構還原、後參數預測」之兩階段必然性——必須先由本章之波谷遮罩結構估計式還原出消除一階截斷偏誤之真實潛在需求率標籤 $\left(\hat{\lambda}_{i,s}, \hat{\mu}_{i,s}\right)$ 與最小充分統計量 $\left(Y^{\pm}_{i,s}, \text{Exposure}^{\pm}_{i,s}\right)$，再將其交由第~\ref{chap:Dynamic Rebalancing Models & Algorithms}~章之暴露量校正負二項計數迴歸模型，學習氣象降雨、低溫、學期作息與課堂節次等外生特徵對潛在需求之結構性影響，方能兼顧統計無偏性與跨期預測可解釋性。
-\end{enumerate}
+我們將於第三章第~\ref{sec:eval_framework} 節利用貨車外生補車衝擊、同格晴天富車與缺車配對，以及 TDX 原始逐分停滯軌跡三項非循環自然實驗，實證檢驗故障車沉澱在臺大場域的真實強度，並在第四章的多世界反事實對抗模擬中，同時於純好車世界與含沉澱故障車世界下評估上述暴露架構與調度策略的穩健表現。

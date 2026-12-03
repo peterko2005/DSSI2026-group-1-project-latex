@@ -1,0 +1,175 @@
+{
+  "phase2_q10_markov": {
+    "enabled": true,
+    "source_file_2025": "od_champion_convolved_returns_2025.parquet",
+    "source_file_2024": "od_champion_convolved_returns_2024.parquet",
+    "match_rate_2025_pct": 100.0,
+    "q10_models": [
+      "Q10a_MarkovCoupled_Latent60_FlowCons",
+      "Q10b_MarkovCoupled_Causal_MinimaxSL",
+      "Q10_MarkovCoupled_NB2_Champion"
+    ],
+    "phase2_runtime_seconds": 635.72
+  },
+  "p3_f5_parity": {
+    "Rent Y+": {
+      "wRMSE_2025_common": 0.22413190804678987,
+      "target_shock_artifacts": 0.224132,
+      "abs_diff": 9.195321012955837e-08,
+      "parity_pass": true,
+      "MSE_count": 49.51456318030319,
+      "MAE_count": 3.9105377081906223,
+      "Bias_pct": -0.2542356066850493
+    },
+    "Return Y-": {
+      "wRMSE_2025_common": 0.0972347687266951,
+      "target_shock_artifacts": 0.097235,
+      "abs_diff": 2.3127330489591813e-07,
+      "parity_pass": true,
+      "MSE_count": 28.30806783310153,
+      "MAE_count": 2.8276579618227737,
+      "Bias_pct": 0.3274732137544589
+    }
+  },
+  "tuned_2024q4_params": {
+    "beta_liang": 0.98,
+    "nb2_scale": 0.5,
+    "nb2_regimes": {
+      "base_normal": {
+        "n_hours_2024": 536652,
+        "alpha_rent": 0.041517586948482746,
+        "alpha_ret": 0.03267175175621318
+      },
+      "heavy_rain": {
+        "n_hours_2024": 7545,
+        "alpha_rent": 0.1965724923498062,
+        "alpha_ret": 0.223412645643843
+      },
+      "exam_week": {
+        "n_hours_2024": 30908,
+        "alpha_rent": 0.051628793058418054,
+        "alpha_ret": 0.04143342375603637
+      },
+      "tier1_event": {
+        "n_hours_2024": 28106,
+        "alpha_rent": 0.07986038393039384,
+        "alpha_ret": 0.08021465062848032
+      },
+      "cold_start_14d": {
+        "n_hours_2024": 2457,
+        "alpha_rent": 0.11712244136787257,
+        "alpha_ret": 0.07249923336576675
+      }
+    },
+    "v2_asym_ratio": 1.4166666666666667
+  },
+  "runtime_seconds": 940.04,
+  "n_2025_eval_station_hours": 1021072,
+  "n_2024_train_station_hours": 939017,
+  "key_2025_h1_all_normalop": [
+    {
+      "model": "Q0_Incumbent_ActualTDX",
+      "BD_Expected_Lost_Trips_hr": 1.3021445032940149,
+      "BD_Realizable_SL_pct": 92.41545001676866,
+      "BD_Zero_Failure_Survival_pct": 59.35264917458055,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": 0.0
+    },
+    {
+      "model": "Q1_HalfCapacity",
+      "BD_Expected_Lost_Trips_hr": 0.7737016300096232,
+      "BD_Realizable_SL_pct": 95.49345048105572,
+      "BD_Zero_Failure_Survival_pct": 87.0232814057864,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -26.090519399643924
+    },
+    {
+      "model": "Q2_PropToDemand",
+      "BD_Expected_Lost_Trips_hr": 1.275532508379331,
+      "BD_Realizable_SL_pct": 92.57045585911054,
+      "BD_Zero_Failure_Survival_pct": 76.37470419562236,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -2.2009929153359877
+    },
+    {
+      "model": "Q3_Det_DROB_LD",
+      "BD_Expected_Lost_Trips_hr": 1.323652448685647,
+      "BD_Realizable_SL_pct": 92.29017353136572,
+      "BD_Zero_Failure_Survival_pct": 50.07259225982763,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": 0.5764581643097867
+    },
+    {
+      "model": "Q4_Static_HistMean_ODE",
+      "BD_Expected_Lost_Trips_hr": 0.5602163081231282,
+      "BD_Realizable_SL_pct": 96.7369300568158,
+      "BD_Zero_Failure_Survival_pct": 85.4667586511575,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -26.440856760030556
+    },
+    {
+      "model": "Q5_FixedAlpha05_Ch3",
+      "BD_Expected_Lost_Trips_hr": 0.6436270551622063,
+      "BD_Realizable_SL_pct": 96.25109075214864,
+      "BD_Zero_Failure_Survival_pct": 82.2559396733147,
+      "Infeasible_Rate_pct": 10.098112571885236,
+      "DM_z_vs_Q0_TDX": -29.758952185251538
+    },
+    {
+      "model": "Q6_Liang2024_MinimaxSL",
+      "BD_Expected_Lost_Trips_hr": 0.6622719153921405,
+      "BD_Realizable_SL_pct": 96.1424907665199,
+      "BD_Zero_Failure_Survival_pct": 82.46310788644205,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -30.576921999784435
+    },
+    {
+      "model": "Q7_TotalLost_EqualUDF",
+      "BD_Expected_Lost_Trips_hr": 0.6432796726777829,
+      "BD_Realizable_SL_pct": 96.25311413727198,
+      "BD_Zero_Failure_Survival_pct": 82.08046622288407,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -29.735469163748316
+    },
+    {
+      "model": "Q8_V2Detour_EndogAsymUDF",
+      "BD_Expected_Lost_Trips_hr": 0.6240633800318472,
+      "BD_Realizable_SL_pct": 96.3650425228673,
+      "BD_Zero_Failure_Survival_pct": 82.76278314301825,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -29.581764687061888
+    },
+    {
+      "model": "Q9_Overdispersed_NB2_RiskAware",
+      "BD_Expected_Lost_Trips_hr": 0.6569570544436424,
+      "BD_Realizable_SL_pct": 96.17344802849492,
+      "BD_Zero_Failure_Survival_pct": 81.23050795223654,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -29.72782104124293
+    },
+    {
+      "model": "Q10a_MarkovCoupled_Latent60_FlowCons",
+      "BD_Expected_Lost_Trips_hr": 0.5752320197272583,
+      "BD_Realizable_SL_pct": 96.64946863075504,
+      "BD_Zero_Failure_Survival_pct": 84.81697496638651,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -29.027945619769014
+    },
+    {
+      "model": "Q10b_MarkovCoupled_Causal_MinimaxSL",
+      "BD_Expected_Lost_Trips_hr": 0.5039074003119457,
+      "BD_Realizable_SL_pct": 97.06491034219485,
+      "BD_Zero_Failure_Survival_pct": 88.34700473377649,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -26.38396325828957
+    },
+    {
+      "model": "Q10_MarkovCoupled_NB2_Champion",
+      "BD_Expected_Lost_Trips_hr": 0.49617105875784484,
+      "BD_Realizable_SL_pct": 97.10997190721775,
+      "BD_Zero_Failure_Survival_pct": 88.23399208387247,
+      "Infeasible_Rate_pct": 0.0,
+      "DM_z_vs_Q0_TDX": -26.374362935334748
+    }
+  ]
+}

@@ -40,18 +40,19 @@ EXP_DIR.mkdir(parents=True, exist_ok=True)
 SHOCK_DIR = OUT_DIR / "shock_artifacts"
 ML_DIR = OUT_DIR / "ml_artifacts"
 
-KIT_PROC = TEST_DIR.parents[6] / "econ-5166-student-kit" / "data" / "processed"
-KIT_TROUGH_2024 = KIT_PROC / "youbike_trough_hourly" / "youbike_trough_hourly_2024.parquet"
-KIT_STATIONS_CSV = KIT_PROC / "stations_in_field.csv"
-
 for p in (str(TEST_DIR), str(OUT_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+import benchmark_engine as be  # noqa: E402
 import course_ml_engine as cml  # noqa: E402
 import exposure_ablation_engine as eae  # noqa: E402
 import shock_resilience_engine as sre  # noqa: E402
 import swarm_component_lab as lab  # noqa: E402
+
+KIT_PROC = be.resolve_dssi_root(TEST_DIR) / "data" / "processed"
+KIT_TROUGH_2024 = KIT_PROC / "youbike_trough_hourly" / "youbike_trough_hourly_2024.parquet"
+KIT_STATIONS_CSV = KIT_PROC / "stations_in_field.csv"
 
 
 # 4 Champion Architectures for the 6-Regime Rent Exposure Benchmark

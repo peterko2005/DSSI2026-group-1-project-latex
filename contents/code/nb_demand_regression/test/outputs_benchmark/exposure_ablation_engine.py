@@ -48,8 +48,6 @@ EXP_DIR = OUT_DIR / "exposure_artifacts"
 EXP_DIR.mkdir(parents=True, exist_ok=True)
 SHOCK_DIR = OUT_DIR / "shock_artifacts"
 ML_DIR = OUT_DIR / "ml_artifacts"
-KIT_TROUGH_2024 = TEST_DIR.parents[6] / "econ-5166-student-kit" / "data" / "processed" / "youbike_trough_hourly" / "youbike_trough_hourly_2024.parquet"
-
 for p in (str(TEST_DIR), str(OUT_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
@@ -58,6 +56,8 @@ import benchmark_engine as be  # noqa: E402
 import course_ml_engine as cml  # noqa: E402
 import shock_resilience_engine as sre  # noqa: E402
 import swarm_component_lab as lab  # noqa: E402
+
+KIT_TROUGH_2024 = be.resolve_dssi_root(TEST_DIR) / "data" / "processed" / "youbike_trough_hourly" / "youbike_trough_hourly_2024.parquet"
 
 
 # Locked 2024-Q4 CV M17 blend weights from Round 2 (ZERO 2025 leakage!)

@@ -53,7 +53,7 @@ from shapely.strtree import STRtree
 TEST_DIR = Path(__file__).resolve().parent
 OUT_DIR = TEST_DIR / "outputs_benchmark"
 DERIVED_DIR = TEST_DIR / "derived_data"
-MAP_DIR = TEST_DIR.parent.parent / "figures" / "map"
+MAP_DIR = next(p / "figures" / "map" for p in TEST_DIR.parents if (p / "figures" / "map").is_dir())
 OSM_CACHE_DIR = MAP_DIR / "osm_pbf_cache"
 sys.path.insert(0, str(TEST_DIR))
 import benchmark_engine as be

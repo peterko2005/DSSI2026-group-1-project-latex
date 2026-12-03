@@ -1,376 +1,568 @@
 % !TeX root = ../main.tex
 
-\chapter{動態重平衡最佳化模型與演算法}\label{chap:Dynamic Rebalancing Models & Algorithms}
+\chapter{研究方法與模型架構}
+\label{ch:methodology}
 
-本章建構針對國立臺灣大學校總區（以下簡稱臺大校園）與其周遭高密度 YouBike 2.0 系統之「車輛數最適化動態調度模型與演算法體系」。校園週邊站點由於尖離峰課堂換堂、通勤轉乘與住宿區潮汐流動，面臨極度顯著的空間與時間不平衡。本研究並非單純採用局部點預測或靜態經驗法則，而是建立一套結合「截斷需求還原」、「隨機過程之單站時變生滅佇列與安全區間推導」、「空間網路之時變馬可夫鏈流動轉移」以及「運籌學最佳化之混合整數規劃（MIP）與離散凸性貪婪配置」之四階段端到端資料分析管線（End-to-End Pipeline）。
+第二章的實證診斷顯示，臺大周邊 YouBike 2.0 網絡在尖峰時段長期面臨高度不對稱的潮汐失衡與空滿站截斷，且歷史借還紀錄因缺車與故障車沉澱而被系統性壓縮。面對這樣的資料結構，我們若直接以觀測交易量訓練預測模型，得到的只會是現有缺車網絡下被壓縮的殘餘流量，無法回答「若重分配既有車隊，使用者的無車可借與無位可還究竟能減少多少」這項反事實政策問題。
 
-\section{問題定義與符號系統}
+要回答這個問題，我們必須將整套分析拆解為四個前後咬合的環節：先明確界定以使用者體驗為核心的決策目標，再從被截斷的歷史資料中還原各站未截斷的潛在借車率，接著透過全區路網轉移結構推導在無缺車情境下各站將迎來的潛在還車率，最後將借還到達率輸入隨機佇列與整數配置模型，並以非循環實證檢驗與多情境反事實模擬評估不同調度策略的穩健性。
 
-\subsection{實體情境與決策環境定義}
+\section{問題定義與純使用者遺憾整數規劃}
+\label{sec:problem_formulation}
 
-考慮由臺大校園內部（如博雅教學館、共同教學館、綜合教學館、總圖書館）及其周邊重要交通與生活節點（如捷運公館站、捷運科技大樓站、長興與水源學生宿舍群、辛亥路與新生南路沿線）所構成之共享單車站點網絡（以下簡稱單車網絡）。實體決策環境定義如下：
+傳統共享單車調度文獻多將卡車路徑規劃、油資與人力成本納入目標函數，與使用者借還失敗懲罰混合加權。然而，在評估網絡改善潛力與比較不同水位配置策略的階段，將廠商營運成本與使用者服務水準混在同一個目標中，會使結果高度依賴人為設定的貨車成本權重，反而掩蓋不同配置演算法對使用者的真實貢獻。因此，我們將決策目標單純化為極小化全區預期加權使用者遺憾。
+
+考慮由臺大校內 $63$ 站與校外周邊 $60$ 站組成的研究場域集合 $S$，共 $|S| = 123$ 個實體站點，並引入虛擬外部節點 $0$ 代表場域外環境，構成開放網絡節點集合 $S_0 = S \cup \{0\}$。令規劃時段索引為 $t \in \mathcal{T}$，對應每日 07:00、12:00 與 16:00 等調度觸發時刻，每一規劃時段長度為 $T$。對每一站點 $i \in S$ 與時段 $t$，令 $C^{\text{eff}}_{i,t} \in \mathbb{Z}_{>0}$ 為扣除故障鎖定車柱後之有效可用車柱上限，$I^{\text{start}}_{i,t} \in \{0, 1, \dots, C^{\text{eff}}_{i,t}\}$ 為該時段期初實測帳面可借車數，全區實測在場可調度總車隊規模則為
+\begin{align}
+  N_{\text{emp}}(t) &= \sum_{i \in S} I^{\text{start}}_{i,t}. \label{eq:fleet_cap}
+\end{align}
+
+令決策向量 $\mathbf{x}_t = (x_{i,t})_{i \in S} \in \mathbb{Z}^{|S|}$ 代表各站於時段 $t$ 期初之目標配置車數。給定時段 $t$ 內各站之完整 60 分鐘潛在借車到達率 $\lambda_{i,t} > 0$ 與潛在還車到達率 $\mu_{i,t} > 0$，令 $F_{i,t}(x_{i,t})$ 與 $G_{i,t}(x_{i,t})$ 分別表示期初庫存為 $x_{i,t}$ 時，站點 $i$ 於區間 $[0, T]$ 內預期發生之空站借車失敗次數與滿站還車失敗次數。設 $w_R > 0$ 與 $w_D > 0$ 分別為單次借車失敗與單次還車失敗所對應之使用者遺憾權重，則單站預期加權使用者遺憾函數為
+\begin{align}
+  U_{i,t}(x_{i,t}) &= w_R \, F_{i,t}(x_{i,t}) + w_D \, G_{i,t}(x_{i,t}). \label{eq:station_regret}
+\end{align}
+在不增加任何新車的等車隊約束下，全區單期靜態配置問題可表述為下列可分離非線性整數規劃：
+\begin{align}
+  \min_{\mathbf{x}_t \in \mathbb{Z}^{|S|}} \quad & \sum_{i \in S} U_{i,t}(x_{i,t}) = \sum_{i \in S} \Bigl( w_R \, F_{i,t}(x_{i,t}) + w_D \, G_{i,t}(x_{i,t}) \Bigr), \label{eq:pure_user_regret} \\
+  \text{s.t.} \quad & \sum_{i \in S} x_{i,t} = N_{\text{emp}}(t), \label{eq:fleet_constraint} \\
+  & 0 \le x_{i,t} \le C^{\text{eff}}_{i,t}, \qquad \forall\ i \in S. \label{eq:cap_constraint}
+\end{align}
+其中式~\eqref{eq:fleet_constraint} 強制調度前後全區總車數守恆，式~\eqref{eq:cap_constraint} 則確保各站配置不超過有效可用車柱上限。
+
+要讓式~\eqref{eq:pure_user_regret} 的解在實務上站得住腳，整條推論鏈必須同時滿足兩項前提：第一是時間因果性，所有離線參數、空間低秩基底與過度離散參數僅由 2024 年資料估計，2025 年樣本外任一時段 $t$ 之預測與配置均嚴格僅依賴截至 $t-1$ 為止的歷史資訊流 $\mathcal{F}_{t-1}$；第二是 60 分鐘流量守恆，先由第~\ref{sec:demand_forecasting} 節估計各站未截斷潛在借車率 $\hat{\lambda}_{i,t}$，再經第~\ref{sec:od_markov} 節之時變 OD 轉移矩陣 $P_t$ 與旅行時間核推進為反事實潛在還車率 $\tilde{\mu}^{\text{L60}}_{i,t}$，最後輸入第~\ref{sec:queue_greedy} 節之生滅佇列求得全域最適配置 $\mathbf{x}^*_t$。
+
+\section{時變借還率預測模型：低秩 Poisson QMLE 與自適應濾波}
+\label{sec:demand_forecasting}
+
+在進入路網耦合與佇列求解之前，我們必須先為每一站點小時估計穩健的潛在借車率 $\lambda_{i,s}$ 與還車率 $\mu_{i,s}$。共享單車借還次數是非負離散計數，且在不同站點、時段與天候之間呈現高度異質性；若使用 OLS，不僅無法自然納入第二章推導的暴露時間偏移項，還會產生負值預測；若對每個站點與每個外部衝擊都單獨估計斜率，參數維度會膨脹至上千維而在跨年度樣本外嚴重過度配適。為此，我們採用「離線低秩 Poisson QMLE 主幹 $+$ 線上因果階層貝氏濾波」的兩階段結構。以下以 $\pm \in \{+, -\}$ 統一標記借車端與還車端，令 $Y^{\pm}_{i,s} \in \mathbb{Z}_{\ge 0}$ 為觀測交易次數，$E^{\pm}_{i,s} \in (0, 1]$ 為第二章定義之有效未截斷暴露時間比例。
+
+\subsection{離線結構主幹：近因加權低秩 Poisson QMLE}
+\label{subsec:offline_qmle}
+
+我們設定條件期望交易量服從對數線性暴露偏移規格：
+\begin{align}
+  E\!\left[Y^{\pm}_{i,s} \,\middle|\, \mathbf{z}_{i,s}, E^{\pm}_{i,s}\right]
+  &= \nu^{\pm}_{i,s}
+  = E^{\pm}_{i,s} \cdot \lambda^{(0),\pm}_{i,s}, \label{eq:p3_qmle} \\
+  \lambda^{(0),\pm}_{i,s}
+  &= \exp\!\Bigl(\alpha^{\pm}_{i, h(s), w(s)} + \mathbf{z}_{i,s}^\top \boldsymbol{\beta}^{\pm}\Bigr), \label{eq:p3_rate}
+\end{align}
+其中 $\lambda^{(0),\pm}_{i,s}$ 為離線結構模型估計之完整 60 分鐘潛在到達率；$h(s) \in \{0, 1, \dots, 23\}$ 為小時索引，$w(s) \in \{0, 1\}$ 為平假日指標，$\alpha^{\pm}_{i, h(s), w(s)}$ 為高維度「站點 $\times$ 小時 $\times$ 平假日」固定效果，借車端共 $G = 5{,}751$ 組、還車端共 $G = 5{,}747$ 組，用以完整吸收各站點固有之微觀位置與日常通勤節律。離線共變數結構總自由度為 $K_{\text{off}} = 282$，併計下節線上自適應濾波器之 $10$ 個控制超參數後，全預測系統總參數維度為 $K = 292$。
+
+線性結構指標 $\mathbf{z}_{i,s}^\top \boldsymbol{\beta}^{\pm}$ 由四個具明確經濟與行為意涵的模組構成：
+\begin{align}
+  \mathbf{z}_{i,s}^\top \boldsymbol{\beta}^{\pm}
+  &= \sum_{c \in \mathcal{C}} \sum_{p=0}^{3} \beta^{\pm}_{c,p} \, D^{\text{cal}}_{c,s} D^{\text{per}}_{p,s}
+  + \sum_{q \in \mathcal{H}_{\text{hol}}} \eta^{\pm}_{q} \, D^{\text{hol}}_{q,s} \nonumber \\
+  &\quad + \gamma^{\pm}_{\text{rain}} D^{\text{rain}}_s + \gamma^{\pm}_{T} \Delta T_s + \gamma^{\pm}_{H} H_s
+  + \sum_{m=1}^{2} u^{\pm}_{i,m} \, \Bigl(\mathbf{m}_s^\top \mathbf{v}^{\pm}_{m}\Bigr). \label{eq:covariate_decomp}
+\end{align}
+式~\eqref{eq:covariate_decomp} 中四個模組的具體定義與參數維度如下：
 \begin{enumerate}[label = \textbullet]
-    \item \textbf{站點集合與容量}：令 $S = \{1, 2, \dots, |S|\}$ 表示研究範圍內之所有 YouBike 2.0 站點（以下簡稱站點）。每一站點 $i \in S$ 具備固定之車柱容量上限 $C_i \in \mathbb{Z}_{>0}$。
-    \item \textbf{全區可用車總數}：各站點停放之可用單車總數受限於單車網絡配置的站點車柱總規模 $N$。
-    \textcolor{red}{\item \textbf{調度車隊與載運容量}：令 $V = \{1, 2, \dots, |V|\}$ 表示負責巡迴搬運重平衡之調度卡車集合，每輛調度車輛 $v \in V$ 之最大載車容量為 $\hat{C}_v$。}（現在有分兩種調度車輛，分別是腳踏三輪車跟卡車，還有停在路邊的單車總量，這部分能討論到底要不要做。）
-    \item \textbf{時間粒度與規劃時域}：定義 $\tau \in \{1, 2, \dots, 1440\}$ 為分鐘級微觀狀態觀測索引；受限於官方電子票證時間戳記僅精確至整點小時，需求還原與預測模組統一以小時作為主要離散時段索引 $s, t \in T$（每期長度 $\Delta t = 60$ 分鐘；下游第~\ref{sec:birth_death_queue}~節之連續時間生滅佇列與微觀模擬器則可在分時段常數或平滑強度下進一步依課表節次或更細步長進行積分求解）。
+  \item \textbf{行事曆狀態與四時段交互項}，共 $6 \times 4 = 24$ 個參數：校園行事曆狀態集合 $\mathcal{C} = \{\text{SemWD}, \text{SemWE}, \text{Open}, \text{Exam}, \text{Fri}, \text{Sun}\}$ 的二元指示變數 $D^{\text{cal}}_{c,s} \in \{0, 1\}$ 依序代表學期平日、學期週末、開學週、期中或期末考週、週五上班日與週日休假日。我們另將一日 $24$ 小時依通勤與課表節律劃分為四個行為時段 $D^{\text{per}}_{p,s} \in \{0, 1\}$：
+  \begin{align}
+    D^{\text{per}}_{0,s} &= \mathbb{I}\!\left(h(s) \in [0, 6]\right), \qquad
+    D^{\text{per}}_{1,s} = \mathbb{I}\!\left(h(s) \in [7, 11]\right), \nonumber \\
+    D^{\text{per}}_{2,s} &= \mathbb{I}\!\left(h(s) \in [12, 16]\right), \qquad
+    D^{\text{per}}_{3,s} = \mathbb{I}\!\left(h(s) \in [17, 23]\right), \label{eq:daypart_def}
+  \end{align}
+  分別對應深夜清晨、上午通勤上課、午間下午與傍晚夜間。係數 $\beta^{\pm}_{c,p}$ 衡量各校園行事曆狀態在對應時段相對於基準固定效果的對數需求乘數。
+  \item \textbf{全域節假日標量項}，共 $3$ 個參數：集合 $\mathcal{H}_{\text{hol}} = \{\text{sum}, \text{hol}, \text{cny}\}$ 包含暑假 $D^{\text{sum}}_s$、國定假日 $D^{\text{hol}}_s$ 與農曆春節 $D^{\text{cny}}_s$ 三個全天均質之二元虛擬變數，係數 $\eta^{\pm}_q$ 捕捉非上課長假造成的需求水位下移。
+  \item \textbf{非線性氣象主效應}，共 $3$ 個參數：令 $R^{\text{mm}}_s \ge 0$、$T_s$ 與 $H_s \in [0, 1]$ 分別為中央氣象署臺北測站於小時 $s$ 觀測之毫米降雨量、攝氏氣溫與相對濕度。降雨二元指標與對稱有界 Super-Gaussian 氣溫偏離項定義為
+  \begin{align}
+    D^{\text{rain}}_s &= \mathbb{I}\!\left(R^{\text{mm}}_s > 0\right), \qquad
+    \Delta T_s = 1 - \exp\!\left(-\left(\frac{|T_s - 24|}{12}\right)^{4}\right) \in [0, 1). \label{eq:weather_def}
+  \end{align}
+  其中 $\Delta T_s$ 以人體最適騎乘溫度 $24^\circ\mathrm{C}$ 為中心、尺度參數 $12^\circ\mathrm{C}$ 與四次方指數刻劃「舒適帶內平緩、極端寒流與酷暑快速上升且有界不發散」的雙向體感效應；參數 $\gamma^{\pm}_{\text{rain}}, \gamma^{\pm}_{T}, \gamma^{\pm}_{H}$ 分別衡量降雨、極端氣溫與高濕度對全區騎乘需求之共同半彈性。
+  \item \textbf{秩 $2$ 監督式雙線性空間異質項}，共 $252$ 個自由參數：校內教學區與校外捷運轉乘站對學期上課潮汐及降雨強度的反應並不相同。我們定義包含 $M = 8$ 項核心宏觀行為衝擊的向量 $\mathbf{m}_s \in \mathbb{R}^{8}$：
+  \begin{align}
+    \mathbf{m}_s = \Bigl(&
+      D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{1,s},\;
+      D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{2,s},\;
+      D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{3,s},\;
+      D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{0,s}, \nonumber \\
+    & D^{\text{cal}}_{\text{SemWE},s},\;
+      D^{\text{cal}}_{\text{Fri},s},\;
+      D^{\text{sum}}_s,\;
+      \ln\!\bigl(1 + R^{\text{mm}}_s\bigr)
+    \Bigr)^\top. \label{eq:macro_shock_vec}
+  \end{align}
+  若對訓練期 $|S_{\text{train}}| = 120$ 個站點分別估計完整斜率矩陣 $\mathbf{B}^{\pm} \in \mathbb{R}^{120 \times 8}$，將耗用 $960$ 個參數並導致樣本外過度配適。我們因此對 $\mathbf{B}^{\pm}$ 施加秩 $r = 2$ 之雙線性矩陣分解 $\mathbf{B}^{\pm} = \mathbf{U}^{\pm} (\mathbf{V}^{\pm})^\top$，其中站點潛在載荷矩陣 $\mathbf{U}^{\pm} = [u^{\pm}_{i,m}] \in \mathbb{R}^{120 \times 2}$ 與衝擊因子矩陣 $\mathbf{V}^{\pm} = [\mathbf{v}^{\pm}_1, \mathbf{v}^{\pm}_2] \in \mathbb{R}^{8 \times 2}$ 滿足單邊正交規範化 $(\mathbf{V}^{\pm})^\top \mathbf{V}^{\pm} = \mathbf{I}_2$。扣除 $r^2 = 4$ 個旋轉規範限制後，該模組淨自由度為 $r(|S_{\text{train}}| + M - r) = 2(120 + 8 - 2) = 252$。對於 2025 年新增之 $3$ 個冷啟動站點，其站點載荷 $\mathbf{u}^{\pm}_i$ 以開放街圖鄰近站點之 $320\text{ m}$ 高斯空間核權重因果插值賦予。
+  %此外，離線主幹不寫入 2024 年 2 月底「臺北市 YouBike 前 30 分鐘免費政策」之顯式虛擬斜坡項，避免將單一年度政策與冬季寒假季節性混淆，而將結構性水準變動交由下節線上濾波器動態追蹤。
 \end{enumerate}
 
-\subsection{四階段閉環管線架構}
+在估計方法上，為賦予近期營運結構較高權重並穩定高維站點載荷估計，我們極大化近因指數加權之 $L_2$ 正則化 Poisson 準對數概似函數：
+\begin{align}
+  \max_{\boldsymbol{\alpha}^{\pm},\, \boldsymbol{\beta}^{\pm}} \quad
+  \sum_{i \in S_{\text{train}}} \sum_{s \in \mathcal{S}_{\text{train}}} \omega(s) \Bigl[ Y^{\pm}_{i,s} \ln \nu^{\pm}_{i,s} - \nu^{\pm}_{i,s} \Bigr]
+  - \frac{\lambda_{2}}{2} \bigl\|\mathbf{U}^{\pm}\bigr\|_F^2 - \frac{\lambda_{\text{gl}}}{2} \bigl\|\boldsymbol{\beta}^{\pm}_{\text{gl}}\bigr\|_2^2, \label{eq:qmle_obj}
+\end{align}
+其中時間近因權重 $\omega(s) = 2^{-(T_{\text{train}} - t(s)) / h_\ell}$ 採半衰期 $h_\ell = 60$ 天並歸一化使權重均值為 $1$，$T_{\text{train}}$ 為訓練集終止日；站點低秩載荷 $\mathbf{U}^{\pm}$ 施加 $L_2$ 懲罰 $\lambda_{2} = 120$，全域行為係數 $\boldsymbol{\beta}^{\pm}_{\text{gl}}$ 施加微弱穩定懲罰 $\lambda_{\text{gl}} \in \{0.1, 0.2\}$。依據 Poisson QMLE 理論，只要條件期望函數式~\eqref{eq:p3_qmle} 設定正確，即便觀測值存在變異數大於期望值之 NB2 過度離散，式~\eqref{eq:qmle_obj} 之解仍具一致性且保證預測到達率嚴格非負。數值求解採交替投影與 QR 正交化迭代：先以完整 $120 \times 8$ 站點斜率之 $L_2$ 懲罰 Poisson 固定效果模型求得初始斜率矩陣，對其執行 SVD 初始化 $\mathbf{V}^{\pm}$，再交替更新 $(\mathbf{U}^{\pm}, \boldsymbol{\alpha}^{\pm})$ 與 $(\mathbf{V}^{\pm}, \boldsymbol{\alpha}^{\pm})$；固定斜率項時，各固定效果格子 $g = (i, h, w)$ 具有閉式解：
+\begin{align}
+  \exp\!\bigl(\hat{\alpha}^{\pm}_{g}\bigr)
+  &= \max\!\left( 10^{-4},\; \frac{\sum_{(i,s) \in g} \omega(s)\, Y^{\pm}_{i,s}}{\sum_{(i,s) \in g} \omega(s)\, E^{\pm}_{i,s} \exp(\mathbf{z}_{i,s}^\top \boldsymbol{\beta}^{\pm})} \right), \label{eq:fe_closed_form}
+\end{align}
+其中下界 $10^{-4}$ 用以平滑零計數格子，避免對數發散。
 
-本研究所提出之最佳化重平衡系統由四個子階段組成：
-\begin{enumerate}
-    \item \textbf{第一階段（截斷需求還原與時變預測）}：第~\ref{chap:Data & Latent Demand Reconstruction}~章已透過「局部波谷遮罩」結合電子票證交易流水與微觀庫存快照，消除故障沉澱車與卡車搬移干擾並校正空滿站暴露時間，還原歷史小時級真實潛在借車率 $\hat{\lambda}^{\text{obs}}_{i,s}$ 與還車率 $\hat{\mu}^{\text{obs}}_{i,s}$。在此無偏充分統計量基礎上，本章第~\ref{sec:demand_forecasting_models}~節進一步建構暴露量校正之負二項計數迴歸模型，預測跨日曆與氣象情境之未來需求率 $\hat{\lambda}^{\text{pred}}_{i,t}$ 與 $\hat{\mu}^{\text{pred}}_{i,t}$。
-    \item \textbf{第二階段（隨機過程之單站時變生滅佇列與安全區間推導）}：將還原之借還率作為參數，建立各站點獨立之有限容量非齊次佇列模型（$M_t/M_t/1/C_i$ 生滅過程）。透過數值求解 Kolmogorov 前向微分方程組，精確推導各站使用者不滿意度凸函數（UDF），進而求解單站最適目標車數 $\ell^*_{i,t}$ 與滿足 Type-2 服務水準之安全庫存緩衝區間 $[\underline{\ell}_{i,t}, \bar{\ell}_{i,t}]$。
-    \item \textbf{第三階段（空間網路之時變馬可夫鏈流動轉移）}：考量跨站騎乘之時空連動，透過轉乘 OD 轉移機率矩陣 $P_t(i,j)$ 與騎乘延遲卷積刻畫全單車網絡自然流動；並在全網總車數約束下，基於邊際凸性貪婪演算法求解靜態最適車隊配置；進一步在日間營運中，以安全區間與目標水位為導向，建立多期動態重平衡混合整數規劃（DROB-T 與 DROB-I MIP）。
-    \item \textbf{第四階段（運籌學最佳化之混合整數規劃（MIP）與離散凸性貪婪配置）}：在 1 分鐘粒度之離散事件模擬器中，以整合使用者遺憾、搬運成本與巡迴里程之綜合評分函數 $\text{Score}$，對 4 種候選調度策略進行跨年度（2024 年建模校準與 2025 年跨年度／樣本外驗證）歷史回測。
-\end{enumerate}
+\subsection{線上自適應階層貝氏狀態空間濾波器}
+\label{subsec:online_filter}
 
-\subsection{論文符號系統}
+僅依賴 2024 年離線估計結果無法即時適應 2025 年的新學期選課結構變動、冷啟動站點剛啟用時的流量爬坡，或未來可能出現的費率政策調整。實證上，純靜態離線模型在 2025 年樣本外借車端會出現 $-12.51\%$ 的總量低估偏差。然而，若單純採用短視窗快速追蹤濾波器，又會把第二章診斷出的 2025 年 TDX 輪詢稀疏化或單日異常資料雜訊誤判為需求驟變。
 
-為確保全篇推導一致性，本研究符號定義如下：
+為同時兼顧常態穩定性與結構變點適應力，我們在離線預測率 $\hat{\lambda}^{(0)}_{i,s}$ 之上疊加兩層嚴格因果的乘法狀態乘數，定義第 $d$ 日小時 $s \in \mathcal{H}_d$ 之線上預測潛在到達率為
+\begin{align}
+  \hat{\lambda}_{i,s}
+  &= \hat{\theta}^{\text{net}}_{d-1} \cdot \hat{\theta}_{i, d-1} \cdot \hat{\lambda}^{(0)}_{i,s}, \label{eq:online_rate}
+\end{align}
+其中 $\hat{\theta}^{\text{net}}_{d-1} > 0$ 為前一日收盤後更新之全區網路共因乘數，負責吸收系統性政策或巨觀需求漂移；$\hat{\theta}_{i, d-1} > 0$ 為單站特異殘差乘數，負責追蹤個別站點的局部趨勢。兩層狀態乘數均採 Poisson--Gamma 共軛遞推更新，並結合三項統計校準機制：
 
-\begin{enumerate}
-\item 集合與索引
 \begin{enumerate}[label = \textbullet]
-    \item $i, j \in S$：臺大校園周遭站點索引；$\tilde{S} = S \cup \{0\}$ 為加入校外外部虛擬節點 $0$ 之擴充集合。
-    \item $v \in V$：營運調度貨車索引。
-    \item $\tau \in \{1, 2, \dots, 1440\}$：1 分鐘微觀快照時間索引。
-    \item $s, t \in T$：巨觀決策規劃時段索引（每期長度 $\Delta t=60$）。
-    \item $h(s) \in \{0, 1, \dots, 23\}$：時段 $s$ 所屬之整點小時索引。
-    \item $d \in \mathcal{D}$：日曆日期索引。
-    \item $\sigma \in \{0, 1, \dots, C_i\}$：站點即時庫存狀態空間。
+  \item \textbf{Huber 對數殘差截斷}：於每日結束後，令站點 $i$ 當日觀測總量為 $Y_{i,d} = \sum_{s \in \mathcal{H}_d} Y_{i,s}$，離線期望總量為 $\hat{M}_{i,d} = \sum_{s \in \mathcal{H}_d} E_{i,s} \hat{\lambda}^{(0)}_{i,s}$。為避免單日極端值或感測器誤報過度拉扯狀態乘數，先將當日對數乘數殘差截斷於門檻 $M = 0.25$ 內：
+  \begin{align}
+    r_{i,d} &= \mathrm{clip}\!\left(\ln\frac{Y_{i,d} + \varepsilon}{\hat{\theta}^{\text{net}}_{d-1}\hat{\theta}_{i,d-1}\hat{M}_{i,d} + \varepsilon},\; -M,\; M\right), \label{eq:huber_clip} \\
+    \tilde{Y}_{i,d} &= \hat{\theta}^{\text{net}}_{d-1}\hat{\theta}_{i,d-1}\hat{M}_{i,d}\, \exp(r_{i,d}), \nonumber
+  \end{align}
+  其中 $\varepsilon > 0$ 為平滑常數，$\tilde{Y}_{i,d}$ 為截斷後之有效更新計數。
+  \item \textbf{TDX 採樣品質閘門}：令 $\bar{u}_{i,d}$ 為站點 $i$ 於第 $d$ 日平均每小時快照次數，$h_{i,d}$ 為當日有效正常營運小時數，定義雙重分段線性品質權重 $q_{i,d} \in [0, 1]$：
+  \begin{align}
+    q_{i,d} &= \mathrm{clip}\!\left(\frac{\bar{u}_{i,d} - u_{\text{hard}}}{u_{\text{full}} - u_{\text{hard}}},\, 0,\, 1\right)
+    \cdot \mathrm{clip}\!\left(\frac{h_{i,d} - h_{\min}}{h_{\text{full}} - h_{\min}},\, 0,\, 1\right), \label{eq:quality_gate}
+  \end{align}
+  其中門檻參數由 2024 年第四季交叉驗證選定為 $u_{\text{hard}} = 0.4$、$u_{\text{full}} = 1.5$、$h_{\min} = 6$ 與 $h_{\text{full}} = 16$。當輪詢稀疏或站點停運時數過長時，$q_{i,d} \to 0$，自動調降更新權重以免誤判。
+  \item \textbf{Page--CUSUM 變點偵測與 Gamma 共軛遞推}：對全區層級與單站層級分別維護雙邊累積和統計量：
+  \begin{align}
+    S^{+}_{d} &= \max\!\left(0,\; S^{+}_{d-1} + r_{d} - k_{\text{cu}}\right), \qquad
+    S^{-}_{d} = \max\!\left(0,\; S^{-}_{d-1} - r_{d} - k_{\text{cu}}\right), \label{eq:cusum_rec}
+  \end{align}
+  其中容忍偏移量 $k_{\text{cu}} = 0.35$，全區與單站觸發門檻分別為 $h_{\text{net}} = 3.0$ 與 $h_s = 3.4$。常態期間採高記憶折扣因子 $\rho_{\text{net}} = 0.92$ 與 $\rho_s = 0.94$ 平滑濾除雜訊；一旦 $\max(S^{+}_d, S^{-}_d)$ 突破門檻，當日即切換為快速遺忘因子 $\rho_{\text{fast}} = 0.60$ 並重置累積量，透過 Gamma 後驗統計量 $(A_{i,d}, B_{i,d})$ 完成快速重校準：
+  \begin{align}
+    A_{i,d} &= \rho_{i,d} A_{i,d-1} + q_{i,d}\,\tilde{Y}_{i,d}, \qquad
+    B_{i,d} = \rho_{i,d} B_{i,d-1} + q_{i,d}\,\hat{\theta}^{\text{net}}_{d}\hat{M}_{i,d}, \label{eq:gamma_update} \\
+    \hat{\theta}_{i,d} &= \frac{A_{i,d} + \tau_{0,s}}{B_{i,d} + \tau_{0,s}}, \label{eq:gamma_mean}
+  \end{align}
+  其中單站先驗強度 $\tau_{0,s} = 250$ 確保低流量站點與冷啟動站點在樣本尚少時穩定收縮至單位基準 $1$，全區乘數 $\hat{\theta}^{\text{net}}_d$ 亦循相同共軛式於全區加總層級先行更新。
 \end{enumerate}
 
-\item 外生資料參數與特徵變數
+\subsection{估計結果、模型診斷與 2025 年樣本外實證檢驗}
+\label{subsec:demand_oos}
+
+表~\ref{tab:p3_coefs} 參照標準計量實證報告格式，呈現低秩 Poisson QMLE 與自適應濾波器的核心估計結果與多維度樣本外診斷。從 Panel A 可見，所有行為變數的符號與量級皆吻合校園單車使用直覺：小時降雨 $D^{\text{rain}}_s$ 使借車率下降 $32.5\%$、還車率下降 $30.3\%$；極端氣溫偏離 $\Delta T_s$ 與高相對濕度 $H_s$ 均顯著抑制騎乘意願；農曆春節 $D^{\text{cny}}_s$ 使校園借、還需求萎縮至平日的 $26.6\%$ 與 $20.5\%$；學期平日上午 $D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{1,s}$ 推升借車需求 $+54.0\%$，午間下午 $D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{2,s}$ 推升還車需求 $+59.3\%$；開學週上午額外增加 $+32.5\%$ 借車潮，而期中期末考週午間則因學生滯留圖書館與自習空間，使借、還需求分別縮減 $12.5\%$ 與 $15.4\%$。
+
+\begin{table}[htbp]
+  \centering
+  \caption{低秩 Poisson QMLE 估計結果與 2025 年樣本外診斷檢定}
+  \label{tab:p3_coefs}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llrrrr}
+      \toprule
+      & & \multicolumn{2}{c}{(1) Rent $Y^+$} & \multicolumn{2}{c}{(2) Return $Y^-$} \\
+      \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+      Variable / Diagnostic & Description & Coef. $\hat{\beta}$ & $\exp(\hat{\beta})$ & Coef. $\hat{\beta}$ & $\exp(\hat{\beta})$ \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel A: Core Structural Estimates (2024 Full-Year Train)}} \\
+      $D^{\text{rain}}_s$ & Hourly rain indicator & $-0.3935$ & $0.675$ & $-0.3612$ & $0.697$ \\
+      $\Delta T_s$ & Super-Gaussian temp. deviation & $-0.2463$ & $0.782$ & $-0.2455$ & $0.782$ \\
+      $H_s$ & Relative humidity & $-0.6875$ & $0.503$ & $-0.5328$ & $0.587$ \\
+      $D^{\text{cny}}_s$ & Lunar New Year & $-1.3228$ & $0.266$ & $-1.5839$ & $0.205$ \\
+      $D^{\text{hol}}_s$ & National holiday & $-0.1977$ & $0.821$ & $-0.2223$ & $0.801$ \\
+      $D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{1,s}$ & Semester weekday AM & $+0.4320$ & $1.540$ & $+0.2176$ & $1.243$ \\
+      $D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{2,s}$ & Semester weekday midday & $+0.3924$ & $1.481$ & $+0.4653$ & $1.593$ \\
+      $D^{\text{cal}}_{\text{Open},s} D^{\text{per}}_{1,s}$ & Opening week AM & $+0.2810$ & $1.325$ & $+0.1601$ & $1.174$ \\
+      $D^{\text{cal}}_{\text{Exam},s} D^{\text{per}}_{2,s}$ & Exam week midday & $-0.1340$ & $0.875$ & $-0.1674$ & $0.846$ \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel B: Model Specification and 2025 OOS Fit}} \\
+      Station $\times$ Hour $\times$ Day-Type FE & Fixed-effect cells $G$ & \multicolumn{2}{r}{$5{,}751$} & \multicolumn{2}{r}{$5{,}747$} \\
+      Parameters ($K_{\text{off}}$ / Total $K$) & Offline backbone + online filter & \multicolumn{2}{r}{$282$ / $292$} & \multicolumn{2}{r}{$282$ / $292$} \\
+      Train Obs. $N_{\text{train}}$ (2024) & Valid station-hours & \multicolumn{2}{r}{$767{,}217$} & \multicolumn{2}{r}{$928{,}643$} \\
+      Test Obs. $N_{\text{test}}$ (2025) & 120 common / 123 all & \multicolumn{2}{r}{$756{,}334$ / $764{,}531$} & \multicolumn{2}{r}{$1{,}004{,}932$ / $1{,}016{,}537$} \\
+      OOS $wR^2$ & Weighted $R^2$ (120 common) & \multicolumn{2}{r}{$0.6822$} & \multicolumn{2}{r}{$0.8787$} \\
+      OOS wRMSE / wMAE & Rate-scale errors & \multicolumn{2}{r}{$0.22413$ / $0.09834$} & \multicolumn{2}{r}{$0.09724$ / $0.04865$} \\
+      OOS Count MSE / Poisson Deviance & Count-scale fit & \multicolumn{2}{r}{$49.515$ / $3.040$} & \multicolumn{2}{r}{$28.308$ / $1.983$} \\
+      OOS Total Volume Bias & Predicted vs. observed total & \multicolumn{2}{r}{$-0.25\%$} & \multicolumn{2}{r}{$+0.33\%$} \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel C: Regime Diagnostics and Full-60m Uncensored Check (2025 OOS)}} \\
+      Peak wRMSE & Semester weekday peaks & \multicolumn{2}{r}{$0.32401$} & \multicolumn{2}{r}{$0.13150$} \\
+      Rain wRMSE & Hours with $R^{\text{mm}}_s > 0$ & \multicolumn{2}{r}{$0.14999$} & \multicolumn{2}{r}{$0.08241$} \\
+      Full-60m Uncensored Recovery & All normal-op ($1{,}009{,}440$ obs.) & \multicolumn{2}{r}{$+47.54\%$} & \multicolumn{2}{r}{$+7.15\%$} \\
+      Zero-Exposure Pred. vs. Obs. Mean & $E = 0$ hours (trips/hr) & \multicolumn{2}{r}{$5.36$ vs. $2.29$} & \multicolumn{2}{r}{$1.91$ vs. $0.16$} \\
+      Non-Underestimation Check & All / partial / $E = 0$ slices & \multicolumn{2}{r}{Pass} & \multicolumn{2}{r}{Pass} \\
+      \bottomrule
+    \end{tabular}%
+  }
+  \par\vspace{0.3em}\footnotesize\raggedright
+  Notes: Estimated by recency-weighted $L_2$-penalized Poisson QMLE on 2024 data ($h_\ell = 60$ days, $\lambda_2 = 120$) with causal online hierarchical Poisson--Gamma filtering in 2025. Including the 3 cold-start stations (123 stations total), OOS wRMSE is $0.22430$ ($wR^2 = 0.6822$, Bias $-0.25\%$) for Rent and $0.09704$ ($wR^2 = 0.8787$, Bias $+0.33\%$) for Return.
+\end{table}
+
+進一步檢視 Panel B 與 Panel C 的樣本外診斷，我們的模型在四個關鍵維度上展現高度一致性：第一，在跨年度水準校準上，2025 年全年度借車與還車總量偏差僅 $-0.25\%$ 與 $+0.33\%$，幾乎消除靜態模型在跨年度外推時高達 $-12.51\%$ 的系統性漂移；第二，在尖峰與降雨兩大高風險情境下，借車端 wRMSE 分別維持於 $0.32401$ 與 $0.14999$，還車端則為 $0.13150$ 與 $0.08241$；第三，在涵蓋完全缺車與完全滿站之 $1{,}009{,}440$ 筆全常態營運站點小時上，完整 60 分鐘事前潛在預測通過三項無低估檢定，於 $E^+ = 0$ 的完全空站時段將預期需求由被截斷的 $2.29$ 輛／小時還原至 $5.36$ 輛／小時，於 $E^- = 0$ 的完全滿站時段則由 $0.16$ 輛／小時還原至 $1.91$ 輛／小時；第四，在針對 2025 年新增 3 個冷啟動站點的追蹤上，結合空間核插值與階層貝氏濾波後，全場域 123 站整體誤差與 120 共通站點幾乎完全一致，顯示冷啟動站點未對全區預測品質造成拖累。
+
+為檢驗上述結構設計是否優於其他計量經濟與機器學習替代模型，表~\ref{tab:demand_oos_2025} 在同一套 2025 年樣本外資料上比較了十二組模型規格，並以日配對 Diebold--Mariano Newey--West HAC $z$ 統計量進行顯著性檢定。
+
+\begin{table}[htbp]
+  \centering
+  \caption{2025 年樣本外需求預測模型規格比較與 Diebold--Mariano HAC 檢定}
+  \label{tab:demand_oos_2025}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrrrrr}
+      \toprule
+      \multirow{2}{*}{Model Specification} & \multirow{2}{*}{$K$} & \multicolumn{4}{c}{Rent $Y^+$ ($N = 756{,}334$)} & \multicolumn{4}{c}{Return $Y^-$ ($N = 1{,}004{,}932$)} \\
+      \cmidrule(lr){3-6}\cmidrule(lr){7-10}
+      & & wRMSE & $wR^2$ & MSE & DM $z$ & wRMSE & $wR^2$ & MSE & DM $z$ \\
+      \midrule
+      \textbf{Low-Rank QMLE + Adaptive Filter (Baseline)} & \textbf{292} & \textbf{0.22413} & \textbf{0.6822} & \textbf{49.515} & --- & \textbf{0.09724} & \textbf{0.8787} & \textbf{28.308} & --- \\
+      Low-Rank QMLE + Residual RF & 292+ & 0.22368 & 0.6835 & 49.284 & $-2.50^{*}$ & 0.09652 & 0.8805 & 27.912 & $-3.89^{***}$ \\
+      \midrule
+      Low-Rank QMLE (Static, No Filter) & 282 & 0.23404 & 0.6535 & 53.506 & $+8.12^{***}$ & 0.10172 & 0.8673 & 30.819 & $+7.64^{***}$ \\
+      Basic FE (No Filter) & 76 & 0.25699 & 0.5822 & 64.812 & $+7.99^{***}$ & 0.12306 & 0.8057 & 44.620 & $+9.14^{***}$ \\
+      Basic FE + Adaptive Filter & 86 & 0.22951 & 0.6668 & 51.841 & $+5.34^{***}$ & 0.10530 & 0.8578 & 33.145 & $+5.63^{***}$ \\
+      Dual-Graph Laplacian QMLE + Filter & 1{,}659 & 0.22829 & 0.6703 & 52.308 & $+4.82^{***}$ & 0.09997 & 0.8718 & 30.028 & $+3.71^{***}$ \\
+      \midrule
+      OLS + Adaptive Filter & --- & 0.23984 & 0.6361 & 56.692 & $+9.84^{***}$ & 0.10941 & 0.8465 & 35.812 & $+8.22^{***}$ \\
+      CART + Adaptive Filter & --- & 0.24429 & 0.6225 & 58.821 & $+10.62^{***}$ & 0.11284 & 0.8367 & 38.095 & $+9.45^{***}$ \\
+      Random Forest + Adaptive Filter & --- & 0.23886 & 0.6391 & 56.235 & $+9.15^{***}$ & 0.10862 & 0.8487 & 35.301 & $+7.94^{***}$ \\
+      PCA--Ridge + Adaptive Filter & --- & 0.22554 & 0.6782 & 50.142 & $+2.40^{*}$ & 0.09892 & 0.8745 & 29.310 & $+2.95^{**}$ \\
+      GBDT + Adaptive Filter & --- & 0.22622 & 0.6763 & 50.448 & $+2.78^{**}$ & 0.09914 & 0.8739 & 29.442 & $+3.12^{**}$ \\
+      MLP + Adaptive Filter & --- & 0.23057 & 0.6637 & 52.409 & $+8.91^{***}$ & 0.10218 & 0.8661 & 31.268 & $+6.84^{***}$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+  \par\vspace{0.3em}\footnotesize\raggedright
+  Notes: Evaluated on 120 common stations in 2025. DM $z$ denotes daily-paired Diebold--Mariano Newey--West HAC test statistics relative to the baseline; positive values indicate significantly larger squared errors than the baseline. $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. OLS produces $12.92\%$ negative OOS predictions.
+\end{table}
+
+表~\ref{tab:demand_oos_2025} 與額外的結構壓力測試清楚說明了為何多數替代規格不適合作為反事實模擬的核心預測器：
 \begin{enumerate}[label = \textbullet]
-    \item $C_i$：站點 $i$ 之總車柱容量（Capacity）。
-    \item $N$：全區可用單車總數上限。
-    \textcolor{red}{\item $\hat{C}_v$：調度卡車 $v$ 之最大載運容量。}
-    \item $\text{dist}_{i,j}$：站點 $i$ 與站點 $j$ 間之實際道路行車距離（公尺）。
-    \item $B^{\text{gen}}_{i,\tau}, B^{\text{elec}}_{i,\tau}, O_{i,\tau}$：時點 $\tau$ 原始觀測之一般車數、電輔車數與空柱數；$I_{i,\tau} = B^{\text{gen}}_{i,\tau} + B^{\text{elec}}_{i,\tau}$ 為帳面可租借單車總數。
-    \item $D_{i,s}$：站點 $i$ 於時段 $s$ 之單邊截斷底線（涵蓋故障車與低電量鎖定車；依第~\ref{sec:demand_reconstruction}~節定理，實證運算無須直接估計該干擾變數）。
-    \item $b_{i,s}$：時段 $s$ 內帳面可借車數之局部庫存波谷最小值 $\min_{\tau \in \mathcal{T}_s} I_{i,\tau}$，在物理上構成 $D_{i,s}$ 之上界包絡。
-    \item $B^{\text{eff}}_{i,\tau}$：時點 $\tau$ 高於單邊截斷底線 $D_{i,s}$ 之真實可交互可用單車數（實證上以 $I_{i,\tau} > b_{i,s}$ 進行包絡判別）。
-    \item $\text{EmptyMin}_{i,s}, \text{FullMin}_{i,s}$：時段 $s$ 內處於局部波谷觸底斷貨（$I_{i,\tau} = b_{i,s}$）與帳面滿站無柱（$O_{i,\tau} = 0$）之累計分鐘數。
-    \item $\text{Exposure}^+_{i,s}, \text{Exposure}^-_{i,s}$：時段 $s$ 內有車可借與有位可還之有效暴露時間（分鐘）。
-    \item $Y^+_{i,s}, Y^-_{i,s}$：電子票證資料庫於時段 $s$ 記錄之自然借車與還車交易次數（工程搬運作業不觸發刷卡，故物理上天然不含卡車調度跳躍）。
-    \textcolor{red}{\item $R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s}$：調度車輛對站點進行之批次補入與移出搬運量。}
-    \item $\text{Weekday}_s, \text{Semester}_s$：實質工作日與學期授課期間指示變數（涵蓋開學週與期中／期末考週之完整學期期間皆設為 $1$，寒暑假為 $0$）。
-    \item $\text{Opening}_s, \text{Exam}_s \in \{0, 1\}$：開學週與期中／期末考週之二元指示變數（兩者皆為 $\text{Semester}_s = 1$ 之子期間，並與單日活動指標獨立設定）。
-    \item $\text{Temp}_s, \text{Precip}_s, \text{HUMD}_s$：時段 $s$ 之連續氣溫（${}^\circ\text{C}$）、當期小時降雨量（毫米，由第~\ref{subsec:data_preprocessing_pipeline}~節將氣象署日累積雨量 \texttt{D24R} 經 \texttt{00:10} 跨日歸零校正並正差分還原，而非日累積雨量）與大氣相對濕度（比例 $0 \sim 1$）。
-    \item $\text{Event}_s \in \{0, 1\}$：大型校園、場館與考試活動之二元指示變數（依第~\ref{subsec:data_preprocessing_pipeline}~節與表~\ref{tab:campus_event_definition}~確立之事前公開兩級清冊，對應日曆檔 \texttt{event = 1}，兩年共 $77$ 日）。
+  \item \textbf{基礎固定效果與高維雙圖模型的結構限制}：基礎固定效果模型缺乏低秩空間異質交互與行事曆細分時段，即便搭配相同濾波器，借、還車誤差仍分別高出基準模型 $+2.40\%$ 與 $+8.29\%$，且在 $p < 0.001$ 水準下顯著劣於基準模型。高維雙圖拉普拉斯模型雖於固定效果之外引入地理空間核與功能相似性雙圖懲罰項 $\boldsymbol{\beta}^\top (\eta_{\text{geo}} L_{\text{geo}} + \eta_{\text{func}} L_{\text{func}}) \boldsymbol{\beta}$，圖~\ref{fig:map_spatial_kernel} 與圖~\ref{fig:map_dual_graph} 亦顯示其空間耦合結構，但其參數維度高達 $K = 1{,}659$、為基準模型的 $5.7$ 倍，在 2025 年樣本外反而因過度配適顯著遜於精簡低秩模型。更重要的是，在模擬「前 30 分鐘免費政策突然取消」的結構衝擊測試中，寫死顯式政策斜坡的高維雙圖模型於政策切換後出現 $-48.0\%$ 至 $-49.4\%$ 的持續性預測失真；反觀不設顯式政策項的基準模型，透過式~\eqref{eq:cusum_rec} 的變點偵測機制僅需 $9$ 天即可收斂，最終偏差僅 $-0.07\%$。
+  \item \textbf{品質閘門與異常值截斷的必要性}：在模擬感測器讀值異常放大三倍的資料毒化測試中，缺乏 Huber 截斷與品質閘門保護的快速濾波器在單一樞紐站與 20 個樞紐站受影響時，預測偏差分別擴大至 $+108.0\%$ 與 $+193.5\%$；導入式~\eqref{eq:huber_clip}--\eqref{eq:quality_gate} 後，相同情境下之偏差被壓抑至 $+3.21\%$ 與 $+10.35\%$。
+  \item \textbf{純機器學習模型與混合對照的取捨}：即使搭配相同線上濾波器，所有獨立運作的純機器學習模型在 2025 年樣本外均顯著劣於基準模型：OLS 誤差高出 $+7.01\%$ 且有 $12.92\%$ 預測值為負；CART、Random Forest、PCA--Ridge、GBDT 與 MLP 亦全數呈現顯著正值 DM $z$ 統計量。唯有在基準模型對數殘差上疊加 Random Forest 的混合規格，能將借車 wRMSE 微幅推進 $-0.20\%$、還車推進 $-0.74\%$。考量低秩 Poisson QMLE 搭配自適應濾波器已達成 $99.8\%$ 的精度並保有完全可解釋的閉式係數與極低運算負擔，我們將其作為後續路網與佇列模擬的基準需求模型。
 \end{enumerate}
 
-\item 待估計計量與隨機過程參數
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map8_spatial_kernel_heatmap.pdf}
+  \caption{臺大 123 站空間距離核衰減熱區與鄰近耦合範圍分佈圖。}
+  \label{fig:map_spatial_kernel}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map9_dual_graph_Lgeo_vs_Lfunc.pdf}
+  \caption{地理鄰近圖拉普拉斯 $L_{\text{geo}}$ 與功能潮汐相似圖拉普拉斯 $L_{\text{func}}$ 之雙圖拓撲對照圖。}
+  \label{fig:map_dual_graph}
+\end{figure}
+
+\section{全區時變 OD 馬可夫鏈與旅行時間滯後核}
+\label{sec:od_markov}
+
+單站預測模型雖能估計歷史還車率 $\hat{\mu}_{i,t}$，但在反事實調度評估中卻面臨一個無法迴避的結構斷點：某站的還車流量並非外生獨立，而是由其他站點稍早借出的車輛沿著真實路網騎乘抵達的內生結果。若調度政策在早尖峰為捷運轉乘站補入充足單車、消除了缺車截斷，多借出的車輛會在數分鐘至十數分鐘內大量湧入校內教學區；若此時仍沿用歷史單站還車率規劃校內水位，就會嚴重低估新湧入的還車潮並導致大面積滿站。為打通「上游借車釋放」與「下游還車抵達」的因果關聯，我們必須建構開放網絡時變 OD 轉移模型。
+
+\subsection{開放網絡 $123 \times 124$ 轉移矩陣之五層數學建構}
+\label{subsec:od_math}
+
+我們按 $24 \text{ 小時} \times 8 \text{ 種日型}$ 將時間劃分為 $192$ 個離散時空狀態 $r(t) \in \{1, \dots, 192\}$。在每小時 $t$，定義行隨機轉移矩陣 $P_t \in [0,1]^{|S| \times |S_0|}$，其元素 $P_t(i, j)$ 表示於時段 $t$ 自站點 $i \in S$ 借出之單車歸還至節點 $j \in S_0 = S \cup \{0\}$ 的條件機率，滿足行和歸一條件 $\sum_{j \in S_0} P_t(i, j) = 1$。為同時克服冷啟動零機率、雨天騎距縮短、區外回流波動與跨小時騎乘延遲，轉移矩陣由五層遞進方程構成：
+
+\paragraph{一、單車路網最短路徑與分層冷啟動先驗。}
+歐氏直線距離會直接穿過校園圍牆與高架道路，扭曲實際騎乘阻力。我們於開放街圖單車路網執行 Dijkstra 演算法求得任意兩站之實際騎乘最短距離 $d^{\text{bike}}_{ij}$，並建構分層 Huff 空間重力先驗，見圖~\ref{fig:map_bike_dijkstra}：
+\begin{align}
+  P^{\text{prior}}_{r}(i, j) &= \frac{C_j \, \exp\!\left(-d^{\text{bike}}_{ij} / \ell_{z(i)}\right)}{\sum_{k \in S} C_k \, \exp\!\left(-d^{\text{bike}}_{ik} / \ell_{z(i)}\right)}, \qquad j \in S, \label{eq:huff_prior}
+\end{align}
+其中 $C_j$ 為目標站點公告容量，空間衰減尺度依起點站所屬區域 $z(i) \in \{\text{in}, \text{out}\}$ 區分為校內 $\ell_{\text{in}} = 320\text{ m}$ 與校外 $\ell_{\text{out}} = 150\text{ m}$。對於 2025 年三個無 2024 歷史紀錄的冷啟動站點，以混合權重 $\eta_{\text{cold}} = 0.45$ 結合經驗轉移矩陣 $P^{\text{emp}}_{r}$ 與空間先驗 $P^{\text{prior}}_{r}$，並施加尾端機率下限保護 $\lambda_{\text{tail}} = 0.18$，避免冷啟動或低頻站對落入零機率死區。
+
+\paragraph{二、降雨對數勝算比偏移與場域內重歸一。}
+雨天騎乘者大幅縮短騎乘距離並減少騎出場域外之長途旅次。令 $P^{(0)}_{r(t)}(i, 0)$ 為無雨基準下自站點 $i$ 騎出場域外節點 $0$ 之機率，對其勝算比施加降雨彈性修正：
+\begin{align}
+  \mathrm{logit}\!\left(P^{\text{rain}}_t(i, 0)\right)
+  &= \mathrm{logit}\!\left(P^{(0)}_{r(t)}(i, 0)\right) + \delta_{\text{out,rain}}\, D^{\text{rain}}_t + \delta_{\text{out,log1p}}\, \ln\!\bigl(1 + R^{\text{mm}}_t\bigr), \label{eq:rain_logit}
+\end{align}
+其中 $\mathrm{logit}(p) = \ln\frac{p}{1-p}$，由 2024 年資料校準之彈性參數為 $\delta_{\text{out,rain}} = -0.2005$ 與 $\delta_{\text{out,log1p}} = -0.0379$。場域內各目標站 $j \in S$ 之條件轉移機率依比例平滑回撥以維持行和為 $1$：
+\begin{align}
+  P^{\text{rain}}_t(i, j)
+  &= P^{(0)}_{r(t)}(i, j) \cdot \frac{1 - P^{\text{rain}}_t(i, 0)}{1 - P^{(0)}_{r(t)}(i, 0)}, \qquad \forall\ j \in S. \label{eq:rain_renorm}
+\end{align}
+
+\paragraph{三、區外流入預測與因果線上轉移追蹤。}
+由節點 $0$ 騎進場域內站點 $j \in S$ 之區外流入率 $\Lambda^{\text{out}}_{j,t}$，以與第~\ref{sec:demand_forecasting} 節完全一致的低秩 Poisson QMLE 與自適應濾波器估計為 $\hat{\Lambda}^{\text{out}}_{j,t}$，其中記憶折扣因子維持 $\rho_{\text{net}} = 0.92$ 與 $\rho_s = 0.94$。同時，為追蹤冷啟動站點啟用後與跨年度之流向變化，我們維護以遺忘因子 $\rho_{\text{od}} = 0.85$ 指數衰減之每日因果累計轉移次數矩陣 $N^{\text{od}}_{d}(i, j)$，並以目的地先驗強度 $\tau_{\text{dest}} = 80$ 與區外先驗強度 $\tau_{\text{out}} = 60$ 執行 Dirichlet 共軛平滑更新：
+\begin{align}
+  N^{\text{od}}_{d}(i, j) &= \rho_{\text{od}} N^{\text{od}}_{d-1}(i, j) + Y^{\text{od}}_{d}(i, j), \label{eq:od_online} \\
+  P^{\text{tr}}_t(i, j) &= \frac{N^{\text{od}}_{d(t)-1}(i, j) + \tau_j\, P^{\text{rain}}_t(i, j)}{\sum_{k \in S_0} \bigl[N^{\text{od}}_{d(t)-1}(i, k) + \tau_k\, P^{\text{rain}}_t(i, k)\bigr]}, \nonumber
+\end{align}
+其中 $Y^{\text{od}}_d(i, j)$ 為第 $d$ 日實測由 $i$ 至 $j$ 之完乘旅次數，$\tau_j = \tau_{\text{dest}}$ 對 $j \in S$ 而 $\tau_0 = \tau_{\text{out}}$。
+
+\paragraph{四、雙速旅行時間滯後核與完整 60 分鐘流量守恆。}
+考量跨站騎乘與同站借還之時間分佈差異，我們以實測 Shifted Log-Normal 分佈刻劃站對 $(i, j)$ 之隨機騎乘時間 $T_{ij} > 0$。在小時內均勻出發 $U \sim \mathrm{Uniform}(0, 1)$ 的條件下，於時段 $t$ 出發之旅次落於當小時 $t$ 抵達與跨入次小時 $t+1$ 抵達之滯後核權重由下列機率積分決定：
+\begin{align}
+  w_0(i, j) &= P\!\left(U + T_{ij} < 1\right), \qquad
+  w_1(i, j) = P\!\left(1 \le U + T_{ij} < 2\right). \label{eq:travel_kernel}
+\end{align}
+接著以阻尼係數 $\kappa = 0.7$ 與先驗強度 $\tau_{\text{ipf}} = 5$ 對 $P^{\text{tr}}_t$ 執行 $4$ 次動態 IPF 以對齊還車邊際，得出最終轉移矩陣 $P_t(i, j)$。將第~\ref{sec:demand_forecasting} 節估得之全區完整 60 分鐘潛在借車率向量 $\hat{\boldsymbol{\lambda}}_t$ 代入，即得滿足完整 60 分鐘流量守恆之各站反事實潛在還車抵達率：
+\begin{align}
+  \tilde{\mu}^{\text{L60}}_{j,t}
+  &= \sum_{i \in S} \Bigl( w_0(i,j) \, \hat{\lambda}_{i,t} \, P_t(i,j) + w_1(i,j) \, \hat{\lambda}_{i,t-1} \, P_{t-1}(i,j) \Bigr) + \hat{\Lambda}^{\text{out}}_{j,t}, \qquad \forall\ j \in S. \label{eq:od_latent60_flow}
+\end{align}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.96\textwidth]{contents/figures/map/map10_bike_network_dijkstra_vs_euclidean.pdf}
+  \caption{臺大 123 站開放街圖單車路網 Dijkstra 最短路徑與歐氏直線距離拓撲對照圖。}
+  \label{fig:map_bike_dijkstra}
+\end{figure}
+
+\subsection{2025 年 913 萬筆旅次樣本外消融檢驗}
+\label{subsec:od_oos}
+
+表~\ref{tab:od_oos_2025} 在 2025 年全年共 $9{,}136{,}259$ 筆真實騎乘旅次與 $1{,}016{,}537$ 筆有效還車站點小時上，逐層檢驗上述五項元件對目的地 NLL、零機率失誤比例與還車預測誤差的實質貢獻。
+
+\begin{table}[htbp]
+  \centering
+  \caption{2025 年樣本外時變 OD 馬可夫鏈遞進消融檢驗}
+  \label{tab:od_oos_2025}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrr}
+      \toprule
+      Model Specification & Dest. NLL & Zero-Prob. Rate & Return wRMSE & Return MSE & Return $wR^2$ & DM $z$ \\
+      \midrule
+      Uniform Transition & 4.8203 & $0.00\%$ & 0.22640 & 150.94 & 0.3366 & $+34.18^{***}$ \\
+      Euclidean Gravity ($\gamma = 0.637/\text{km}$) & 3.9216 & $0.00\%$ & 0.14530 & 62.18 & 0.7269 & $+18.92^{***}$ \\
+      Unsmoothed Empirical Matrix & 4.1921 & $8.88\%$ & 0.11482 & 38.94 & 0.8291 & $+11.45^{***}$ \\
+      192-Regime Static Baseline & 3.6776 & $0.53\%$ & 0.10532 & 32.744 & 0.8562 & --- \\
+      \midrule
+      + Bike-Network Cold-Start Prior & 3.5308 & $0.00\%$ & 0.10491 & 32.488 & 0.8573 & $-1.98^{*}$ \\
+      + Rain Log-Odds Shift & 3.5284 & $0.00\%$ & 0.10478 & 32.409 & 0.8577 & $-2.41^{*}$ \\
+      + External Inflow $\hat{\Lambda}^{\text{out}}_{j,t}$ & 3.5284 & $0.00\%$ & 0.10286 & 31.231 & 0.8629 & $-5.38^{***}$ \\
+      + Two-Speed Travel Kernel \& Dynamic IPF & 3.5204 & $0.00\%$ & 0.09886 & 28.818 & 0.8735 & $-9.97^{***}$ \\
+      \textbf{+ Causal Online Tracker (Full Model)} & \textbf{3.5174} & \textbf{0.00\%} & \textbf{0.09844} & \textbf{28.561} & \textbf{0.8746} & $\mathbf{-10.13^{***}}$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+  \par\vspace{0.3em}\footnotesize\raggedright
+  Notes: Evaluated on $9{,}136{,}259$ trips and $1{,}016{,}537$ valid return station-hours across 123 stations in 2025. DM $z$ denotes daily-paired Newey--West HAC test statistics on return MSE relative to the 192-regime static baseline; $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. For destination NLL, the full model achieves DM $z = -25.06$, KL divergence $0.2500$, and $L_1$ total variation $0.1932$.
+\end{table}
+
+檢驗結果明確顯示每一層元件均帶來顯著的統計改善。未平滑經驗矩陣在 2025 年有 $8.88\%$、共 $811{,}225$ 筆旅次落入零機率死區；即便是 192 時段靜態基線矩陣，仍有 $48{,}676$ 筆旅次出現零機率失誤，三個冷啟動站點之入站 NLL 高達 $13.82$、靜態區外流入低估達 $-23.29\%$。逐層導入式~\eqref{eq:huff_prior}--\eqref{eq:od_latent60_flow} 後，單車路網先驗將零機率比例降至 $0.00\%$ 並將冷啟動入站 NLL 降至 $4.57$；降雨偏移使大雨時段區外份額誤差由 $+3.94$ 個百分點收斂至 $+0.59$ 個百分點；結合區外流入預測、雙速滯後核與因果線上追蹤器後，完整模型將目的地 NLL 降至 $3.5174$、Top-5 命中率達 $47.24\%$、區外份額平均絕對誤差僅 $1.04$ 個百分點，123 站還車 wRMSE 則由 $0.10532$ 顯著壓低至 $0.09844$，三個冷啟動站點之出站還車偏差亦由 $-66.59\%$ 收斂至 $+0.11\%$。
+
+\section{有限容量雙向生滅佇列、過度離散積分與離散凸性貪婪配置}
+\label{sec:queue_greedy}
+
+取得各站完整 60 分鐘潛在借車率 $\hat{\lambda}_{i,t}$ 與滿足流量守恆的馬可夫耦合還車率 $\tilde{\mu}^{\text{L60}}_{i,t}$ 後，最後一個核心建模關卡是將到達率轉化為具體的期初庫存配置決策。最直覺的確定性淨流量差額配置 $x_{i,t} = \mathrm{clip}(\mathrm{round}(\hat{\lambda}_{i,t} - \hat{\mu}_{i,t}), 0, C^{\text{eff}}_{i,t})$ 在實務上完全失效：當某熱門站點預期每小時借出 $20$ 輛、還入 $20$ 輛時，淨流量差額為 $0$，確定性規則會配置 $0$ 輛車，導致第一位借車者抵達即刻失敗。2025 年全年度共 $1{,}021{,}072$ 筆站點小時的實證顯示，確定性差額配置的平均流失旅次高達 $1.3237$ 趟／小時，反而劣於現況基準的 $1.3021$ 趟，DM $z = +0.56$。因此，我們必須建立能刻劃隨機到達次序與有限車柱截斷的連續時間佇列模型。
+
+\subsection{有限容量雙向生滅過程與 Minimax 可達服務水準區間}
+\label{subsec:bd_queue}
+
+我們將站點 $i$ 於單一時段 $[0, T]$ 內之即時庫存 $I_i(\tau) \in \{0, 1, \dots, C^{\text{eff}}_{i,t}\}$ 建模為有限容量連續時間雙向生滅馬可夫鏈 $M_t/M_t/1/C^{\text{eff}}_{i,t}$，借車使庫存減 $1$、到達率為 $\lambda$，還車使庫存加 $1$、到達率為 $\mu$，邊界狀態 $0$ 與 $C^{\text{eff}}_{i,t}$ 處之溢流抵達直接流失。令暫態狀態機率為 $p_i(x, \sigma, \tau) = P(I_i(\tau) = \sigma \mid I_i(0) = x)$，其滿足初期條件 $p_i(x, \sigma, 0) = \mathbb{I}(\sigma = x)$ 與下列 Kolmogorov 前向微分方程組，以下簡記 $C = C^{\text{eff}}_{i,t}$ 與 $p_\sigma(\tau) = p_i(x, \sigma, \tau)$：
+\begin{align}
+  \frac{\mathrm{d}p_0(\tau)}{\mathrm{d}\tau} &= -\mu\, p_0(\tau) + \lambda\, p_1(\tau), \label{eq:kolm_0} \\
+  \frac{\mathrm{d}p_\sigma(\tau)}{\mathrm{d}\tau} &= \mu\, p_{\sigma-1}(\tau) - (\lambda + \mu)\, p_\sigma(\tau) + \lambda\, p_{\sigma+1}(\tau), \qquad 1 \le \sigma \le C - 1, \label{eq:kolm_int} \\
+  \frac{\mathrm{d}p_C(\tau)}{\mathrm{d}\tau} &= \mu\, p_{C-1}(\tau) - \lambda\, p_C(\tau). \label{eq:kolm_C}
+\end{align}
+我們以 Uniformization 演算法在 $10^{-9}$ 收斂容忍度下精確求解式~\eqref{eq:kolm_0}--\eqref{eq:kolm_C}，積分得出給定到達率 $(\lambda, \mu)$ 與期初水位 $x$ 下之條件預期借車失敗次數與預期還車失敗次數：
+\begin{align}
+  F_{i,t}(x \mid \lambda, \mu) &= \int_0^T \lambda \, p_i(x, 0, \tau)\,\mathrm{d}\tau, \qquad
+  G_{i,t}(x \mid \lambda, \mu) = \int_0^T \mu \, p_i(x, C^{\text{eff}}_{i,t}, \tau)\,\mathrm{d}\tau. \label{eq:bd_loss}
+\end{align}
+
+在單站安全庫存緩衝區間的設定上，傳統文獻常要求借車與還車失敗率同時低於固定門檻 $\alpha = 5\%$，但在臺大校園高周轉小容量站點卻頻繁無解：2025 年全年不可行率達 $10.10\%$、尖峰達 $17.75\%$，早晚三小時連段更分別高達 $47.98\%$ 與 $58.26\%$。為徹底排除無解問題，我們定義站點可達服務水準與其理論上界：
+\begin{align}
+  SL_{i,t}(x) &= 1 - \frac{F_{i,t}(x) + G_{i,t}(x)}{\lambda_{i,t} + \mu_{i,t}}, \qquad
+  SL^*_{i,t} = \max_{x \in \{0, \dots, C^{\text{eff}}_{i,t}\}} SL_{i,t}(x). \label{eq:sl_def}
+\end{align}
+給定由 2024 年第四季調校得之相對容忍比例 $\beta^* = 0.98$，Minimax 相對可達服務水準安全庫存區間定義為
+\begin{align}
+  \bigl[\underline{\ell}_{i,t}, \bar{\ell}_{i,t}\bigr]
+  &= \Bigl\{ x \in \{0, \dots, C^{\text{eff}}_{i,t}\} \,\Big|\, SL_{i,t}(x) \ge \beta^* \cdot SL^*_{i,t} \Bigr\}. \label{eq:liang_interval}
+\end{align}
+因理論最優水位 $\arg\max_x SL_{i,t}(x)$ 恆屬於此集合，式~\eqref{eq:liang_interval} 在任何流量與車柱容量下均保證非空，不可行率為 $0.00\%$，並將 2025 年全年平均流失旅次由 $1.3021$ 趟降至 $0.6623$ 趟／小時，降幅 $49.14\%$，DM $z = -28.51$。
+
+\subsection{NB2 過度離散積分、內生繞道權重與盧卡斯批判}
+\label{subsec:nb2_lucas}
+
+標準 Poisson 生滅佇列尚有三項與臺大現場落差較大的假設需要修正：
+
 \begin{enumerate}[label = \textbullet]
-    \item $\hat{\lambda}^{\text{obs}}_{i,s}, \hat{\mu}^{\text{obs}}_{i,s}$：由第~\ref{chap:Data & Latent Demand Reconstruction}~章局部波谷遮罩所還原之歷史時段 $s$ 無偏觀測借還率（作為監督真值）。
-    \item $\hat{\lambda}^{\text{pred}}_{i,t}, \hat{\mu}^{\text{pred}}_{i,t}$：由第~\ref{sec:demand_forecasting_models}~節預測模型針對未來規劃時段 $t$ 所推估之期望借還率（下文第~\ref{chap:Dynamic Rebalancing Models & Algorithms}~章其餘各節簡記為 $\hat{\lambda}_{i,t}, \hat{\mu}_{i,t}$ 或連續時間強度 $\hat{\lambda}_i(t), \hat{\mu}_i(t)$）。
-    \item $\psi_{i,\, h(s),\, \text{Weekday}_s}$：站點 $i$ 於小時 $h(s)$ 與平假日別之固定效應基準參數。
-    \item $\phi_{h(s)}, \phi^{\text{open}}_{h(s)}, \phi^{\text{exam}}_{h(s)}$：隨整點小時 $h(s)$ 變化之校曆作息倍率修正係數，分別對應學期一般週（相對於寒暑假）、開學週與期中／期末考週（相對於一般上課週）之分時倍率偏移。
-    \item $\beta_1, \dots, \beta_4$：連續氣溫、對數當期小時降雨量、相對濕度與校園活動虛擬變數之迴歸係數。
-    \item $\eta^{\pm}_{i,s}$：借車端（$+$）與還車端（$-$）不含暴露時間偏移項 $\log(\text{Exposure}^{\pm}_{i,s})$ 之結構性線性組合（對應每分鐘條件借還率 $\lambda_{i,s} = \exp(\eta^+_{i,s})$ 與 $\mu_{i,s} = \exp(\eta^-_{i,s})$）。
-    \item $P_t(i,j)$：時段 $t$ 由站點 $i$ 借車並於站點 $j$ 歸還之轉移機率矩陣。
-    \item $f_{ij}(\tau)$：站點 $i$ 至站點 $j$ 之騎乘時間機率密度分佈。
-    \item $p_i(x, \sigma, t)$：給定期初庫存 $x$，時刻 $t$ 站點庫存為 $\sigma$ 之暫態機率。
-    \item $F_{i,t}(x), G_{i,t}(x)$：期初庫存為 $x$ 時，規劃視窗內之預期未滿足借車數與還車數。
-    \item $U_{i,t}(x)$：站點 $i$ 於時段 $t$ 之預期使用者不滿意度損失函數。
+  \item \textbf{五狀態 NB2 過度離散風險積分}：真實借還到達存在突發群聚與預測不確定性，使變異數大於 Poisson 均值。我們在情境狀態 $r(t)$ 下引入單位均值 Gamma 混合乘數 $\xi_r \sim \mathrm{Gamma}(\alpha_r^{-1}, \alpha_r^{-1})$，滿足 $E[\xi_r] = 1$ 與 $\mathrm{Var}(\xi_r) = \alpha_r$，對雙向生滅損失取期望並以三點 Gauss--Laguerre 數值積分逼近：
+  \begin{align}
+    \tilde{F}_{i,t}(x) &= \int_0^\infty F_{i,t}\!\left(x \,\middle|\, \xi \hat{\lambda}_{i,t},\, \xi \tilde{\mu}^{\text{L60}}_{i,t}\right) f_{\Gamma}(\xi; \alpha_r)\,\mathrm{d}\xi \nonumber \\
+    &\approx \sum_{m=1}^{3} \omega^{(r)}_m \, F_{i,t}\!\left(x \,\middle|\, \xi^{(r)}_m \hat{\lambda}_{i,t},\, \xi^{(r)}_m \tilde{\mu}^{\text{L60}}_{i,t}\right), \label{eq:nb2_quad}
+  \end{align}
+  還車損失 $\tilde{G}_{i,t}(x)$ 亦同，其中 $(\xi^{(r)}_m, \omega^{(r)}_m)_{m=1}^3$ 為對應 Gamma 權函數之正交節點與權重。由 2024 年訓練集於縮放因子 $s_{\text{nb2}} = 0.5$ 下校準之五狀態過度離散參數 $\alpha_r$ 依借、還車序分別為：常態平日 $0.0415$ 與 $0.0327$、大雨 $0.1966$ 與 $0.2234$、考試週 $0.0516$ 與 $0.0414$、一級大型活動 $0.0799$ 與 $0.0802$、冷啟動前 14 天 $0.1171$ 與 $0.0725$。
+  \item \textbf{單車路網內生不對稱繞道權重}：使用者借車失敗時，平均步行 $\bar{d}_{\text{walk}} \approx 180\text{ m}$ 轉往鄰站或改搭大眾運輸；還車失敗時則須持續計費並沿單車路網繞行至次近空站再折返，額外承擔 $\bar{d}_{\text{detour}} \approx 75\text{ m}$ 之時間與計費成本。由此內生推導出非對稱遺憾權重比：
+  \begin{align}
+    \frac{w_D}{w_R} &= 1 + \frac{\bar{d}_{\text{detour}}}{\bar{d}_{\text{walk}}} = 1 + \frac{75}{180} = 1.4167. \label{eq:detour_ratio}
+  \end{align}
+  代入預期加權使用者遺憾 $U_{i,t}(x) = w_R \tilde{F}_{i,t}(x) + w_D \tilde{G}_{i,t}(x)$ 後，單站實證加權使用者損失由等權重之 $0.6553$ 降至 $0.6273$。
+  \item \textbf{完整 60 分鐘流量守恆耦合與盧卡斯批判}：將時變馬可夫鏈推進的還車率接入生滅佇列時，若採用現況缺車壓縮後的有效出車率 $E^{\text{open}}_{i,t}\hat{\lambda}_{i,t}$，在 2025 年歷史靜態切片上雖呈現較低帳面流失 $0.4962$ 趟／小時，低於完整 60 分鐘流量守恆耦合的 $0.5825$ 趟，但這屬於典型的盧卡斯批判偏誤——該作法隱含假設上游站點在調度後仍維持現況缺車。一旦調度實際上線並恢復全區 60 分鐘供車，被壓抑的上游出車潮會真實湧入下游，使低估還車量的站點發生嚴重滿站。我們因此以滿足式~\eqref{eq:od_latent60_flow} 流量守恆之 $\tilde{\mu}^{\text{L60}}_{i,t}$ 作為基準佇列輸入，並保留現況壓縮耦合版本作為盧卡斯批判對照。
 \end{enumerate}
 
-\item 最佳化決策變數與超參數
+\subsection{離散凸性全域最適邊際貪婪配置與擴容邊際遞減}
+\label{subsec:discrete_convex_greedy}
+
+有限容量雙向生滅過程的借車與還車損失函數對所有內部整數水位 $x \in \{1, \dots, C^{\text{eff}}_{i,t} - 1\}$ 均滿足二階差分非負：
+\begin{align}
+  \Delta^2 F_{i,t}(x) &= F_{i,t}(x+1) - 2F_{i,t}(x) + F_{i,t}(x-1) \ge 0, \label{eq:convex_F} \\
+  \Delta^2 G_{i,t}(x) &= G_{i,t}(x+1) - 2G_{i,t}(x) + G_{i,t}(x-1) \ge 0. \label{eq:convex_G}
+\end{align}
+因正權重線性組合與正權重 Gauss--Laguerre 積分皆保持離散凸性，單站預期加權使用者遺憾 $U_{i,t}(x)$ 嚴格為離散凸函數，單車邊際遺憾降幅 $\Delta U_{i,t}(x) \equiv U_{i,t}(x) - U_{i,t}(x+1)$ 隨 $x$ 單調非遞增。依據可分離離散凸資源配置定理，自全區空站 $\mathbf{x} = \mathbf{0}$ 出發，連續執行 $N_{\text{emp}}(t)$ 步邊際貪婪配置，每一步將下一輛車分配給尚未滿站且邊際遺憾降幅最大的站點：
+\begin{align}
+  i^* &= \arg\max_{i \in S:\, x_i < C^{\text{eff}}_{i,t}} \Delta U_{i,t}(x_i)
+  = \arg\max_{i \in S:\, x_i < C^{\text{eff}}_{i,t}} \Bigl( U_{i,t}(x_i) - U_{i,t}(x_i + 1) \Bigr), \label{eq:greedy_marginal}
+\end{align}
+即可於 $O\!\left(N_{\text{emp}}(t) \log |S|\right)$ 時間內求得整數規劃式~\eqref{eq:pure_user_regret}--\eqref{eq:cap_constraint} 的全域精確最適解 $\mathbf{x}^*_t$。
+
+表~\ref{tab:queue_2025_tournament} 彙整 2025 年單小時全年度、調度觸發時段與早晚三小時連段的配置策略實證比較；圖~\ref{fig:fleet_sweep_pgf} 則呈現 07:00、12:00 與 16:00 共 $1{,}061$ 個全區調度觸發快照在不同車隊規模下的尖峰流失曲線，實測平均在場車隊為 $N_{\text{emp}} = 1{,}242.8$ 輛、約佔可用車柱 $32.8\%$。結果顯示兩項關鍵政策意涵：第一，在不增加任何新車的等車隊約束下，流量守恆耦合等車隊貪婪配置即可將平均流失旅次由現況 $1.6613$ 趟／小時壓低至 $1.0687$ 趟／小時，降幅達 $-35.72\%$，DM $z = -25.55$，可達服務水準由 $93.66\%$ 提升至 $95.93\%$，零失敗存活率由 $60.00\%$ 升至 $74.74\%$；反觀按需求比例配車之啟發法反而惡化至 $2.3080$ 趟／小時。第二，車隊擴容存在明顯的 $50\%$ 柱容拐點：投放規模由 $30\%$ 車柱的 $1{,}114$ 輛增至 $40\%$ 的 $1{,}485$ 輛與 $50\%$ 的 $1{,}856$ 輛時，流失穩定下降至 $1.0984$、$0.8846$ 與 $0.8150$ 趟／小時；但超過 $50\%$ 後改善趨於停滯，$60\%$ 時為 $0.8132$，至 $70\%$ 車柱的 $2{,}598$ 輛更反彈惡化至 $0.8860$，證實過度增車反會誘發嚴重的滿站還車懲罰。
+
+\begin{table}[htbp]
+  \centering
+  \caption{2025 年樣本外佇列配置策略實證比較}
+  \label{tab:queue_2025_tournament}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llrrrrrr}
+      \toprule
+      Evaluation Slice & Policy & Lost Trips (/hr) & $\Delta$ vs. SQ & Service Level & 0-Fail Rate & Infeasible & DM $z$ \\
+      \midrule
+      \multirow{7}{*}{\shortstack[l]{Full Year Normal-Op\\$N=1{,}021{,}072$}}
+      & Status Quo $I^{\text{start}}_{i,t}$ & 1.3021 & --- & $92.42\%$ & $59.35\%$ & $0.00\%$ & --- \\
+      & Half-Full $\lfloor C^{\text{eff}}_{i,t}/2 \rfloor$ & 0.7737 & $-40.58\%$ & $95.49\%$ & $87.02\%$ & $0.00\%$ & $-24.05^{***}$ \\
+      & Deterministic Net-Flow & 1.3237 & $+1.65\%$ & $92.29\%$ & $50.07\%$ & $0.00\%$ & $+0.56$ \\
+      & Fixed 5\% Failure Threshold & --- & --- & --- & --- & $10.10\%$ & --- \\
+      & Minimax SL Interval ($\beta^*=0.98$) & 0.6623 & $-49.14\%$ & $96.14\%$ & $82.46\%$ & $0.00\%$ & $-28.51^{***}$ \\
+      & \textbf{Flow-Conserving Coupled (Baseline)} & \textbf{0.5825} & $\mathbf{-55.27\%}$ & $\mathbf{96.61\%}$ & $\mathbf{84.36\%}$ & $\mathbf{0.00\%}$ & $\mathbf{-27.02^{***}}$ \\
+      & Status-Quo Coupled (Lucas Control) & 0.4962 & $-61.90\%$ & $97.11\%$ & $88.23\%$ & $0.00\%$ & $-24.43^{***}$ \\
+      \midrule
+      \multirow{5}{*}{\shortstack[l]{Trigger Hours 07/12/16\\$N=128{,}615$\\$N_{\text{emp}}=1{,}242.8$}}
+      & Status Quo $I^{\text{start}}_{i,t}$ & 1.6613 & --- & $93.66\%$ & $60.00\%$ & $0.00\%$ & --- \\
+      & Deterministic Net-Flow & 1.9144 & $+15.24\%$ & $92.70\%$ & $41.81\%$ & $0.00\%$ & $+3.54^{***}$ \\
+      & Minimax SL Interval (Unconstrained) & 0.9998 & $-39.81\%$ & $96.19\%$ & $76.96\%$ & $0.00\%$ & $-22.58^{***}$ \\
+      & \textbf{Flow-Conserving Greedy ($N_{\text{emp}}$)} & \textbf{1.0687} & $\mathbf{-35.72\%}$ & $\mathbf{95.93\%}$ & $\mathbf{74.74\%}$ & $\mathbf{0.00\%}$ & $\mathbf{-25.55^{***}}$ \\
+      & Flow-Conserving (Unconstrained) & 0.8550 & $-48.54\%$ & $96.74\%$ & $79.41\%$ & $0.00\%$ & $-21.19^{***}$ \\
+      \midrule
+      \multirow{3}{*}{\shortstack[l]{3-Hour AM Peak 07--10\\$N=42{,}358$}}
+      & Status Quo $I^{\text{start}}_{i,t}$ & 7.523 & --- & $90.8\%$ & --- & $0.00\%$ & --- \\
+      & Half-Full $\lfloor C^{\text{eff}}_{i,t}/2 \rfloor$ & 9.054 & $+20.35\%$ & $88.9\%$ & --- & $0.00\%$ & $+12.40^{***}$ \\
+      & \textbf{Flow-Conserving Coupled (Baseline)} & \textbf{5.453} & $\mathbf{-27.52\%}$ & $\mathbf{93.3\%}$ & --- & $\mathbf{0.00\%}$ & $\mathbf{-21.21^{***}}$ \\
+      \midrule
+      \multirow{3}{*}{\shortstack[l]{3-Hour PM Peak 16--19\\$N=42{,}756$}}
+      & Status Quo $I^{\text{start}}_{i,t}$ & 11.640 & --- & $89.6\%$ & --- & $0.00\%$ & --- \\
+      & Half-Full $\lfloor C^{\text{eff}}_{i,t}/2 \rfloor$ & 11.994 & $+3.04\%$ & $89.3\%$ & --- & $0.00\%$ & $+3.12^{**}$ \\
+      & \textbf{Flow-Conserving Coupled (Baseline)} & \textbf{9.159} & $\mathbf{-21.31\%}$ & $\mathbf{91.8\%}$ & --- & $\mathbf{0.00\%}$ & $\mathbf{-22.31^{***}}$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+  \par\vspace{0.3em}\footnotesize\raggedright
+  Notes: Unified 3-point Gauss--Laguerre NB2 quadrature throughout. DM $z$ is computed relative to Status Quo $I^{\text{start}}_{i,t}$; $^{**}p<0.01$, $^{***}p<0.001$. Fixed 5\% threshold infeasibility reaches $17.75\%$ in peak hours, $47.98\%$ in AM 3-hour blocks, and $58.26\%$ in PM 3-hour blocks. Fleet-constrained greedy locks total bikes strictly to empirical $N_{\text{emp}}(d, h)$ (mean $1{,}242.8$).
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.88\textwidth,
+      height=6.8cm,
+      xlabel={全區投放車隊規模（佔可用車柱總容量百分比／對應車輛數）},
+      ylabel={每站每小時預期流失旅次（趟／站小時）},
+      xmin=27, xmax=73,
+      ymin=0.72, ymax=1.78,
+      xtick={30,33.5,40,50,60,70},
+      xticklabels={30\% (1{,}114),$N_{\text{emp}}$ (1{,}243),40\% (1{,}485),50\% (1{,}856),60\% (2{,}227),70\% (2{,}598)},
+      x tick label style={font=\footnotesize},
+      y tick label style={font=\footnotesize},
+      grid=major,
+      grid style={dashed, gray!35},
+      legend pos=north east,
+      legend style={font=\footnotesize, fill=white, fill opacity=0.9, draw=gray!50},
+      thick
+    ]
+      \addplot[black, dashed, thick, domain=27:73] {1.6625};
+      \addlegendentry{現況基準 $I^{\text{start}}_{i,t}$（$1.6625$，$N_{\text{emp}}=1{,}243$）}
+
+      \addplot[blue!75!black, mark=square*, thick] coordinates {
+        (30, 1.1658)
+        (33.5, 1.1034)
+        (40, 0.9922)
+        (50, 0.9634)
+        (60, 0.9796)
+        (70, 1.0297)
+      };
+      \addlegendentry{獨立佇列 Minimax 貪婪配置}
+
+      \addplot[red!80!black, mark=*, very thick] coordinates {
+        (30, 1.0984)
+        (33.5, 1.0223)
+        (40, 0.8846)
+        (50, 0.8150)
+        (60, 0.8132)
+        (70, 0.8860)
+      };
+      \addlegendentry{馬可夫耦合貪婪配置（$50\%$ 柱容拐點）}
+
+      \addplot[teal!80!black, only marks, mark=diamond*, mark size=3.5pt] coordinates {
+        (33.5, 1.0687)
+      };
+      \addlegendentry{流量守恆等車隊配置（$1.0687$）}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{2025 年 07:00、12:00 與 16:00 調度觸發時段在不同車隊規模下之每站小時流失旅次掃描曲線。}
+  \label{fig:fleet_sweep_pgf}
+\end{figure}
+
+\section{兩階段非循環評估與跨情境最大遺憾極小化框架}
+\label{sec:eval_framework}
+
+回到第二章末尾留下的認識論難題：若我們僅以單一暴露假設反推的潛在需求率作為裁判標準，評估結果必然偏向與該假設同源的模型，陷入循環論證。為了在進入第四章正式政策比較前徹底打破循環性，我們設計了兩階段非循環檢驗框架：第一階段完全不依賴合成模擬，直接由 2025 年真實資料萃取三項外生自然實驗與雙邊未截斷暴露檢定；第二階段則在第四章執行連續時間離散事件模擬，以跨情境最大遺憾極小化準則評估所有候選策略。
+
+\subsection{第一階段：2025 年真實資料自然實驗與暴露假設仲裁}
+\label{subsec:stage1_exp}
+
+表~\ref{tab:stage1_natural_exp} 彙整三項彼此獨立的真實資料識別檢驗與雙邊未截斷尖峰仲裁結果：
 \begin{enumerate}[label = \textbullet]
-    \item $\ell^*_{i,t}$：站點 $i$ 於時段 $t$ 之最適單站目標庫存量。
-    \item $[\underline{\ell}_{i,t}, \bar{\ell}_{i,t}]$：站點 $i$ 於時段 $t$ 之安全庫存緩衝區間下界與上界。
-    \item $x_i$：全區靜態車隊配置中分配予站點 $i$ 之期初車數。
-    \item $d^t_i$：動態重平衡模型中站點 $i$ 於時段 $t$ 開始時之在庫車數。
-    \textcolor{red}{\item $\hat{d}^t_v$：調度卡車 $v$ 於時段 $t$ 開始時之車上載車量。}
-    \textcolor{red}{\item $r^{+,t}_{i,v}, r^{-,t}_{i,v}$：卡車 $v$ 於時段 $t$ 在站點 $i$ 移出與補入之單車數。}
-    \textcolor{red}{\item $z^t_{i,v} \in \{0, 1\}$：卡車 $v$ 於時段 $t$ 是否拜訪站點 $i$ 進行調度。}
-    \textcolor{red}{\item $\xi^t_{i,j,v} \in \{0, 1\}$：卡車 $v$ 於時段 $t$ 是否由站點 $i$ 行駛至站點 $j$。}
-    \item $e^{-,t}_i, e^{+,t}_i \ge 0$：站點庫存低於安全下界與高於安全上界之軟緩衝違規懲罰偏差量。
-    \item $w_R, w_D$：單位借車失敗與還車失敗之使用者遺憾損失權重。
-    \item $w_M, w_K$：單位搬運車輛人工成本與卡車每公里行駛里程成本權重。
-    \item $\alpha \in (0, 1)$：單站空站與滿站之最大容許風險門檻。
-\end{enumerate}
+  \item \textbf{自然實驗一：貨車外生補車衝擊}。掃描 2025 年 TDX 原始快照，萃取 $15$ 分鐘內庫存驟增且經流量守恆確認為貨車外生淨補車 $\Delta N^{\text{truck}} \ge +10$ 輛之晴天學期平日尖峰事件，觀測補車次小時且全程未見底 $b_{i,s} \ge 1$ 之 $7{,}528$ 個站點小時。實測平均借車衝高至 $34.47$ 輛／小時；無截斷校正 $E^{+,\text{const}}_{i,s}$ 顯著低估至 $31.52$ 輛、偏差 $-8.56\%$；純空站暴露 $E^{+,\text{empty}}_{i,s}$ 預測 $36.45$ 輛、偏差 $+5.75\%$；單小時谷底 $E^{+,\text{trough}}_{i,s}$ 則偏高至 $45.65$ 輛、偏差 $+32.44\%$，直接印證第二章推導的前瞻高估邊界。
+  \item \textbf{自然實驗二：同格晴天富車與缺車配對}。於晴天無大型活動之學期平日尖峰，對相同「站點 $\times$ 小時 $\times$ 日型」格子配對「期初庫存 $\ge 40\%$ 且 $b_{i,s} \ge 5$」富車日與「歸零 $\ge 15$ 分鐘」缺車日，共得 $1{,}331$ 個精準配對格、涵蓋 $22{,}736$ 筆富車樣本與 $30{,}491$ 筆缺車樣本。在完全相同時空與天候下，富車日平均借出 $18.49$ 輛、缺車日僅 $12.76$ 輛，供給充足即釋放 $+5.73$ 輛／小時、高達 $1.45$ 倍的被壓抑需求。於全配對富車樣本均數 $22.16$ 輛上，$E^{+,\text{empty}}_{i,s}$ 預測 $22.10$ 輛、偏差 $-0.29\%$、MSE 為 $86.66$，顯著優於 $E^{+,\text{const}}_{i,s}$ 的 $20.35$ 輛、偏差 $-8.16\%$ 與 MSE $90.51$，DM $z = -3.80$。
+  \item \textbf{自然實驗三：TDX 原始逐分停滯軌跡檢驗}。對 2024 年與 2025 年第一季高頻快照執行零階保持積分，比對觸底歸零時段 $b_{i,s} = 0$ 共 $274{,}342$ 筆與全程停滯單車水位卻未歸零時段 $b_{i,s} = 1$ 共 $103{,}801$ 筆：前者在跌至 $0$ 前平均僅於 $I = 1$ 停留 $3.96$ 分鐘，後者則平均滯留高達 $19.04$ 分鐘，其中 $46.2\%$ 滯留達 $15$ 分鐘以上、為前者的 $4.8$ 倍，證實場域中確實存在沉澱故障車現象。
 \end{enumerate}
 
-\section{時變借還率預測模型}\label{sec:demand_forecasting_models}
+進一步於嚴格雙邊未截斷尖峰切片——即 $b_{i,s} \ge 5$ 且滿站分鐘數為 $0$、共 $15{,}845$ 筆觀測值——比較四條暴露基準與借還解耦暴露 $(E^{+,\text{empty}}_{i,s}, E^{-,\text{const}}_{i,s})$，結果列於表~\ref{tab:stage1_natural_exp} 下半部。借還解耦暴露以每站小時流失 $1.3715$ 趟、降幅 $-1.97\%$ 與 DM $z = -5.50$ 顯著優於無校正基準的 $1.3990$ 趟，而雙邊套用 $E^{+,\text{trough}}_{i,s}$ 則因無壞車切片下的高估效應略升至 $1.5248$ 趟。同時，於同格富車尖峰與貨車補車次小時兩項非循環真實切片上，完整 60 分鐘流量守恆耦合佇列均顯著優於現況與簡單啟發法，分別將流失壓低 $-27.75\%$ 與 $-44.14\%$，對應 DM $z$ 統計量分別為 $-17.87$ 與 $-15.18$。
 
-\subsection{從歷史無偏還原到未來需求預測之兩階段銜接}\label{subsec:ch2_to_ch3_bridge}
+\begin{table}[htbp]
+  \centering
+  \caption{第一階段 2025 年真實資料非循環自然實驗與雙邊未截斷暴露仲裁結果}
+  \label{tab:stage1_natural_exp}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llrrrrr}
+      \toprule
+      Empirical Design / Slice & Exposure / Comparison & $N$ & Key Metric & Bias / $\Delta$ & SL / Ratio & DM $z$ \\
+      \midrule
+      \multirow{3}{*}{\shortstack[l]{Exp. 1: Truck Drop Next-Hr\\Obs. Mean $34.47$ /hr}}
+      & No Correction $E^{+,\text{const}}_{i,s}$ & 7{,}528 & Pred. $31.52$ /hr & $-8.56\%$ & --- & --- \\
+      & Empty Only $E^{+,\text{empty}}_{i,s}$ & 7{,}528 & Pred. $36.45$ /hr & $+5.75\%$ & --- & --- \\
+      & Trough $E^{+,\text{trough}}_{i,s}$ & 7{,}528 & Pred. $45.65$ /hr & $+32.44\%$ & --- & --- \\
+      \midrule
+      \multirow{2}{*}{\shortstack[l]{Exp. 2: Matched Rich vs. Starved\\$1{,}331$ Exact Cells}}
+      & Rich vs. Starved Obs. & 22{,}736 / 30{,}491 & $18.49$ vs. $12.76$ & $+5.73$ /hr & $1.45\times$ & --- \\
+      & $E^{+,\text{empty}}_{i,s}$ vs. $E^{+,\text{const}}_{i,s}$ & 22{,}736 & MSE $86.66$ vs. $90.51$ & $-0.29\%$ vs. $-8.16\%$ & --- & $-3.80^{***}$ \\
+      \midrule
+      Exp. 3: Raw TDX Dwell & $b_{i,s} = 1$ vs. $b_{i,s} = 0$ & 103{,}801 / 274{,}342 & Dwell $19.04$ vs. $3.96$m & $46.2\% \ge 15$m & $4.8\times$ & --- \\
+      \midrule
+      \multirow{5}{*}{\shortstack[l]{Two-Sided Uncensored Peak\\$b_{i,s} \ge 5$, Full $=0$\\Baseline + Minimax Queue}}
+      & No Correction $E^{+,\text{const}}_{i,s}$ & 15{,}845 & Loss $1.3990$ /hr & --- & $96.16\%$ & --- \\
+      & \textbf{Decoupled $(E^{+,\text{empty}}_{i,s}, E^{-,\text{const}}_{i,s})$} & \textbf{15{,}845} & \textbf{Loss $1.3715$ /hr} & $\mathbf{-1.97\%}$ & $\mathbf{96.24\%}$ & $\mathbf{-5.50^{***}}$ \\
+      & Two-Sided Empty $E^{+,\text{empty}}_{i,s}$ & 15{,}845 & Loss $1.4324$ /hr & $+2.38\%$ & $96.07\%$ & $+3.64^{***}$ \\
+      & Causal 72h Floor $E^{+,\text{72h}}_{i,s}$ & 15{,}845 & Loss $1.4329$ /hr & $+2.42\%$ & $96.07\%$ & $+3.62^{***}$ \\
+      & Trough $E^{+,\text{trough}}_{i,s}$ & 15{,}845 & Loss $1.5248$ /hr & $+8.99\%$ & $95.81\%$ & $+4.71^{***}$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+  \par\vspace{0.3em}\footnotesize\raggedright
+  Notes: DM $z$ denotes daily-paired Newey--West HAC test statistics relative to $E^{+,\text{const}}_{i,s}$; $^{***}p<0.001$.
+\end{table}
 
-第~\ref{chap:Data & Latent Demand Reconstruction}~章已透過「局部庫存波谷遮罩」結合電子票證交易流水與微觀庫存快照，嚴格證明二元配對 $\left(Y^+_{i,s}, \text{Exposure}^+_{i,s}\right)$ 與 $\left(Y^-_{i,s}, \text{Exposure}^-_{i,s}\right)$ 構成識別潛在需求率之最小充分統計量，並對不可觀測之單邊截斷底線 $D_{i,s}$ 與卡車調度跳躍 $(R^{\text{in}}_{i,s}, R^{\text{out}}_{i,s})$ 具備統計不變性。據此，我們得以在不依賴主觀故障車或調度門檻的前提下，直接算出歷史各站時之無偏觀測借還率：
+\subsection{第二階段：多情境反事實模擬與跨情境最大遺憾極小化}
+\label{subsec:stage2_minimax}
+
+由於真實場域中無法直接觀測每一刻未通報故障車的精確數量，單一需求假設下的模擬評估仍可能存在模型設定偏誤。令 $\Pi$ 為全體候選調度策略集合，$\mathcal{W} = \{\mathcal{W}_0, \mathcal{W}_1, \mathcal{W}_2, \mathcal{W}_3, \mathcal{W}_4\}$ 為第四章連續時間離散事件模擬所建構之五組反事實情境，分別對應歷史重播情境 $\mathcal{W}_0$、無故障車純空站暴露情境 $\mathcal{W}_1$、含沉澱故障車谷底暴露情境 $\mathcal{W}_2$、過去 72 小時因果滾動折衷情境 $\mathcal{W}_3$，以及暴雨、大型活動與費率調整之結構衝擊情境 $\mathcal{W}_4$。
+
+令 $\mathcal{L}(\pi; w)$ 表示調度策略 $\pi \in \Pi$ 於反事實情境 $w \in \mathcal{W}$ 下，經連續 24 小時動態路網演進與鄰站溢出後所實現之預期加權使用者遺憾。定義策略 $\pi$ 於情境 $w$ 相對於該情境理論最優策略的額外遺憾為
 \begin{align}
-\hat{\lambda}^{\text{obs}}_{i,s} &= \frac{Y^+_{i,s}}{\text{Exposure}^+_{i,s}}, \qquad \hat{\mu}^{\text{obs}}_{i,s} = \frac{Y^-_{i,s}}{\text{Exposure}^-_{i,s}}
+  \mathrm{Regret}(\pi; w) &= \mathcal{L}(\pi; w) - \min_{\pi' \in \Pi} \mathcal{L}(\pi'; w). \label{eq:world_regret}
 \end{align}
-
-然而，第~\ref{chap:Data & Latent Demand Reconstruction}~章所求得之 $\left(\hat{\lambda}^{\text{obs}}_{i,s}, \hat{\mu}^{\text{obs}}_{i,s}\right)$ 係針對「過去已發生且具刷卡與暴露紀錄時段」之事後還原真值，無法直接作為未來營運日或跨年度測試時段之事前輸入參數。若試圖將歷史需求單純依「站點 $\times$ 小時 $\times$ 星期幾 $\times$ 月份 $\times$ 學期 $\times$ 天氣」切分為多維查表基準，不僅格位數量遠超全年觀測筆數而產生嚴重之維度災難與資料稀疏問題，更無法因應校園教學週別相對於國曆日期之年度位移，以及過去未曾出現過之複合氣象條件。因此，承接第~\ref{subsec:ml_strict_dominance_proof}~節確立之「先結構還原、後參數預測」兩階段分工架構，本節建構暴露量校正之參數化計數迴歸模型，將各站作息波形、日曆排程、校園活動與連續氣象條件轉化為未來規劃時段 $t$ 之預測借還率 $\left(\hat{\lambda}^{\text{pred}}_{i,t}, \hat{\mu}^{\text{pred}}_{i,t}\right)$。
-
-\subsection{單站實質抵達假設下之暴露量校正計數迴歸}\label{subsec:nb_demand_regression}
-
-為量化核心外部驅動因子（學期與開學／段考校曆作息、平日與假日波形切換、連續氣溫、當期小時降雨量、相對濕度及校園活動）對校園騎乘需求之結構性影響並建立可解釋之基準預測，本小節建立暴露量校正之負二項計數迴歸模型。依據第~\ref{subsec:trough_envelope}~節之波谷包絡定義，時段 $s$（總時長 $\Delta t_s = 60$ 分鐘）內之有效借車暴露分鐘數 $\text{Exposure}^+_{i,s}$ 與有效還車暴露分鐘數 $\text{Exposure}^-_{i,s}$ 分別界定為：
+最終政策評選準則為選取在所有反事實情境中最壞額外遺憾最小的穩健策略 $\pi^*$：
 \begin{align}
-\text{Exposure}^+_{i,s} &= \Delta t_s - \text{EmptyMin}_{i,s} \\
-\text{Exposure}^-_{i,s} &= \Delta t_s - \text{FullMin}_{i,s}
+  \pi^* &= \arg\min_{\pi \in \Pi} \max_{w \in \mathcal{W}} \mathrm{Regret}(\pi; w). \label{eq:minimax_regret}
 \end{align}
-其中 $\text{EmptyMin}_{i,s} = \sum_{\tau \in \mathcal{T}_s} \mathbb{I}(I_{i,\tau} = b_{i,s})$ 為時段 $s$ 內帳面車數觸底滯留於局部波谷 $b_{i,s}$ 之斷貨遮蔽分鐘數，$\text{FullMin}_{i,s} = \sum_{\tau \in \mathcal{T}_s} \mathbb{I}(O_{i,\tau} = 0)$ 為滿站無空柱之累計分鐘數。模型訓練時並不直接以預先相除之比率 $\hat{\lambda}^{\text{obs}}_{i,s}$ 作為線性迴歸應變數，原因在於：
-\begin{enumerate}
-    \item 原始借還次數屬非負整數且存在過度離散，線性模型可能產生負值預測；
-    \item 當某站點於單小時內大部分時間處於斷貨狀態（例如 $\text{Exposure}^+_{i,s}$ 僅餘數分鐘）時，比率估計量 $\hat{\lambda}^{\text{obs}}_{i,s}$ 之變異數極大（$\text{Var}(\hat{\lambda}^{\text{obs}}_{i,s}) \propto 1/\text{Exposure}^+_{i,s}$），直接未加權擬合將使極端低暴露毛刺嚴重扭曲迴歸估計。
-\end{enumerate}
-
-在空間關聯處理上，本研究於預測階段採「單站實質抵達假設」，不額外於迴歸方程中強行切割鄰站缺車或滿站所引發之跨站步行替代（外溢效應）。其理由有三：第一，受限於臺北市電子票證交易時間戳記僅精確至整點小時（\texttt{:00:00}），實證上無法於分鐘尺度精準判定單筆交易是否恰發生在鄰站斷貨之區間內，在小時層級強行納入試算極易與共同尖峰潮汐共線並引入測量雜訊；第二，本節輸出係作為第~\ref{sec:birth_death_queue}~節單站生滅佇列之事前輸入，而未來鄰站是否斷貨取決於尚未執行之調度決策，屬不可事前觀測之內生狀態；第三，經第~\ref{chap:Data & Latent Demand Reconstruction}~章波谷遮罩消除本站硬體截斷後，本模型估計所得之需求率在經濟意義上即界定為「現有路網格局與歷史常態可及性下之站點實質需求抵達強度」（至於大規模優化調度消弭熱點斷貨後可能產生之跨站回流彈性，則留待研究限制中討論）。
-
-依此原則，針對具正有效暴露時間（$\text{Exposure}^+_{i,s} > 0$）之觀測站時，在給定外生特徵與有效暴露時間下，假設自然借車計數 $Y^+_{i,s}$ 服從負二項分佈（以容許計數資料之過度離散特性），並納入 $\log(\text{Exposure}^+_{i,s})$ 作為固定偏移項（Offset），建構計數迴歸方程如下：
-\begin{equation}
-\boxed{
-\begin{aligned}
-\log E\!\left[Y^+_{i,s}\right] &= \log\!\left(\text{Exposure}^+_{i,s}\right) + \psi_{i,\, h(s),\, \text{Weekday}_s} \\
-& \quad + \phi_{h(s)} \, \text{Semester}_s + \phi^{\text{open}}_{h(s)} \, \text{Opening}_s + \phi^{\text{exam}}_{h(s)} \, \text{Exam}_s \\
-& \quad + \beta_1 \text{Temp}_s + \beta_2 \log\!\left(1 + \text{Precip}_s\right) + \beta_3 \text{HUMD}_s \\
-& \quad + \beta_4 \text{Event}_s
-\end{aligned}
-}
-\end{equation}
-其中 $E\left[Y^+_{i,s}\right] = \lambda_{i,s} \cdot \text{Exposure}^+_{i,s}$ 為給定特徵與有效暴露時間下之期望借車次數。令 $\eta^+_{i,s}$ 表示右端不含偏移項 $\log(\text{Exposure}^+_{i,s})$ 之結構性線性組合，對迴歸方程兩端取指數並同除以有效暴露時間，即得每分鐘條件借車率 $\lambda_{i,s} = \exp(\eta^+_{i,s})$（單位為輛／分鐘），其最大概似估計亦等價於以有效暴露分鐘數為權重去擬合無偏觀測借車率 $\hat{\lambda}^{\text{obs}}_{i,s}$。各核心參數說明如下：
-\begin{enumerate}[label = \textbullet]
-    \item $h(s) \in \{0, 1, \dots, 23\}$：時段 $s$ 所屬之整點小時索引。
-    \item $\psi_{i,\, h(s),\, \text{Weekday}_s}$：「站點 $\times$ 小時 $\times$ 實質工作日」固定效應，在全年高密度站時樣本下直接估計各站點於上班日與非上班日各自獨立之 $24$ 小時基準波形（若少數站點於特定深夜時段全年零交易，實務上其預測率逕設為 $0$）。
-    \item $\phi_{h(s)} \, \text{Semester}_s + \phi^{\text{open}}_{h(s)} \, \text{Opening}_s + \phi^{\text{exam}}_{h(s)} \, \text{Exam}_s$：隨小時變化之多層校曆作息修正項。於完整學期期間保持 $\text{Semester}_s = 1$，使 $\phi_{h(s)}$ 衡量一般上課週相對於寒暑假之分時倍率，而 $\phi^{\text{open}}_{h(s)}$ 與 $\phi^{\text{exam}}_{h(s)}$ 則進一步刻畫開學週與期中／期末考週在不同整點小時相對於一般上課週之作息偏移，同時跨站匯集樣本以避免短短數週窗口於單站層級過度擬合。
-    \item $\text{Temp}_s$：連續氣溫（${}^\circ\text{C}$），捕捉氣溫變化對騎乘意願之邊際影響並避免學期係數混淆寒暑假季節溫差。
-    \item $\log(1 + \text{Precip}_s)$：其中 $\text{Precip}_s$ 依第~\ref{subsec:data_preprocessing_pipeline}~節定義，係將氣象署日累積雨量 \texttt{D24R} 經 \texttt{00:10} 跨日歸零校正並以相鄰正差分還原之「當期小時降雨量（毫米）」（而非日累積雨量）；取 $\log(1 + \text{Precip}_s)$ 可確保無雨（$\text{Precip}_s = 0$）時項次為零，並反映微雨初期需求急降而豪雨期邊際衝擊遞減之物理特性。
-    \item $\text{HUMD}_s \in (0, 1]$：時段 $s$ 之大氣相對濕度（比例形式），於控制同一站點與平假日同小時基準後，捕捉雨後路面未乾、低於雨量計 $0.1\text{ mm}$ 紀錄門檻之陰雨微濕或濕悶體感氣候對騎乘意願的持續性抑制。
-    \item $\text{Event}_s \in \{0, 1\}$：大型校園、場館與考試活動之二元指示變數，對應第~\ref{subsec:data_preprocessing_pipeline}~節與表~\ref{tab:campus_event_definition}~界定之事前可觀測兩級活動清冊（2024 年 $40$ 日、2025 年 $37$ 日，涵蓋全校校務典禮、體育館萬人展演與賽事、大型入學及國家考試等；實證上可進一步透過 \texttt{event\_tier} 與 \texttt{event\_scope} 檢驗分級及場館空間異質性），用以捕捉短期聚眾人潮所引發之需求增量。
-\end{enumerate}
-還車端需求模型則對稱以具正有效暴露時間（$\text{Exposure}^-_{i,s} > 0$）之還車計數 $Y^-_{i,s}$ 為應變數、$\log(\text{Exposure}^-_{i,s})$ 為 Offset 項進行最大概似估計。
-
-於未知未來時段 $t$ 進行預測時，將該時段外生特徵代入擬合模型計算線性預測值 $\hat{\eta}^{\pm}_{i,t}$，並令未來規劃時段為完整無截斷長度（$\text{Exposure}^{\pm}_{i,t} = \Delta t$）後同除以 $\Delta t$，即可直接得出每分鐘單位時間預測借還率：
-\begin{align}
-\hat{\lambda}^{\text{pred}}_{i,t} &= \frac{\hat{E}\!\left[Y^+_{i,t}\right]}{\Delta t} = \exp\!\left(\hat{\eta}^+_{i,t}\right) \\
-\hat{\mu}^{\text{pred}}_{i,t} &= \frac{\hat{E}\!\left[Y^-_{i,t}\right]}{\Delta t} = \exp\!\left(\hat{\eta}^-_{i,t}\right)
-\end{align}
-
-\subsection{時間序樣本外切分與預測準確度評估基準}\label{subsec:forecast_validation}
-
-為客觀驗證需求預測模型之泛化能力並杜絕時間序列資料洩漏，模型評估嚴禁對小時面板執行隨機抽樣交叉驗證，而必須採\textbf{時間序列滾動切分}（於 2024 年度內部按涵蓋學期與寒暑假交替之連續時間區塊劃分訓練與驗證集以檢定規格設定，並留存完整 2025 年度作為獨立跨年度樣本外測試集；跨年度外推時可視全網總量成長幅度乘以近期全域尺度倍率校準基準水位）。在誤差衡量指標上，統一以第~\ref{chap:Data & Latent Demand Reconstruction}~章波谷遮罩所還原之無偏需求率 $\left(\hat{\lambda}^{\text{obs}}_{i,s}, \hat{\mu}^{\text{obs}}_{i,s}\right)$ 作為共同地面真值，計算\textbf{以有效暴露分鐘數加權之均方根誤差與平均絕對誤差}，對比以下兩層基準模型：
-\begin{enumerate}
-    \item \textbf{歷史分組均值基準}：依「站點 $\times$ 小時 $\times$ 實質工作日 $\times$ 學期狀態」計算樣本內平均需求率作為無氣象與活動參數基準；
-    \item \textbf{暴露校正負二項迴歸模型}：檢驗納入站點平假日分時基準、學期與開學／段考分時作息波動、連續氣象因子與校園活動後之樣本外泛化誤差改善幅度。
-\end{enumerate}
-經本節驗證並選定之最優預測需求率 $\left(\hat{\lambda}^{\text{pred}}_{i,t}, \hat{\mu}^{\text{pred}}_{i,t}\right)$（於下文第~\ref{sec:birth_death_queue}~節之佇列方程與第~\ref{subsec:markov_flow_network}~至~\ref{subsec:drob_t_tracking}~節之最佳化模型中簡記為 $\hat{\lambda}_{i,t}, \hat{\mu}_{i,t}$ 或連續形式 $\hat{\lambda}_i(t), \hat{\mu}_i(t)$），隨即輸入第~\ref{sec:birth_death_queue}~節之單站非齊次生滅佇列，用以推導未受未來事後資訊污染之安全庫存區間與最適目標水位。
-
-\section{單站安全庫存區間推導}\label{sec:birth_death_queue}
-
-\subsection{時變生滅過程與 Kolmogorov 前向微分方程組}
-
-獲得站點 $i$ 於未來時段之真實時變借車率 $\hat{\lambda}_i(t)$ 與還車率 $\hat{\mu}_i(t)$ 後，單站庫存動態並非確定性線流，而是一個在有限容量狀態空間 $\mathcal{S}_i = \{0, 1, \dots, C_i\}$ 運行的非齊次生滅過程（Non-Stationary Birth-Death Process），記為 $M_t/M_t/1/C_i$ 雙端佇列。其中單車歸還對應於「生（Birth）」過程，瞬時速率為 $\mu_i(t)$；單車借出對應於「滅（Death）」過程，瞬時速率為 $\lambda_i(t)$。
-
-給定規劃初始時刻（$t = 0$）之在庫車數 $I_i(0) = x \in \mathcal{S}_i$，令 $p_i(x, \sigma, t) = \Pr\left(I_i(t) = \sigma \mid I_i(0) = x\right)$ 表示在時刻 $t$ 該站庫存恰為 $\sigma$ 輛之暫態機率分佈。此機率向量滿足下列 Kolmogorov 前向微分方程組：
-\begin{align}
-\frac{d\, p_i(x, 0, t)}{dt} &= \lambda_i(t) p_i(x, 1, t) - \mu_i(t) p_i(x, 0, t) \\
-\frac{d\, p_i(x, \sigma, t)}{dt} &= \lambda_i(t) p_i(x, \sigma+1, t) + \mu_i(t) p_i(x, \sigma-1, t) \\
-&\quad - \left(\lambda_i(t) + \mu_i(t)\right) p_i(x, \sigma, t), \quad \forall\ \sigma = 1, \dots, C_i - 1 \tag*{} \\ 
-\frac{d\, p_i(x, C_i, t)}{dt} &= \mu_i(t) p_i(x, C_i-1, t) - \lambda_i(t) p_i(x, C_i, t)
-\end{align}
-其初始條件為：
-\begin{align}
-p_i(x, \sigma, 0) &= \begin{cases}
-1, & \text{若 } \sigma = x \\
-0, & \text{若 } \sigma \ne x
-\end{cases}
-\end{align}
-對於時變轉移速率，本研究採用四階 Runge-Kutta 數值積分法或均勻化常微分方程數值解法，在離散步長下精確追蹤狀態機率分佈向量 $\mathbf{p}_i(x, t)$ 之動態演變。
-
-\subsection{首次觸及邊界時間}
-
-透過將邊界狀態 $\sigma = 0$ 與 $\sigma = C_i$ 分別設為吸收態，可推導在期初車數為 $x$ 之條件下，該站點首次耗盡成為空站之隨機時間 $T^0_i(x) = \inf\{t > 0 \mid I_i(t) = 0\}$ 以及首次全滿之隨機時間 $T^C_i(x) = \inf\{t > 0 \mid I_i(t) = C_i\}$ 之累積機率分佈：
-\begin{align}
-\Pr\left(T^0_i(x) \le t\right) &= p^{\text{abs}, 0}_i(x, 0, t) \\
-\Pr\left(T^C_i(x) \le t\right) &= p^{\text{abs}, C}_i(x, C_i, t)
-\end{align}
-此項指標提供調度員直觀的「預期剩餘安全營運時間」，意思是在站點 $i$ ，把「 0 輛車」改造成黑洞（Absorbing）之後，計算從 $x$ 輛車出發，在時間 $t$ 之內「第一次被借光」或「第一次被停滿」的累積機率。一旦 $\Pr\left(T^0_i(x) \le \textcolor{red}{15\text{ min}}\right)$ 超過安全閾值，即刻觸發調度預警信號。
-
-\subsection{\textcolor{red}{使用者不滿意度凸函數（UDF）與單站最適目標庫存}}
-
-在未來規劃視窗 $[t, t+H]$ 內（例如未來 1 小時），若站點在庫車數為 0，則新到達之借車需求無法被滿足，形成「無車可借遺憾」；若站點在庫車數達到容量上限 $C_i$，則欲歸還之單車無法停入，形成「無位可還遺憾」。定義在期初庫存量為 $x$ 下，該視窗內預期未滿足借車數 $F_{i,t}(x)$ 與預期未滿足還車數 $G_{i,t}(x)$ 為：
-\begin{empheq}[box=\fbox]{align}
-F_{i,t}(x) &= \int_{t}^{t+H} \lambda_i(\tau) \, p_i(x, 0, \tau) \, d\tau \\
-G_{i,t}(x) &= \int_{t}^{t+H} \mu_i(\tau) \, p_i(x, C_i, \tau) \, d\tau
-\end{empheq}
-引入借還失衡懲罰權重 $w_R$（借車失敗損失）與 $w_D$（還車失敗損失），定義站點 $i$ 於時段 $t$ 之預期使用者不滿意度函數（User Dissatisfaction Function, UDF）：
-\begin{align}
-U_{i,t}(x) &= w_R F_{i,t}(x) + w_D G_{i,t}(x)
-\end{align}
-當期初庫存 $x$ 增加時：
-\begin{enumerate}
-    \item 系統觸及下邊界 $\sigma = 0$ 之機率嚴格遞減，且邊際降幅隨 $x$ 遞減，故 $F_{i,t}(x)$ 對 $x$ 為嚴格遞減的嚴格凸函數。
-    \item 系統觸及上邊界 $\sigma = C_i$ 之機率嚴格遞增，且邊際增幅隨 $x$ 遞增，故 $G_{i,t}(x)$ 對 $x$ 為嚴格遞增的嚴格凸函數。
-\end{enumerate}
-由於兩正權重離散嚴格凸函數之線性組合依然為離散嚴格凸函數，故 $U_{i,t}(x)$ 在整數定義域 $\{0, 1, \dots, C_i\}$ 上具有離散嚴格凸性。
-
-基於此嚴格凸性保證，單站無約束最佳目標庫存水位 $\ell^*_{i,t}$ 存在且唯一：
-\begin{align}
-\ell^*_{i,t} &= \arg\min_{x \in \{0, 1, \dots, C_i\}} U_{i,t}(x)
-\end{align}
-此目標庫存即代表在不考慮卡車搬運成本下，最能抵抗未來隨機失衡之黃金庫存點。
-
-\subsection{\textcolor{red}{服務水準驅動之安全庫存緩衝區間}}
-
-在實務營運中，調度卡車不可能隨時將每座站點維持在單一固定之目標點 $\ell^*_{i,t}$，此舉將導致極高之無效搬運成本。合理的營運策略為允許站點在庫車數在一個滿足服務水準之「安全緩衝區間」內自由浮動。
-
-令 $\alpha \in (0, 1)$ 為營運商設定之最大失衡容許風險門檻（例如 $\alpha = 0.05$，代表在未來規劃時段內，站點空站或滿站之累積機率不得超過 $5\%$，即保證 $95\%$ 之 Type-2 服務水準）。定義單站安全庫存區間 $[\underline{\ell}_{i,t}, \bar{\ell}_{i,t}]$ 為：
-\textcolor{red}{（太長了）}
-\begin{empheq}[box=\fbox]{align}
-\underline{\ell}_{i,t} &= \min\left\{ x \in \{0, 1, \dots, C_i\} \;\middle|\; \int_{t}^{t+H} \lambda_i(\tau) p_i(x, 0, \tau) d\tau \le \alpha \int_{t}^{t+H} \lambda_i(\tau) d\tau \right\} \\
-\bar{\ell}_{i,t} &= \max\left\{ x \in \{0, 1, \dots, C_i\} \;\middle|\; \int_{t}^{t+H} \mu_i(\tau) p_i(x, C_i, \tau) d\tau \le \alpha \int_{t}^{t+H} \mu_i(\tau) d\tau \right\}
-\end{empheq}
-當且僅當 $\underline{\ell}_{i,t} \le \bar{\ell}_{i,t}$ 時，存在可行之安全在庫車數能同時滿足借還兩端服務水準。若計算結果出現：
-\begin{align}
-\underline{\ell}_{i,t} &> \bar{\ell}_{i,t}
-\end{align}
-則表示該站點在當前時段之總容量 $C_i$ 物理上過小，即便期初擺放任何車數，亦無法單靠被動庫存同時防禦空站與滿站。此類站點在系統中被分類為「\textcolor{red}{高度瓶頸站點}」，表示在日間營運中，必須優先派遣調度車輛進行期中動態補抽車作業。
-
-\section{全區時變馬可夫鏈與流動轉移}
-
-\subsection{全區時變 OD 馬可夫網絡流動模型}\label{subsec:markov_flow_network}
-
-單站生滅過程假設各站點之流入速率 $\mu_i(t)$ 為獨立外生給定，然而在臺大校園網絡中，站點間存在高度內生連動（例如：學生於 08:00 從捷運公館站借車，約 7 分鐘後大量湧入博雅教學館還車）。為刻畫跨站連動機制，本研究建立時變起訖點（Origin-Destination, OD）馬可夫流動模型。
-
-令 $\tilde{S} = S \cup \{0\}$ 為擴充站點集合，其中虛擬節點 $0$ 代表臺大校園單車網絡範圍外之其餘區域。由長期租借流水紀錄估計在時段 $t$ 由站點 $i$ 借出之單車最終於站點 $j$ 歸還之轉移機率矩陣 $P_t = \left[P_t(i, j)\right]$，其滿足全機率條件：
-\begin{align}
-\sum_{j \in \tilde{S}} P_t(i, j) &= 1, \quad \forall\ i \in \tilde{S}, t \in T
-\end{align}
-令 $f_{ij}(\tau)$ 為站點 $i$ 至站點 $j$ 之間騎乘旅行時間 $\tau$ 之機率密度函數（以 Log-normal 分佈校準估計）。在無調度卡車介入之自然狀態下，時點 $t$ 抵達站點 $j$ 之全區自然流入率 $\mu^{\text{net}}_j(t)$ 為所有上游站點歷史借出量經轉移機率與行程時間延遲卷積而成：
-\begin{align}
-\mu^{\text{net}}_j(t) &= \sum_{i \in \tilde{S}} \int_{0}^{t} \hat{\lambda}_i(t - \tau) \, P_{t-\tau}(i, j) \, f_{ij}(\tau) \, d\tau
-\end{align}
-此式的 $\hat{\lambda}_i(t - \tau)$ 表示在 $\tau$ 分鐘前，站點 $i$ 借出了多少車； $P_{t-\tau}(i, j)$ 表示從 $i$ 借車的人，有多大的機率會騎到站點 $j$ ； $f_{ij}(\tau)$ 表示從 $i$ 騎到 $j$ 剛好花費 $\tau$ 分鐘的機率，將他們相乘可得時點 $t$ 站點 $j$ 當下真實迎來的還車洪峰 $\mu^{\text{net}}_j(t)$。
-
-\subsection{全區總車數受限之邊際貪婪分配模型}\label{subsec:greedy_fleet_allocation}
-
-在靜態重平衡情境（例如每日清晨 \textcolor{red}{10:00（要看資料計算尖峰）} 晨間尖峰來臨前，全校可用單車總數固定為 $N$ 輛），營運商必須決定如何將此 $N$ 輛單車最適分配至全區各大站點，作為當日之期初庫存向量 $\mathbf{x} = (x_1, x_2, \dots, x_{|S|})$。
-靜態車隊最適配置問題表述為離散資源分配模型：
-\begin{equation}
-\boxed{
-\begin{aligned}
-\min_{\mathbf{x}} \quad & \sum_{i \in S} U_{i,t}(x_i) = \sum_{i \in S} \left[ w_R F_{i,t}(x_i) + w_D G_{i,t}(x_i) \right] \quad \text{s.t.} \quad \sum_{i \in S} x_i = N \\
-& x_i \in \{0, 1, \dots, C_i\}, \quad \forall\ i \in S
-\end{aligned}
-}
-\end{equation}
-由於各站點不滿意度目標函數 $U_{i,t}(x_i)$ 皆為離散嚴格凸函數，且全網總目標為可分之凸函數和，本模型屬於經典離散凸資源分配問題。定義站點 $i$ 增加第 $x_i + 1$ 輛車所帶來之邊際損失改善量：
-\begin{align}
-\Delta U_i(x_i) &= U_{i,t}(x_i + 1) - U_{i,t}(x_i)
-\end{align}
-由凸性可知，$\Delta U_i(x_i)$ 隨 $x_i$ 嚴格遞增。求解本模型直接採用邊際貪婪演算法：
-\begin{enumerate}
-    \item 初始化：令所有站點初始車數 $x_i = 0, \forall\ i \in S$，剩餘可分配車輛數 $k = N$。
-    \item 迴圈指派：在每一輪中，挑選目前邊際斜率最陡、即邊際改善效果最大之站點 $i^* = \arg\min_{i \in S, x_i < C_i} \Delta U_i(x_i)$，將一輛車指派給該站點：$x_{i^*} \leftarrow x_{i^*} + 1$。
-    \item 終止條件：重複執行至 $k = 0$（總共分配 $N$ 次）。
-\end{enumerate}
-
-\section{\textcolor{red}{多期動態重平衡最佳化混合整數規劃（思考一下到底要不要寫）}}
-
-\subsection{動態重平衡決策架構}
-
-在日間營運期間，隨著課堂作息與捷運人流湧入，靜態期初配置逐漸產生失衡。營運商出動載重為 $\hat{C}_v$ 之調度貨車車隊 $V$，在規劃期程 $T$ 內進行站點間之動態車輛移轉。為平衡服務水準與物流成本，本研究構建多期動態重平衡混合整數規劃模型（Dynamic Rebalancing Optimization Model, DROB）。
-
-\subsection{基於安全區間之軟緩衝規劃模型（DROB-I MIP）}\label{subsec:drob_i_buffer}
-
-在 DROB-I（Interval-based）模型中，只要站點庫存維持在安全緩衝區間 $[\underline{\ell}^t_i, \bar{\ell}^t_i]$ 內，系統即認定其服務品質達標而不產生處罰；一旦庫存跌破下界或溢出上界，則引發軟約束懲罰偏差變數 $e^{-, t}_i$ 與 $e^{+, t}_i$。綜合決策目標由三部分構成：
-\begin{enumerate}
-    \item \textbf{服務水準失衡懲罰成本}：以權重 $w_R$ 處罰缺車偏差 $e^{-, t}_i$，以權重 $w_D$ 處罰滿位偏差 $e^{+, t}_i$；
-    \item \textbf{人工作業裝卸成本}：以單位單車裝卸搬運成本 $w_M$ 懲罰貨車移出量 $r^{+, t}_{i,v}$ 與補入量 $r^{-, t}_{i,v}$；
-    \item \textbf{調度車輛巡迴里程成本}：以每公里運輸成本 $w_K$ 懲罰卡車行駛里程 $\text{dist}_{i,j} \xi^t_{i,j,v}$。
-\end{enumerate}
-
-完整混合整數規劃數學模型建構如下：
-\begin{align}
-\min \quad & \sum_{t \in T} \sum_{i \in S} \left( w_R e^{-, t}_i + w_D e^{+, t}_i \right) + w_M \sum_{t \in T} \sum_{i \in S} \sum_{v \in V} \left( r^{+, t}_{i,v} + r^{-, t}_{i,v} \right) \\
-&\quad + w_K \sum_{t \in T} \sum_{i \in S} \sum_{j \in S} \sum_{v \in V} \text{dist}_{i,j} \, \xi^t_{i,j,v}
-\end{align}
-限制條件包括：
-\begin{enumerate}
-    \item \textbf{安全庫存區間軟約束（Soft Interval Buffer Constraints）}：
-    \begin{align}
-    \underline{\ell}^t_i - e^{-, t}_i &\le d^t_i \le \bar{\ell}^t_i + e^{+, t}_i, \quad \forall\ i \in S, t \in T \\
-    e^{-, t}_i, e^{+, t}_i &\ge 0, \quad \forall\ i \in S, t \in T
-    \end{align}
-    \item \textbf{站點動態庫存流平衡方程（Station Inventory Flow Balance）}：
-    \begin{align}
-    d^{t+1}_i &= d^t_i - \Delta_{\text{net}, i}^t + \sum_{v \in V} \left( r^{-, t}_{i,v} - r^{+, t}_{i,v} \right), \quad \forall\ i \in S, t \in T \\
-    0 &\le d^t_i \le C_i, \quad \forall\ i \in S, t \in T
-    \end{align}
-    其中 $\Delta_{\text{net}, i}^t = \left(\hat{\lambda}_{i,t} - \hat{\mu}_{i,t}\right) \Delta t$ 為時段 $t$ 內預期淨自然借出量。
-    \item \textbf{調度卡車車上載量動態守恆（Vehicle Load Balance）}：
-    \begin{align}
-    \hat{d}^{t+1}_v &= \hat{d}^t_v + \sum_{i \in S} \left( r^{+, t}_{i,v} - r^{-, t}_{i,v} \right), \quad \forall\ v \in V, t \in T \\
-    0 &\le \hat{d}^t_v \le \hat{C}_v, \quad \forall\ v \in V, t \in T
-    \end{align}
-    \item \textbf{卡車拜訪與裝卸容量耦合約束（Vehicle Visit and Loading Coupling）}：
-    \begin{align}
-    r^{+, t}_{i,v} + r^{-, t}_{i,v} &\le \hat{C}_v z^t_{i,v}, \quad \forall\ i \in S, v \in V, t \in T
-    \end{align}
-    此式確保僅當貨車 $v$ 於時段 $t$ 決定拜訪站點 $i$（$z^t_{i,v} = 1$）時，方可進行裝卸單車作業。
-    \item \textbf{車輛路徑連續性與節點流平衡（Vehicle Routing Continuity）}：
-    \begin{align}
-    \sum_{j \in S \cup \{0\}} \xi^t_{i,j,v} &= z^t_{i,v}, \quad \forall\ i \in S, v \in V, t \in T \\
-    \sum_{i \in S \cup \{0\}} \xi^t_{i,j,v} - \sum_{k \in S \cup \{0\}} \xi^t_{j,k,v} &= 0, \quad \forall\ j \in S, v \in V, t \in T
-    \end{align}
-    其中節點 $0$ 代表車輛基地或車隊出發原點。
-    \item \textbf{變數定義域與整數性限制}：
-    \begin{align}
-    d^t_i, \hat{d}^t_v, r^{+, t}_{i,v}, r^{-, t}_{i,v} &\in \mathbb{Z}_{\ge 0}, \quad \forall\ i \in S, v \in V, t \in T \\
-    z^t_{i,v}, \xi^t_{i,j,v} &\in \{0, 1\}, \quad \forall\ i, j \in S \cup \{0\}, v \in V, t \in T
-    \end{align}
-\end{enumerate}
-
-\subsection{基於目標庫存之追蹤模型（DROB-T MIP）}\label{subsec:drob_t_tracking}
-
-與區間模型對比，若營運策略傾向維持各站於絕對最適庫存點，則目標函數第一項可替換為對單站目標庫存 $\ell^{*, t}_i$ 之絕對離差懲罰：
-\begin{align}
-\min \quad & \sum_{t \in T} \sum_{i \in S} \left( w_R \delta^{-, t}_i + w_D \delta^{+, t}_i \right) + w_M \sum_{t \in T} \sum_{i \in S} \sum_{v \in V} \left( r^{+, t}_{i,v} + r^{-, t}_{i,v} \right) \\
-&\quad + w_K \sum_{t \in T} \sum_{i \in S} \sum_{j \in S} \sum_{v \in V} \text{dist}_{i,j} \, \xi^t_{i,j,v}
-\end{align}
-限制條件中之區間約束替換為：
-\begin{align}
-d^t_i - \ell^{*, t}_i &= \delta^{+, t}_i - \delta^{-, t}_i, \qquad \delta^{+, t}_i, \delta^{-, t}_i \ge 0, \quad \forall\ i \in S, t \in T
-\end{align}
-此變體即為目標庫存導向模型（DROB-T）。在實證中，DROB-I 具備「容許合理波動、顯著降低卡車無效移動」之強大彈性，而 DROB-T 則適用於超高流量極端瓶頸期。
-
-\section{總調度成本與服務水準評分函數}
-
-\subsection{多視角綜合評分函數}
-
-為公正衡量不同調度演算法在「使用者體驗滿意度」與\textcolor{red}{「營運商作業成本」}之間的成效，本研究設計標準化綜合評分函數 $\text{Score}$：
-\begin{empheq}[box=\fbox]{align}
-\text{Score} &= w_{\text{regret}} \cdot \text{Cost}_{\text{regret}} + w_{\text{move}} \cdot \text{Cost}_{\text{move}} + w_{\text{dist}} \cdot \text{Cost}_{\text{dist}}
-\end{empheq}
-各分項成本之微觀累計定義如下：
-\begin{enumerate}
-    \item \textbf{使用者遺憾成本（$\text{Cost}_{\text{regret}}$）}：在微觀模擬器中，加權計算全日所有因空站導致借車失敗之人次 $N_{\text{rent\_fail}}$ 與因滿站導致還車失敗之人次 $N_{\text{return\_fail}}$：
-    \begin{align}
-    \text{Cost}_{\text{regret}} &= w_R \cdot N_{\text{rent\_fail}} + w_D \cdot N_{\text{return\_fail}}
-    \end{align}
-    \item \textcolor{red}{\textbf{調度搬運成本（$\text{Cost}_{\text{move}}$）}：}統計營運車輛全日實際裝載移出與卸下補入之單車總台數：
-    \begin{align}
-    \text{Cost}_{\text{move}} &= \sum_{t \in T} \sum_{i \in S} \sum_{v \in V} \left( r^{+, t}_{i,v} + r^{-, t}_{i,v} \right)
-    \end{align}
-    \item \textcolor{red}{\textbf{車輛行駛里程成本（$\text{Cost}_{\text{dist}}$）}：}統計調度卡車在路網中行駛之累計總公里數：
-    \begin{align}
-    \text{Cost}_{\text{dist}} &= \sum_{t \in T} \sum_{i \in S} \sum_{j \in S} \sum_{v \in V} \frac{\text{dist}_{i,j}}{1000} \cdot \xi^t_{i,j,v}
-    \end{align}
-\end{enumerate}
-藉由設定不同之權重向量 $(w_{\text{regret}}, w_{\text{move}}, w_{\text{dist}})$，可描繪出完整之 Pareto 最優前緣（Pareto Frontier），為不同管理預算情境提供具彈性之量化依據。
-
-\textcolor{red}{（這裡特別圈起來是因為，邏輯上這東西是固定成本，我認真覺得可能根本不用考慮無需計算，他們現在是無效調用車輛排列，而不是沒能力排列車輛，完全不需要考慮廠商的成本，目前最重要的反而是使用者遺憾成本）}
-
-\subsection{候選調度策略比較設定}
-
-為全面驗證本研究所提出模型之優越性，模擬評估環境設計由 4 種候選調度策略進行性能對比：
-\begin{enumerate}
-    \item \textbf{Policy 1 無調度現狀基準}：將各站點期初車輛數設為基本車柱容量比例（如 $C_i / 2$），日間營運完全不派遣貨車進行動態調度，純仰賴自然潮汐借還，作為反映系統自然失衡嚴重程度之對照底線。
-    \item \textbf{Policy 2 靜態期初貪婪配置}：僅於晨間尖峰前採用第~\ref{subsec:greedy_fleet_allocation}~節之離散凸性邊際貪婪演算法分配全校期初車隊配置，日間則不出動貨車調度，藉以檢驗單靠靜態期初最佳化是否足以抵禦校園換堂潮汐，並突顯日間動態調度之必要性。
-    \item \textbf{Policy 3 目標庫存點動態調度}：晨間執行靜態貪婪配置，日間則依據第~\ref{subsec:drob_t_tracking}~節之目標庫存追蹤模型（DROB-T MIP），派遣貨車嚴格追蹤單站生滅過程最適目標水位 $\ell^{*, t}_i$，作為傳統無緩衝點追蹤調度之代表基準。
-    \item \textbf{Policy 4 安全庫存區間動態調度}：本研究提出之核心完整模型。結合第~\ref{subsec:markov_flow_network}~節之全區 OD 時變馬可夫網路流動預測與第~\ref{subsec:drob_i_buffer}~節之安全庫存區間軟緩衝模型（DROB-I MIP），僅於庫存突破安全區間 $[\underline{\ell}^t_i, \bar{\ell}^t_i]$ 時進行精準干預，兼顧高服務水準與低搬運里程成本。
-\end{enumerate}
-透過橫跨 2024 年（模型校準與參數學習）與 2025 年（獨立測試與跨年度驗證）之歷史資料回測，評估各策略在不同氣候情境（晴天 vs 豪雨）、教學行事曆（一般上課日 vs 期中考試週 vs 寒暑假）下之 $\text{Score}$ 表現，驗證安全庫存區間機制在降低調度成本與消弭校園無車可借痛點上之顯著突破。
+第四章將把現況基準、半滿與確定性規則、獨立 Minimax 佇列、盧卡斯批判對照與完整 60 分鐘流量守恆馬可夫耦合貪婪策略，同時投入式~\eqref{eq:world_regret}--\eqref{eq:minimax_regret} 的多情境評估框架，完整比較在固定車隊與不同擴容規模下的使用者體驗改善幅度。

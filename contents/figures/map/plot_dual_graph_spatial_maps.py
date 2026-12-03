@@ -39,7 +39,7 @@ from PIL import Image
 
 MAP_DIR = Path(__file__).resolve().parent
 CONTENTS_DIR = MAP_DIR.parent.parent
-TEST_DIR = CONTENTS_DIR / "code" / "test"
+TEST_DIR = CONTENTS_DIR / "code" / "nb_demand_regression" / "test"
 sys.path.insert(0, str(TEST_DIR))
 import benchmark_engine as be
 
