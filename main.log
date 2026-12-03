@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.19)  27 NOV 2026 01:23
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.19)  4 DEC 2026 01:44
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1105,42 +1105,79 @@ Package: xeCJKfntef 2022/08/05 v3.9.1 xeCJK font effect
 \l__xeCJK_fntef_box=\box90
 \l__xeCJK_under_symbol_box=\box91
 \c__xeCJK_filll_skip=\skip133
+) (/usr/local/texlive/2025/texmf-dist/tex/latex/adjustbox/adjustbox.sty
+Package: adjustbox 2025/02/26 v1.3c Adjusting TeX boxes (trim, clip, ...)
+ (/usr/local/texlive/2025/texmf-dist/tex/latex/adjustbox/adjcalc.sty
+Package: adjcalc 2012/05/16 v1.1 Provides advanced setlength with multiple back-ends (calc, etex, pgfmath)
+) (/usr/local/texlive/2025/texmf-dist/tex/latex/adjustbox/trimclip.sty
+Package: trimclip 2025/02/21 v1.2a Trim and clip general TeX material
+ (/usr/local/texlive/2025/texmf-dist/tex/latex/collectbox/collectbox.sty
+Package: collectbox 2022/10/17 v0.4c Collect macro arguments as boxes
+\collectedbox=\box92
+)
+\tc@llx=\dimen389
+\tc@lly=\dimen390
+\tc@urx=\dimen391
+\tc@ury=\dimen392
+Package trimclip Info: Using driver 'tc-xetex.def'.
+ (/usr/local/texlive/2025/texmf-dist/tex/latex/adjustbox/tc-xetex.def
+File: tc-xetex.def 2019/01/04 v2.2 Clipping driver for xetex
+))
+\adjbox@Width=\dimen393
+\adjbox@Height=\dimen394
+\adjbox@Depth=\dimen395
+\adjbox@Totalheight=\dimen396
+\adjbox@pwidth=\dimen397
+\adjbox@pheight=\dimen398
+\adjbox@pdepth=\dimen399
+\adjbox@ptotalheight=\dimen400
+ (/usr/local/texlive/2025/texmf-dist/tex/latex/ifoddpage/ifoddpage.sty
+Package: ifoddpage 2022/10/18 v1.2 Conditionals for odd/even page detection
+\c@checkoddpage=\count426
+) (/usr/local/texlive/2025/texmf-dist/tex/latex/varwidth/varwidth.sty
+Package: varwidth 2009/03/30 ver 0.92;  Variable-width minipages
+\@vwid@box=\box93
+\sift@deathcycles=\count427
+\@vwid@loff=\dimen401
+\@vwid@roff=\dimen402
+)
+==> First Aid for varwidth.sty applied!
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/enumitem/enumitem.sty
 Package: enumitem 2025/02/06 v3.11 Customized lists
 \labelindent=\skip134
-\enit@outerparindent=\dimen389
+\enit@outerparindent=\dimen403
 \enit@toks=\toks59
-\enit@inbox=\box92
-\enit@count@id=\count426
-\enitdp@description=\count427
+\enit@inbox=\box94
+\enit@count@id=\count428
+\enitdp@description=\count429
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/listings/listings.sty
-\lst@mode=\count428
-\lst@gtempboxa=\box93
+\lst@mode=\count430
+\lst@gtempboxa=\box95
 \lst@token=\toks60
-\lst@length=\count429
-\lst@currlwidth=\dimen390
-\lst@column=\count430
-\lst@pos=\count431
-\lst@lostspace=\dimen391
-\lst@width=\dimen392
-\lst@newlines=\count432
-\lst@lineno=\count433
-\lst@maxwidth=\dimen393
+\lst@length=\count431
+\lst@currlwidth=\dimen404
+\lst@column=\count432
+\lst@pos=\count433
+\lst@lostspace=\dimen405
+\lst@width=\dimen406
+\lst@newlines=\count434
+\lst@lineno=\count435
+\lst@maxwidth=\dimen407
  (/usr/local/texlive/2025/texmf-dist/tex/latex/listings/lstpatch.sty
 File: lstpatch.sty 2025/11/14 1.11b (Carsten Heinz)
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/listings/lstmisc.sty
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
-\c@lstnumber=\count434
-\lst@skipnumbers=\count435
-\lst@framebox=\box94
+\c@lstnumber=\count436
+\lst@skipnumbers=\count437
+\lst@framebox=\box96
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/listings/listings.cfg
 File: listings.cfg 2025/11/14 1.11b listings configuration
 ))
 Package: listings 2025/11/14 1.11b (Carsten Heinz)
  (/usr/local/texlive/2025/texmf-dist/tex/xelatex/xecjk/xeCJK-listings.sty
 Package: xeCJK-listings 2022/08/05 v3.9.1 xeCJK patch file for listings
-\l__xeCJK_listings_max_char_int=\count436
-\l__xeCJK_listings_flag_int=\count437
+\l__xeCJK_listings_max_char_int=\count438
+\l__xeCJK_listings_flag_int=\count439
 )
 ==> First Aid for listings.sty no longer applied!
     Expected:
@@ -1156,87 +1193,48 @@ Package: pgfplots 2025/08/14 v1.18.2 Data Visualization (1.18.2)
 \t@pgfplots@toka=\toks61
 \t@pgfplots@tokb=\toks62
 \t@pgfplots@tokc=\toks63
-\pgfplots@tmpa=\dimen394
-\c@pgfplots@coordindex=\count438
-\c@pgfplots@scanlineindex=\count439
+\pgfplots@tmpa=\dimen408
+\c@pgfplots@coordindex=\count440
+\c@pgfplots@scanlineindex=\count441
  (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/sys/pgfplotssysgeneric.code.tex)) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/pgfplotslibrary.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_loader.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryfpu.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/oldpgfcompatib/pgfplotsoldpgfsupp_pgfutil-common-lists.tex)) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructure.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsliststructureext.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsarray.code.tex
-\c@pgfplotsarray@tmp=\count440
+\c@pgfplotsarray@tmp=\count442
 ) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsmatrix.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/numtable/pgfplotstableshared.code.tex
-\c@pgfplotstable@counta=\count441
+\c@pgfplotstable@counta=\count443
 \t@pgfplotstable@a=\toks64
 ) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/liststructure/pgfplotsdeque.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/util/pgfplotsbinary.data.code.tex)) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/util/pgfplotsutil.verb.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/pgflibrarypgfplots.surfshading.code.tex
-\c@pgfplotslibrarysurf@no=\count442
+\c@pgfplotslibrarysurf@no=\count444
  (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-xetex.def (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots.surfshading.pgfsys-dvipdfmx.def
-\c@pgfplotslibrarysurf@streamlen=\count443
+\c@pgfplotslibrarysurf@streamlen=\count445
 )))) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/util/pgfplotscolormap.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/util/pgfplotscolor.code.tex)) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplotsstackedplots.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplotsplothandlers.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplothandler.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplotsmeshplotimage.code.tex))) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplots.scaling.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplotscoordprocessing.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplots.errorbars.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplots.markers.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplotsticks.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplots.paths.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/modules/pgfmoduledecorations.code.tex
-\pgfdecoratedcompleteddistance=\dimen395
-\pgfdecoratedremainingdistance=\dimen396
-\pgfdecoratedinputsegmentcompleteddistance=\dimen397
-\pgfdecoratedinputsegmentremainingdistance=\dimen398
-\pgf@decorate@distancetomove=\dimen399
-\pgf@decorate@repeatstate=\count444
-\pgfdecorationsegmentamplitude=\dimen400
-\pgfdecorationsegmentlength=\dimen401
+\pgfdecoratedcompleteddistance=\dimen409
+\pgfdecoratedremainingdistance=\dimen410
+\pgfdecoratedinputsegmentcompleteddistance=\dimen411
+\pgfdecoratedinputsegmentremainingdistance=\dimen412
+\pgf@decorate@distancetomove=\dimen413
+\pgf@decorate@repeatstate=\count446
+\pgfdecorationsegmentamplitude=\dimen414
+\pgfdecorationsegmentlength=\dimen415
 )
-\tikz@lib@dec@box=\box95
+\tikz@lib@dec@box=\box97
 ) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathmorphing.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathmorphing.code.tex)) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarydecorations.pathreplacing.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrarydecorations.pathreplacing.code.tex)) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.contourlua.code.tex)
-\pgfplots@numplots=\count445
-\pgfplots@xmin@reg=\dimen402
-\pgfplots@xmax@reg=\dimen403
-\pgfplots@ymin@reg=\dimen404
-\pgfplots@ymax@reg=\dimen405
-\pgfplots@zmin@reg=\dimen406
-\pgfplots@zmax@reg=\dimen407
+\pgfplots@numplots=\count447
+\pgfplots@xmin@reg=\dimen416
+\pgfplots@xmax@reg=\dimen417
+\pgfplots@ymin@reg=\dimen418
+\pgfplots@ymax@reg=\dimen419
+\pgfplots@zmin@reg=\dimen420
+\pgfplots@zmax@reg=\dimen421
 ) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryplotmarks.code.tex
 File: tikzlibraryplotmarks.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryplotmarks.code.tex
 File: pgflibraryplotmarks.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-))) (/usr/local/texlive/2025/texmf-dist/tex/latex/lipsum/lipsum.sty (/usr/local/texlive/2025/texmf-dist/tex/latex/l3packages/l3keys2e/l3keys2e.sty
-Package: l3keys2e 2025-10-09 LaTeX2e option processing using LaTeX3 keys
-)
-Package: lipsum 2021-09-20 v2.7 150 paragraphs of Lorem Ipsum dummy text
-\g__lipsum_par_int=\count446
-\l__lipsum_a_int=\count447
-\l__lipsum_b_int=\count448
- (/usr/local/texlive/2025/texmf-dist/tex/latex/lipsum/lipsum.ltd.tex)) (/usr/local/texlive/2025/texmf-dist/tex/latex/zhlipsum/zhlipsum.sty
-Package: zhlipsum 2020/04/10 v1.2.0 Chinese dummy text
-\l__zhlipsum_begin_int=\count449
-\l__zhlipsum_end_int=\count450
-\l__zhlipsum_max_int=\count451
- (/usr/local/texlive/2025/texmf-dist/tex/latex/zhlipsum/zhlipsum-utf8.def
-File: zhlipsum-utf8.def 2020/04/10 v1.2.0 Chinese dummy text with UTF-8 encoding (for zhlipsum)
-\g__zhlipsum_simp_int=\count452
-
-Package zhlipsum Info: Chinese dummy text "simp" is created. It has 50
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_trad_int=\count453
-
-Package zhlipsum Info: Chinese dummy text "trad" is created. It has 50
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_nanshanjing_int=\count454
-
-Package zhlipsum Info: Chinese dummy text "nanshanjing" is created. It has 43
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_xiangyu_int=\count455
-
-Package zhlipsum Info: Chinese dummy text "xiangyu" is created. It has 45
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_zhufu_int=\count456
-
-Package zhlipsum Info: Chinese dummy text "zhufu" is created. It has 110
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_aspirin_int=\count457
-
-Package zhlipsum Info: Chinese dummy text "aspirin" is created. It has 66
-(zhlipsum)             paragraphs.
-
-)) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.polar.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.fillbetween.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfcontrib/tikzlibraryfillbetween.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryintersections.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryintersections.code.tex
-\pgf@intersect@solutions=\count458
+))) (/usr/local/texlive/2025/texmf-dist/tex/latex/tools/verbatim.sty
+Package: verbatim 2024-01-22 v1.5x LaTeX2e package for verbatim enhancements
+\every@verbatim=\toks65
+\verbatim@line=\toks66
+\verbatim@in@stream=\read3
+) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.polar.code.tex) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.fillbetween.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfcontrib/tikzlibraryfillbetween.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryintersections.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryintersections.code.tex
+\pgf@intersect@solutions=\count448
 )) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfcontrib/tikzlibrarydecorations.softclip.code.tex (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfcontrib/pgflibraryfillbetween.code.tex))) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplots.decorations.softclip.code.tex)) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshapes.geometric.code.tex
 File: tikzlibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/shapes/pgflibraryshapes.geometric.code.tex
@@ -1245,15 +1243,15 @@ File: pgflibraryshapes.geometric.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 File: tikzlibraryarrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.code.tex
 File: pgflibraryarrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\arrowsize=\dimen408
+\arrowsize=\dimen422
 )) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarypositioning.code.tex
 File: tikzlibrarypositioning.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 ) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.meta.code.tex
 File: pgflibraryarrows.meta.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfarrowinset=\dimen409
-\pgfarrowlength=\dimen410
-\pgfarrowwidth=\dimen411
-\pgfarrowlinewidth=\dimen412
+\pgfarrowinset=\dimen423
+\pgfarrowlength=\dimen424
+\pgfarrowwidth=\dimen425
+\pgfarrowlinewidth=\dimen426
 ) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryshadows.code.tex
 File: tikzlibraryshadows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
  (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibraryfadings.code.tex
@@ -1262,8 +1260,8 @@ File: tikzlibraryfadings.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 File: pgflibraryfadings.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 ))) (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/libraries/tikzlibrarybackgrounds.code.tex
 File: tikzlibrarybackgrounds.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgf@layerbox@background=\box96
-\pgf@layerboxsaved@background=\box97
+\pgf@layerbox@background=\box98
+\pgf@layerboxsaved@background=\box99
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/pgf/frontendlayer/libraries/tikzlibraryexternal.code.tex (/usr/local/texlive/2025/texmf-dist/tex/latex/base/atveryend-ltx.sty
 Package: atveryend-ltx 2020/08/19 v1.0a Emulation of the original atveryend package
 with kernel methods
@@ -1275,26 +1273,26 @@ runsystem(mkdir -p figures)...disabled (restricted).
  (./main.aux)
 \openout1 = `main.aux'.
 
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
 
 Package fontspec Info: 
 (fontspec)             Adjusting the maths setup (use [no-math] to avoid
@@ -1302,56 +1300,56 @@ Package fontspec Info:
 
 \symlegacymaths=\mathgroup6
 LaTeX Font Info:    Overwriting symbol font `legacymaths' in version `bold'
-(Font)                  OT1/cmr/m/n --> OT1/cmr/bx/n on input line 170.
-LaTeX Font Info:    Redeclaring math accent \acute on input line 170.
-LaTeX Font Info:    Redeclaring math accent \grave on input line 170.
-LaTeX Font Info:    Redeclaring math accent \ddot on input line 170.
-LaTeX Font Info:    Redeclaring math accent \tilde on input line 170.
-LaTeX Font Info:    Redeclaring math accent \bar on input line 170.
-LaTeX Font Info:    Redeclaring math accent \breve on input line 170.
-LaTeX Font Info:    Redeclaring math accent \check on input line 170.
-LaTeX Font Info:    Redeclaring math accent \hat on input line 170.
-LaTeX Font Info:    Redeclaring math accent \dot on input line 170.
-LaTeX Font Info:    Redeclaring math accent \mathring on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Gamma on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Delta on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Theta on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Lambda on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Xi on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Pi on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Sigma on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Upsilon on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Phi on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Psi on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Omega on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \mathdollar on input line 170.
-LaTeX Font Info:    Redeclaring symbol font `operators' on input line 170.
+(Font)                  OT1/cmr/m/n --> OT1/cmr/bx/n on input line 118.
+LaTeX Font Info:    Redeclaring math accent \acute on input line 118.
+LaTeX Font Info:    Redeclaring math accent \grave on input line 118.
+LaTeX Font Info:    Redeclaring math accent \ddot on input line 118.
+LaTeX Font Info:    Redeclaring math accent \tilde on input line 118.
+LaTeX Font Info:    Redeclaring math accent \bar on input line 118.
+LaTeX Font Info:    Redeclaring math accent \breve on input line 118.
+LaTeX Font Info:    Redeclaring math accent \check on input line 118.
+LaTeX Font Info:    Redeclaring math accent \hat on input line 118.
+LaTeX Font Info:    Redeclaring math accent \dot on input line 118.
+LaTeX Font Info:    Redeclaring math accent \mathring on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Gamma on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Delta on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Theta on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Lambda on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Xi on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Pi on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Sigma on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Upsilon on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Phi on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Psi on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Omega on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \mathdollar on input line 118.
+LaTeX Font Info:    Redeclaring symbol font `operators' on input line 118.
 LaTeX Font Info:    Encoding `OT1' has changed to `TU' for symbol font
-(Font)              `operators' in the math version `normal' on input line 170.
+(Font)              `operators' in the math version `normal' on input line 118.
 LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
-(Font)                  OT1/cmr/m/n --> TU/TimesNewRoman(0)/m/n on input line 170.
+(Font)                  OT1/cmr/m/n --> TU/TimesNewRoman(0)/m/n on input line 118.
 LaTeX Font Info:    Encoding `OT1' has changed to `TU' for symbol font
-(Font)              `operators' in the math version `bold' on input line 170.
+(Font)              `operators' in the math version `bold' on input line 118.
 LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
-(Font)                  OT1/cmr/bx/n --> TU/TimesNewRoman(0)/m/n on input line 170.
+(Font)                  OT1/cmr/bx/n --> TU/TimesNewRoman(0)/m/n on input line 118.
 LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
-(Font)                  TU/TimesNewRoman(0)/m/n --> TU/TimesNewRoman(0)/m/n on input line 170.
+(Font)                  TU/TimesNewRoman(0)/m/n --> TU/TimesNewRoman(0)/m/n on input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
-(Font)                  OT1/cmr/m/it --> TU/TimesNewRoman(0)/m/it on input line 170.
+(Font)                  OT1/cmr/m/it --> TU/TimesNewRoman(0)/m/it on input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `normal'
-(Font)                  OT1/cmr/bx/n --> TU/TimesNewRoman(0)/b/n on input line 170.
+(Font)                  OT1/cmr/bx/n --> TU/TimesNewRoman(0)/b/n on input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `normal'
-(Font)                  OT1/cmss/m/n --> TU/lmss/m/n on input line 170.
+(Font)                  OT1/cmss/m/n --> TU/lmss/m/n on input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal'
-(Font)                  OT1/cmtt/m/n --> TU/lmtt/m/n on input line 170.
+(Font)                  OT1/cmtt/m/n --> TU/lmtt/m/n on input line 118.
 LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
-(Font)                  TU/TimesNewRoman(0)/m/n --> TU/TimesNewRoman(0)/b/n on input line 170.
+(Font)                  TU/TimesNewRoman(0)/m/n --> TU/TimesNewRoman(0)/b/n on input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
-(Font)                  OT1/cmr/bx/it --> TU/TimesNewRoman(0)/b/it on input line 170.
+(Font)                  OT1/cmr/bx/it --> TU/TimesNewRoman(0)/b/it on input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
-(Font)                  OT1/cmss/bx/n --> TU/lmss/b/n on input line 170.
+(Font)                  OT1/cmss/bx/n --> TU/lmss/b/n on input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
-(Font)                  OT1/cmtt/m/n --> TU/lmtt/b/n on input line 170.
+(Font)                  OT1/cmtt/m/n --> TU/lmtt/b/n on input line 118.
  (/usr/local/texlive/2025/texmf-dist/tex/latex/pdflscape/pdflscape.sty
 Package: pdflscape 2025-06-23 v0.14 Display of landscape pages in PDF
  (/usr/local/texlive/2025/texmf-dist/tex/latex/pdflscape/pdflscape-nometadata.sty
@@ -1363,7 +1361,7 @@ Package pdflscape Info: Auto-detected driver: dvipdfm (xetex) on input line 98.
 )) (/usr/local/texlive/2025/texmf-dist/tex/latex/fmtcount/fc-english.def
 File: fc-english.def 2016/01/12
 )
-Package hyperref Info: Link coloring ON on input line 170.
+Package hyperref Info: Link coloring ON on input line 118.
  (./main.out) (./main.out)
 \@outlinefile=\write4
 \openout4 = `main.out'.
@@ -1406,7 +1404,7 @@ Package caption Info: End \AtBeginDocument code.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-\c@lstlisting=\count459
+\c@lstlisting=\count449
 Package pgfplots notification 'compat/show suggested version=true': document has been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 
 *geometry* verbose mode - [ newgeometry ] result:
@@ -1461,31 +1459,33 @@ File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [5]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [6])
+ [5])
 \tf@toc=\write5
 \openout5 = `main.toc'.
 
- [7] [8
-
-] (./main.lof)
+ [6] (./main.lof)
 \tf@lof=\write6
 \openout6 = `main.lof'.
 
- [9] [10
+ [7
+
+] [8
 
 ] (./main.lot)
 \tf@lot=\write7
 \openout7 = `main.lot'.
 
- (./front/denotation.tex [11] [12
+ (./front/denotation.tex [9] [10
 
 ]
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [13]) [14]
+ [11]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [12]) [13] [14
+
+]
 *geometry* verbose mode - [ newgeometry ] result:
 * driver: xetex
 * paper: <default>
@@ -1520,125 +1520,108 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 
  (./contents/chapter01.tex
 Chapter 1.
-) (./contents/chapter02.tex [1
 
+LaTeX Warning: Hyper reference `chap:Data & Latent Demand Reconstruction' on page 1 undefined on input line 19.
+
+
+LaTeX Warning: Hyper reference `chap:Dynamic Rebalancing Models & Algorithms' on page 1 undefined on input line 20.
+
+) (./contents/chapter02.tex [1
 
 
 ] [2
 
 ]
 Chapter 2.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [3]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [4] [5]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [6]
-Underfull \hbox (badness 2261) in paragraph at lines 61--62
-\TU/TW-Kai-98_1.ttf(0)/m/n/12 檔 彙 總 建 置 平 衡 之 站 點 小 時 流 量 表  |（\TU/lmtt/m/n/12 youbike_station_
- []
-
-
-Underfull \hbox (badness 2229) in paragraph at lines 61--62
-\TU/lmtt/m/n/12 hourly_flow_2024_2025.parquet\TU/TW-Kai-98_1.ttf(0)/m/n/12 ，|  共 $\OT1/cmr/m/n/12 120 \OMS/cmsy/m/n/12 ^^B \OT1/cmr/m/n/12 17[]544 = 2[]105[]280$
- []
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [7]
-LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <12> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 68.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [8]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [9]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [10]
-LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <10> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 118.
- [11] [12]
+[3]
 File: contents/figures/map/map_field_topology_capacity.pdf Graphic file (type pdf)
 <use contents/figures/map/map_field_topology_capacity.pdf>
- [13]
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [4]
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+ [5] [6]
 File: contents/figures/map/map5_netflow_09.pdf Graphic file (type pdf)
 <use contents/figures/map/map5_netflow_09.pdf>
 File: contents/figures/map/map5_netflow_12.pdf Graphic file (type pdf)
 <use contents/figures/map/map5_netflow_12.pdf>
 File: contents/figures/map/map5_netflow_17.pdf Graphic file (type pdf)
 <use contents/figures/map/map5_netflow_17.pdf>
-
-Underfull \vbox (badness 1221) has occurred while \output is active []
-
- [14]
+ [7] [8]
 File: contents/figures/map/map7_truncation_09.pdf Graphic file (type pdf)
 <use contents/figures/map/map7_truncation_09.pdf>
 File: contents/figures/map/map7_truncation_12.pdf Graphic file (type pdf)
 <use contents/figures/map/map7_truncation_12.pdf>
 File: contents/figures/map/map7_truncation_17.pdf Graphic file (type pdf)
 <use contents/figures/map/map7_truncation_17.pdf>
- [15] [16]
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
- [17] [18] [19]
-===== Image 'figures/main-figure0' is up-to-date. ======
-File: figures/main-figure0.pdf Graphic file (type pdf)
-<use figures/main-figure0.pdf>
-[20] [21] [22] [23] [24] [25] [26]
-Underfull \vbox (badness 1552) has occurred while \output is active []
-
- [27] [28] [29]) (./contents/chapter03.tex [30]
-Chapter 3.
-[31
-
-] [32]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [33]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [34] [35] [36] [37] [38]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [39] [40]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [41] [42]
-Underfull \vbox (badness 4144) has occurred while \output is active []
-
- [43] [44] [45] [46]) (./contents/chapter04.tex [47] [48
+ [9] [10] [11] [12] [13] [14]) (./contents/chapter03.tex [15] [16
 
 ]
+Chapter 3.
+
+Underfull \vbox (badness 1189) has occurred while \output is active []
+
+ [17]
+Underfull \vbox (badness 2809) has occurred while \output is active []
+
+ [18] [19] [20] [21] [22] [23] [24]
+File: contents/figures/map/map8_spatial_kernel_heatmap.pdf Graphic file (type pdf)
+<use contents/figures/map/map8_spatial_kernel_heatmap.pdf>
+File: contents/figures/map/map9_dual_graph_Lgeo_vs_Lfunc.pdf Graphic file (type pdf)
+<use contents/figures/map/map9_dual_graph_Lgeo_vs_Lfunc.pdf>
+ [25] [26]
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 258.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\times' on input line 258.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 258.
+
+
+Underfull \hbox (badness 1577) in paragraph at lines 261--262
+[]\TU/TW-Kai-98_1.ttf(0)/m/n/12 我 們 按 $\OT1/cmr/m/n/12 24[] \OMS/cmsy/m/n/12 ^^B \OT1/cmr/m/n/12 8[]$ \TU/TW-Kai-98_1.ttf(0)/m/n/12 將 時 間 劃 分 為 $\OT1/cmr/m/n/12 192$ \TU/TW-Kai-98_1.ttf(0)/m/n/12 個 離 散 時 空 狀 態
+ []
+
+[27]
+File: contents/figures/map/map10_bike_network_dijkstra_vs_euclidean.pdf Graphic file (type pdf)
+<use contents/figures/map/map10_bike_network_dijkstra_vs_euclidean.pdf>
+ [28] [29] [30] [31] [32] [33] [34] [35]) (./contents/chapter04.tex [36]
 Chapter 4.
-) (./contents/chapter05.tex [49] [50
+) (./contents/chapter05.tex [37
+
+] [38
 
 ]
 Chapter 5.
-) [51] [52
-
-] (./main.aux)
+) [39] (./main.aux)
  ***********
 LaTeX2e <2025-11-01>
-L3 programming layer <2020/04/10>
+L3 programming layer <2022/08/05>
  ***********
+
+
+LaTeX Warning: There were undefined references.
+
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: EE8B0832DFEFB708BE84536F9860E722;8594.
+(rerunfilecheck)             Checksum: 4A3C04192C0B0AF98268156CF8538164;7692.
  ) 
 Here is how much of TeX's memory you used:
- 48860 strings out of 468179
- 1213016 string characters out of 5433206
- 1866174 words of memory out of 5000000
- 76667 multiletter control sequences out of 15000+600000
- 637077 words of font info for 131 fonts, out of 8000000 for 9000
+ 48915 strings out of 468179
+ 1192782 string characters out of 5433206
+ 1730302 words of memory out of 5000000
+ 76722 multiletter control sequences out of 15000+600000
+ 639766 words of font info for 131 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 99i,16n,131p,1077b,1427s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 99i,20n,131p,1077b,2400s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on main.pdf (66 pages).
+Output written on main.pdf (53 pages).

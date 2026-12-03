@@ -1,0 +1,351 @@
+{
+  "stage": "Stage_1_Real_2024_2025_Data_Only",
+  "zero_truck_cost_policy": true,
+  "zero_2025_leakage": true,
+  "portable_relative_paths_pass": true,
+  "mean_empirical_fleet_Nemp_trigger_07_12_16": 1242.7917059377946,
+  "suppressed_demand_gap_summary": [
+    {
+      "scope": "All_Matched_Cells_ge1",
+      "N_matched_cells": 1331,
+      "N_rich_obs": 22736,
+      "N_starved_obs": 30491,
+      "Mean_Y_SupplyRich": 18.492249795355303,
+      "Mean_Y_SupplyStarved": 12.758363556930036,
+      "Suppressed_Gap_Bikes_hr": 5.733886238425267,
+      "Ratio_Rich_over_Starved": 1.4494217626609927
+    },
+    {
+      "scope": "Strict_Matched_Cells_ge3",
+      "N_matched_cells": 770,
+      "N_rich_obs": 15588,
+      "N_starved_obs": 23961,
+      "Mean_Y_SupplyRich": 18.345873774654077,
+      "Mean_Y_SupplyStarved": 12.841363849568179,
+      "Suppressed_Gap_Bikes_hr": 5.504509925085898,
+      "Ratio_Rich_over_Starved": 1.4286546187437092
+    },
+    {
+      "scope": "Top20_ChronicEmpty_Matched_ge1",
+      "N_matched_cells": 230,
+      "N_rich_obs": 2692,
+      "N_starved_obs": 6614,
+      "Mean_Y_SupplyRich": 16.650432818277267,
+      "Mean_Y_SupplyStarved": 12.636670026915164,
+      "Suppressed_Gap_Bikes_hr": 4.013762791362103,
+      "Ratio_Rich_over_Starved": 1.3176282029057567
+    },
+    {
+      "scope": "Top20_ChronicEmpty_Matched_ge3",
+      "N_matched_cells": 127,
+      "N_rich_obs": 1969,
+      "N_starved_obs": 4386,
+      "Mean_Y_SupplyRich": 14.743625436710351,
+      "Mean_Y_SupplyStarved": 11.818674752884856,
+      "Suppressed_Gap_Bikes_hr": 2.924950683825495,
+      "Ratio_Rich_over_Starved": 1.247485504507308
+    }
+  ],
+  "policy_scoreboard_highlights": [
+    {
+      "eval_slice": "All_2025_NormalOp",
+      "policy_tier": "Policy_1_StatusQuo",
+      "model": "Q0_Incumbent_ActualTDX",
+      "N_station_hours": 1021072,
+      "BD_Lost_Trips_hr": 1.3021445032939556,
+      "Pct_Change_vs_Q0_Incumbent": 0.0,
+      "BD_Realizable_SL_pct": 92.41545001676901,
+      "BD_Zero_Fail_Surv_pct": 59.352649174610484
+    },
+    {
+      "eval_slice": "All_2025_NormalOp",
+      "policy_tier": "Policy_2_SimpleHeuristic",
+      "model": "Q1_HalfCapacity",
+      "N_station_hours": 1021072,
+      "BD_Lost_Trips_hr": 0.773701630009563,
+      "Pct_Change_vs_Q0_Incumbent": -40.582506161767974,
+      "BD_Realizable_SL_pct": 95.4934504810561,
+      "BD_Zero_Fail_Surv_pct": 87.02328140581027
+    },
+    {
+      "eval_slice": "All_2025_NormalOp",
+      "policy_tier": "Policy_2_SimpleHeuristic",
+      "model": "Q3_Det_DROB_LD",
+      "N_station_hours": 1021072,
+      "BD_Lost_Trips_hr": 1.32365244868559,
+      "Pct_Change_vs_Q0_Incumbent": 1.6517326101079588,
+      "BD_Realizable_SL_pct": 92.29017353136604,
+      "BD_Zero_Fail_Surv_pct": 50.07259225985891
+    },
+    {
+      "eval_slice": "All_2025_NormalOp",
+      "policy_tier": "Policy_3_StochasticQueue",
+      "model": "Q6_Liang2024_MinimaxSL",
+      "N_station_hours": 1021072,
+      "BD_Lost_Trips_hr": 0.662271917203829,
+      "Pct_Change_vs_Q0_Incumbent": -49.13990609118112,
+      "BD_Realizable_SL_pct": 96.14249075596742,
+      "BD_Zero_Fail_Surv_pct": 82.46310806302198
+    },
+    {
+      "eval_slice": "All_2025_NormalOp",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_Latent60",
+      "model": "Q10a_MarkovCoupled_Latent60_FlowCons",
+      "N_station_hours": 1021072,
+      "BD_Lost_Trips_hr": 0.5824920396976145,
+      "Pct_Change_vs_Q0_Incumbent": -55.2667128552845,
+      "BD_Realizable_SL_pct": 96.60718147736681,
+      "BD_Zero_Fail_Surv_pct": 84.35520443489673
+    },
+    {
+      "eval_slice": "All_2025_NormalOp",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_CausalDep_Ablation",
+      "model": "Q10_MarkovCoupled_NB2_Champion",
+      "N_station_hours": 1021072,
+      "BD_Lost_Trips_hr": 0.49617312342971215,
+      "Pct_Change_vs_Q0_Incumbent": -61.895694204861805,
+      "BD_Realizable_SL_pct": 97.10995988120456,
+      "BD_Zero_Fail_Surv_pct": 88.23393720765696
+    },
+    {
+      "eval_slice": "Peak_Trigger_07_12_16_Nemp1243",
+      "policy_tier": "Policy_1_StatusQuo",
+      "model": "Q0_Incumbent_ActualTDX",
+      "N_station_hours": 128615,
+      "BD_Lost_Trips_hr": 1.6612526831051753,
+      "Pct_Change_vs_Q0_Incumbent": 0.0,
+      "BD_Realizable_SL_pct": 93.66384804061634,
+      "BD_Zero_Fail_Surv_pct": 59.99878856310096
+    },
+    {
+      "eval_slice": "Peak_Trigger_07_12_16_Nemp1243",
+      "policy_tier": "Policy_2_SimpleHeuristic",
+      "model": "Q1_HalfCapacity",
+      "N_station_hours": 128615,
+      "BD_Lost_Trips_hr": 1.296686215126228,
+      "Pct_Change_vs_Q0_Incumbent": -21.945274893251522,
+      "BD_Realizable_SL_pct": 95.05433400575724,
+      "BD_Zero_Fail_Surv_pct": 79.72652915172598
+    },
+    {
+      "eval_slice": "Peak_Trigger_07_12_16_Nemp1243",
+      "policy_tier": "Policy_2_SimpleHeuristic",
+      "model": "Q3_Det_DROB_LD",
+      "N_station_hours": 128615,
+      "BD_Lost_Trips_hr": 1.9144285211735879,
+      "Pct_Change_vs_Q0_Incumbent": 15.240055931478302,
+      "BD_Realizable_SL_pct": 92.69821493810282,
+      "BD_Zero_Fail_Surv_pct": 41.813207691625045
+    },
+    {
+      "eval_slice": "Peak_Trigger_07_12_16_Nemp1243",
+      "policy_tier": "Policy_3_StochasticQueue",
+      "model": "Q6_Liang2024_MinimaxSL",
+      "N_station_hours": 128615,
+      "BD_Lost_Trips_hr": 0.99983805449213,
+      "Pct_Change_vs_Q0_Incumbent": -39.81420980321574,
+      "BD_Realizable_SL_pct": 96.18653687517592,
+      "BD_Zero_Fail_Surv_pct": 76.96235680903682
+    },
+    {
+      "eval_slice": "Peak_Trigger_07_12_16_Nemp1243",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_Latent60",
+      "model": "Q10a_MarkovCoupled_Latent60_FlowCons",
+      "N_station_hours": 128615,
+      "BD_Lost_Trips_hr": 0.8549553453034148,
+      "Pct_Change_vs_Q0_Incumbent": -48.53550251576708,
+      "BD_Realizable_SL_pct": 96.73913123426583,
+      "BD_Zero_Fail_Surv_pct": 79.40762162449954
+    },
+    {
+      "eval_slice": "Peak_Trigger_07_12_16_Nemp1243",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_CausalDep_Ablation",
+      "model": "Q10_MarkovCoupled_NB2_Champion",
+      "N_station_hours": 128615,
+      "BD_Lost_Trips_hr": 0.8095932577058224,
+      "Pct_Change_vs_Q0_Incumbent": -51.26609781044571,
+      "BD_Realizable_SL_pct": 96.91214590153244,
+      "BD_Zero_Fail_Surv_pct": 81.79749506572149
+    },
+    {
+      "eval_slice": "Peak_Trigger_07_12_16_Nemp1243",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_Latent60_FleetNemp",
+      "model": "Q10a_Latent60_Fleet_Nemp_Greedy",
+      "N_station_hours": 128516,
+      "BD_Lost_Trips_hr": 1.0686501394320351,
+      "Pct_Change_vs_Q0_Incumbent": -35.72031532977008,
+      "BD_Realizable_SL_pct": 95.92678698435569,
+      "BD_Zero_Fail_Surv_pct": 74.74192987122667
+    },
+    {
+      "eval_slice": "Peak_Trigger_07_12_16_Nemp1243",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_CausalDep_FleetNemp",
+      "model": "Q10_Fleet_Nemp_Greedy",
+      "N_station_hours": 128516,
+      "BD_Lost_Trips_hr": 1.0223348695073173,
+      "Pct_Change_vs_Q0_Incumbent": -38.5061952322045,
+      "BD_Realizable_SL_pct": 96.10331993309109,
+      "BD_Zero_Fail_Surv_pct": 76.05761903803597
+    },
+    {
+      "eval_slice": "Matched_SupplyRich_Peak_NonCircular",
+      "policy_tier": "Policy_1_StatusQuo",
+      "model": "Q0_Incumbent_ActualTDX",
+      "N_station_hours": 22736,
+      "BD_Lost_Trips_hr": 2.4596099356692394,
+      "Pct_Change_vs_Q0_Incumbent": 0.0,
+      "BD_Realizable_SL_pct": 93.55439393340943,
+      "BD_Zero_Fail_Surv_pct": 58.101012161602924
+    },
+    {
+      "eval_slice": "Matched_SupplyRich_Peak_NonCircular",
+      "policy_tier": "Policy_2_SimpleHeuristic",
+      "model": "Q1_HalfCapacity",
+      "N_station_hours": 22736,
+      "BD_Lost_Trips_hr": 2.795773070022111,
+      "Pct_Change_vs_Q0_Incumbent": 13.667335193188034,
+      "BD_Realizable_SL_pct": 92.67345134705603,
+      "BD_Zero_Fail_Surv_pct": 65.99265409573593
+    },
+    {
+      "eval_slice": "Matched_SupplyRich_Peak_NonCircular",
+      "policy_tier": "Policy_2_SimpleHeuristic",
+      "model": "Q3_Det_DROB_LD",
+      "N_station_hours": 22736,
+      "BD_Lost_Trips_hr": 3.1427920658349575,
+      "Pct_Change_vs_Q0_Incumbent": 27.776035551744105,
+      "BD_Realizable_SL_pct": 91.76406010082785,
+      "BD_Zero_Fail_Surv_pct": 39.3552192565459
+    },
+    {
+      "eval_slice": "Matched_SupplyRich_Peak_NonCircular",
+      "policy_tier": "Policy_3_StochasticQueue",
+      "model": "Q6_Liang2024_MinimaxSL",
+      "N_station_hours": 22736,
+      "BD_Lost_Trips_hr": 1.7949999122523626,
+      "Pct_Change_vs_Q0_Incumbent": -27.020952134674225,
+      "BD_Realizable_SL_pct": 95.29605806345253,
+      "BD_Zero_Fail_Surv_pct": 62.074060311755375
+    },
+    {
+      "eval_slice": "Matched_SupplyRich_Peak_NonCircular",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_Latent60",
+      "model": "Q10a_MarkovCoupled_Latent60_FlowCons",
+      "N_station_hours": 22736,
+      "BD_Lost_Trips_hr": 1.777170161377577,
+      "Pct_Change_vs_Q0_Incumbent": -27.745853697975743,
+      "BD_Realizable_SL_pct": 95.3427823625935,
+      "BD_Zero_Fail_Surv_pct": 65.56284059277574
+    },
+    {
+      "eval_slice": "Matched_SupplyRich_Peak_NonCircular",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_CausalDep_Ablation",
+      "model": "Q10_MarkovCoupled_NB2_Champion",
+      "N_station_hours": 22736,
+      "BD_Lost_Trips_hr": 1.632975026816038,
+      "Pct_Change_vs_Q0_Incumbent": -33.6083741110877,
+      "BD_Realizable_SL_pct": 95.72065733399614,
+      "BD_Zero_Fail_Surv_pct": 71.17496231878151
+    },
+    {
+      "eval_slice": "Matched_SupplyRich_Peak_NonCircular",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_Latent60_FleetNemp",
+      "model": "Q10a_Latent60_Fleet_Nemp_Greedy",
+      "N_station_hours": 22736,
+      "BD_Lost_Trips_hr": 2.9239575879364494,
+      "Pct_Change_vs_Q0_Incumbent": 18.87891431617854,
+      "BD_Realizable_SL_pct": 92.33753348693939,
+      "BD_Zero_Fail_Surv_pct": 53.83819317089484
+    },
+    {
+      "eval_slice": "Matched_SupplyRich_Peak_NonCircular",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_CausalDep_FleetNemp",
+      "model": "Q10_Fleet_Nemp_Greedy",
+      "N_station_hours": 22736,
+      "BD_Lost_Trips_hr": 2.406633105131765,
+      "Pct_Change_vs_Q0_Incumbent": -2.1538712203591714,
+      "BD_Realizable_SL_pct": 93.69322398745545,
+      "BD_Zero_Fail_Surv_pct": 60.44755192287153
+    },
+    {
+      "eval_slice": "TruckReplenished_Peak_NonCircular",
+      "policy_tier": "Policy_1_StatusQuo",
+      "model": "Q0_Incumbent_ActualTDX",
+      "N_station_hours": 7933,
+      "BD_Lost_Trips_hr": 5.53008404007509,
+      "Pct_Change_vs_Q0_Incumbent": 0.0,
+      "BD_Realizable_SL_pct": 89.99197976732847,
+      "BD_Zero_Fail_Surv_pct": 58.377475785284915
+    },
+    {
+      "eval_slice": "TruckReplenished_Peak_NonCircular",
+      "policy_tier": "Policy_2_SimpleHeuristic",
+      "model": "Q1_HalfCapacity",
+      "N_station_hours": 7933,
+      "BD_Lost_Trips_hr": 5.475574245357492,
+      "Pct_Change_vs_Q0_Incumbent": -0.9856955938206458,
+      "BD_Realizable_SL_pct": 90.09062838179057,
+      "BD_Zero_Fail_Surv_pct": 67.88616271336575
+    },
+    {
+      "eval_slice": "TruckReplenished_Peak_NonCircular",
+      "policy_tier": "Policy_2_SimpleHeuristic",
+      "model": "Q3_Det_DROB_LD",
+      "N_station_hours": 7933,
+      "BD_Lost_Trips_hr": 4.414642560188401,
+      "Pct_Change_vs_Q0_Incumbent": -20.170425472802457,
+      "BD_Realizable_SL_pct": 92.01064002966247,
+      "BD_Zero_Fail_Surv_pct": 45.027636398105855
+    },
+    {
+      "eval_slice": "TruckReplenished_Peak_NonCircular",
+      "policy_tier": "Policy_3_StochasticQueue",
+      "model": "Q6_Liang2024_MinimaxSL",
+      "N_station_hours": 7933,
+      "BD_Lost_Trips_hr": 3.1078142977513643,
+      "Pct_Change_vs_Q0_Incumbent": -43.80168049472961,
+      "BD_Realizable_SL_pct": 94.37566081349115,
+      "BD_Zero_Fail_Surv_pct": 58.83686113644
+    },
+    {
+      "eval_slice": "TruckReplenished_Peak_NonCircular",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_Latent60",
+      "model": "Q10a_MarkovCoupled_Latent60_FlowCons",
+      "N_station_hours": 7933,
+      "BD_Lost_Trips_hr": 3.0893704599635345,
+      "Pct_Change_vs_Q0_Incumbent": -44.135198713515656,
+      "BD_Realizable_SL_pct": 94.4090393843069,
+      "BD_Zero_Fail_Surv_pct": 64.00878532863943
+    },
+    {
+      "eval_slice": "TruckReplenished_Peak_NonCircular",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_CausalDep_Ablation",
+      "model": "Q10_MarkovCoupled_NB2_Champion",
+      "N_station_hours": 7933,
+      "BD_Lost_Trips_hr": 2.845917600740299,
+      "Pct_Change_vs_Q0_Incumbent": -48.537534328291045,
+      "BD_Realizable_SL_pct": 94.84962602334373,
+      "BD_Zero_Fail_Surv_pct": 73.59735734792379
+    },
+    {
+      "eval_slice": "TruckReplenished_Peak_NonCircular",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_Latent60_FleetNemp",
+      "model": "Q10a_Latent60_Fleet_Nemp_Greedy",
+      "N_station_hours": 7933,
+      "BD_Lost_Trips_hr": 4.653040538472359,
+      "Pct_Change_vs_Q0_Incumbent": -15.85949680415386,
+      "BD_Realizable_SL_pct": 91.57920141628809,
+      "BD_Zero_Fail_Surv_pct": 54.48889426964262
+    },
+    {
+      "eval_slice": "TruckReplenished_Peak_NonCircular",
+      "policy_tier": "Policy_4_MarkovCoupled_NB2_CausalDep_FleetNemp",
+      "model": "Q10_Fleet_Nemp_Greedy",
+      "N_station_hours": 7933,
+      "BD_Lost_Trips_hr": 4.272509169707895,
+      "Pct_Change_vs_Q0_Incumbent": -22.740610472713886,
+      "BD_Realizable_SL_pct": 92.26786466447068,
+      "BD_Zero_Fail_Surv_pct": 58.779379509936355
+    }
+  ]
+}

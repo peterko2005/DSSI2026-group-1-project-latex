@@ -1,10 +1,17 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {2.1}{\ignorespaces 臺大研究場域 120 個 YouBike 2.0 站點空間拓撲與兩年累計借還流量分佈圖}}{13}{figure.caption.8}%
-\contentsline {figure}{\numberline {2.2}{\ignorespaces 學期中平日三代表時段（09:00、12:00、17:00）站點小時淨流量空間潮汐反轉圖}}{14}{figure.caption.9}%
-\contentsline {figure}{\numberline {2.3}{\ignorespaces 學期中平日三代表時段（09:00、12:00、17:00）站點空滿站單邊截斷風險空間分佈圖}}{15}{figure.caption.10}%
-\contentsline {figure}{\numberline {2.4}{\ignorespaces 單一小時時段內五大現場營運狀況與有效借車暴露時間識別範例}}{20}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.1}{\ignorespaces 臺大研究場域 123 站（校內 63 站、校外 60 站）空間拓撲與車柱容量分佈圖；灰色圓點為視窗內其餘 51 個場域外參考站點。}}{4}{figure.caption.6}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces 學期平日 09:00 早尖峰 123 站空間淨流量分佈圖（$N = 321$ 日）：校內淨流入 $+341.4$ 輛／小時，校外淨流出 $-112.9$ 輛／小時。}}{7}{figure.caption.8}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces 學期平日 12:00 午間尖峰 123 站空間淨流量分佈圖（$N = 321$ 日）：校內淨流出 $-43.7$ 輛／小時，校外淨流出 $-6.3$ 輛／小時。}}{8}{figure.caption.9}%
+\contentsline {figure}{\numberline {2.4}{\ignorespaces 學期平日 17:00 晚尖峰 123 站空間淨流量分佈圖（$N = 321$ 日）：校內 54 站呈現淨流出，合計 $-304.3$ 輛／小時，校外合計 $-68.4$ 輛／小時。}}{8}{figure.caption.10}%
+\contentsline {figure}{\numberline {2.5}{\ignorespaces 學期平日 09:00 早尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 79 站、滿站主導 44 站）。}}{9}{figure.caption.12}%
+\contentsline {figure}{\numberline {2.6}{\ignorespaces 學期平日 12:00 午間尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 86 站、滿站主導 37 站）。}}{10}{figure.caption.13}%
+\contentsline {figure}{\numberline {2.7}{\ignorespaces 學期平日 17:00 晚尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 91 站、滿站主導 32 站）。}}{10}{figure.caption.14}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces 臺大 123 站空間距離核衰減熱區與鄰近耦合範圍分佈圖。}}{26}{figure.caption.19}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces 地理鄰近圖拉普拉斯 $L_{\text {geo}}$ 與功能潮汐相似圖拉普拉斯 $L_{\text {func}}$ 之雙圖拓撲對照圖。}}{26}{figure.caption.20}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces 臺大 123 站開放街圖單車路網 Dijkstra 最短路徑與歐氏直線距離拓撲對照圖。}}{29}{figure.caption.25}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces 2025 年 07:00、12:00 與 16:00 調度觸發時段在不同車隊規模下之每站小時流失旅次掃描曲線。}}{34}{figure.caption.28}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsfinish 

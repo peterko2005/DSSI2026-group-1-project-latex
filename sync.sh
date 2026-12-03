@@ -59,7 +59,7 @@ case "$ACTION" in
       export GIT_INDEX_FILE="$TEMP_INDEX"
       git add -A --force "$REL_PATH"
       git rm --cached -r --ignore-unmatch '*.DS_Store' >/dev/null 2>&1 || true
-      git rm --cached --ignore-unmatch 'Data_Science_and_Social_Inquiry/project/proposal/contents/code/test/outputs_benchmark/exposure_artifacts/exp_06_train_test_predictions_key.parquet' >/dev/null 2>&1 || true
+      git rm --cached --ignore-unmatch 'Data_Science_and_Social_Inquiry/project/proposal/contents/code/nb_demand_regression/test/outputs_benchmark/exposure_artifacts/exp_06_train_test_predictions_key.parquet' >/dev/null 2>&1 || true
       FULL_BACKUP_TREE=$(git write-tree)
       BACKUP_SUBTREE=$(git rev-parse "$FULL_BACKUP_TREE:$REL_PATH")
       unset GIT_INDEX_FILE

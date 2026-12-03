@@ -1,0 +1,274 @@
+{
+  "champion_model": "OD9_Causal_F5_OD_Tracker",
+  "selection_protocol": "Strict 2024-only training & 2024 Q4 temporal CV (ZERO 2025 leakage)",
+  "n_stations": 123,
+  "cold_start_stations": [
+    {
+      "station_id": "500119097",
+      "station_name": "臺大人文館",
+      "launch_date": "2025-02-04"
+    },
+    {
+      "station_id": "500101266",
+      "station_name": "臺科大側門(基隆路四段73巷)",
+      "launch_date": "2025-09-26"
+    },
+    {
+      "station_id": "500101265",
+      "station_name": "羅斯福路三段283巷",
+      "launch_date": "2025-10-10"
+    }
+  ],
+  "p3f5_parity_check": {
+    "Rent Y+": {
+      "TE25_common_F5_wRMSE": 0.22413190804678987,
+      "TE25_common_RAW_wRMSE": 0.23404273775791076,
+      "TE25_123_F5_wRMSE": 0.22430172291862627,
+      "TR24_F5_wRMSE": 0.11343555188730534,
+      "TE25_common_F5_MSE": 49.51456318030319,
+      "TE25_common_F5_MAE": 3.9105377081906223,
+      "TE25_common_F5_Bias_pct": -0.2542356066850493
+    },
+    "Return Y-": {
+      "TE25_common_F5_wRMSE": 0.0972347687266951,
+      "TE25_common_RAW_wRMSE": 0.10171520639932029,
+      "TE25_123_F5_wRMSE": 0.09704140189982988,
+      "TR24_F5_wRMSE": 0.08943732098026144,
+      "TE25_common_F5_MSE": 28.30806783310153,
+      "TE25_common_F5_MAE": 2.8276579618227737,
+      "TE25_common_F5_Bias_pct": 0.3274732137544589
+    },
+    "OutsideInflow": {
+      "TE25_common_F5_wRMSE": 0.0314996732539819,
+      "TE25_common_RAW_wRMSE": 0.032713844598827,
+      "TE25_123_F5_wRMSE": 0.031416669718002076,
+      "TR24_F5_wRMSE": 0.02808321215010351,
+      "TE25_common_F5_MSE": 3.0891764440658283,
+      "TE25_common_F5_MAE": 1.0172779632874862,
+      "TE25_common_F5_Bias_pct": 0.3041100876411962
+    }
+  },
+  "hyperparameters_2024_cv": {
+    "OD1_gravity": {
+      "gamma_per_km": 0.6371893294119428,
+      "b_self": 0.5683900834760921,
+      "b_out": 3.239769722855883
+    },
+    "OD5_v2_coldstart": {
+      "ell_out_m": 150.0,
+      "ell_in_m": 320.0,
+      "eta_cold": 0.45,
+      "lambda_tail_v2_support": 0.18,
+      "cold_out_v2_neighbors": {
+        "500119097": [
+          [
+            "500119045",
+            77.60558147090681,
+            0.23849870173792492
+          ],
+          [
+            "500119055",
+            141.5271184865558,
+            0.15574503618562172
+          ],
+          [
+            "500119079",
+            145.16918384722612,
+            0.15200901845463521
+          ],
+          [
+            "500119077",
+            159.90145391185678,
+            0.13778916365231678
+          ],
+          [
+            "500119065",
+            195.5892935390379,
+            0.10861459453049391
+          ],
+          [
+            "500119056",
+            236.70071671329856,
+            0.08257687122359847
+          ],
+          [
+            "500119058",
+            255.44139504873817,
+            0.0728783619235204
+          ],
+          [
+            "500119050",
+            306.3962997320036,
+            0.0518882522918886
+          ]
+        ],
+        "500101266": [
+          [
+            "500101025",
+            27.926008821569425,
+            0.6202665570268895
+          ],
+          [
+            "500101024",
+            275.0786672794466,
+            0.11939829565552262
+          ],
+          [
+            "500101027",
+            298.4092724993504,
+            0.10219957900968192
+          ],
+          [
+            "500101023",
+            368.5694870043685,
+            0.06401982462216038
+          ],
+          [
+            "500101034",
+            483.03886635875403,
+            0.029846381192863442
+          ],
+          [
+            "500101021",
+            501.25882546325045,
+            0.026432576436685354
+          ],
+          [
+            "500106135",
+            511.858451423405,
+            0.024629207424014202
+          ],
+          [
+            "500101028",
+            605.329785725749,
+            0.013207578632182687
+          ]
+        ],
+        "500101265": [
+          [
+            "500101018",
+            179.85000016924886,
+            0.24345176936239904
+          ],
+          [
+            "500101094",
+            210.98102032447548,
+            0.1978241918087006
+          ],
+          [
+            "500101009",
+            255.7393606817805,
+            0.1467880603910165
+          ],
+          [
+            "500101012",
+            289.13570937926613,
+            0.11748932233809202
+          ],
+          [
+            "500101010",
+            336.93529065496267,
+            0.08542882563618276
+          ],
+          [
+            "500101008",
+            354.1344229849468,
+            0.07617419053017623
+          ],
+          [
+            "500101016",
+            363.72541056076875,
+            0.0714560647059728
+          ],
+          [
+            "500101014",
+            386.5067092171995,
+            0.06138757522746004
+          ]
+        ]
+      }
+    },
+    "OD6_weather_tilt": {
+      "selected_spec": "OD6b_OutShare_RainOnly_2feat",
+      "features": [
+        "log1p_Precip",
+        "is_rain",
+        "temp_hot_hinge",
+        "temp_cold_hinge",
+        "humd_z",
+        "exam",
+        "event_tier1"
+      ],
+      "delta_out": {
+        "log1p_Precip": -0.03794,
+        "is_rain": -0.20053,
+        "temp_hot_hinge": 0.0,
+        "temp_cold_hinge": 0.0,
+        "humd_z": 0.0,
+        "exam": 0.0,
+        "event_tier1": 0.0
+      },
+      "delta_dist": {
+        "log1p_Precip": 0.0,
+        "is_rain": 0.0,
+        "temp_hot_hinge": 0.0,
+        "temp_cold_hinge": 0.0,
+        "humd_z": 0.0,
+        "exam": 0.0,
+        "event_tier1": 0.0
+      },
+      "delta_mrt": {
+        "log1p_Precip": 0.0,
+        "is_rain": 0.0,
+        "temp_hot_hinge": 0.0,
+        "temp_cold_hinge": 0.0,
+        "humd_z": 0.0,
+        "exam": 0.0,
+        "event_tier1": 0.0
+      }
+    },
+    "OD7_outside_inflow_f5": {
+      "rho_net": 0.92,
+      "rho_s": 0.94,
+      "tau0_s": 250.0,
+      "c0_net": 2.0,
+      "M_clip": 0.25,
+      "M_clip_net": 0.25,
+      "u_hard": 0.4,
+      "u_full": 1.5,
+      "h_min": 6.0,
+      "h_full": 16.0,
+      "sigma_net": 0.1497,
+      "sigma_s": 0.2727,
+      "h_cusum_net": 2.4,
+      "h_cusum_s": 2.8,
+      "k_slack": 0.35,
+      "rho_fast_net": 0.6,
+      "rho_fast_s": 0.6
+    },
+    "OD8_ipf": {
+      "kappa": 0.7,
+      "tau_ipf": 5.0,
+      "n_iter": 4
+    },
+    "OD9_online_f5_od": {
+      "rho_od": 0.85,
+      "tau_dest": 80.0,
+      "tau_out": 60.0
+    }
+  },
+  "bundle_size_MB": 67.45,
+  "elapsed_sec": 198.8,
+  "artifacts_sha256": {
+    "od_01_tournament_2025_oos.csv": "a91ec2e7b61135b996cb1bf7c43cbd84520335b1aed2aec4c68d8ceb1911651c",
+    "od_02_2024_cv_tuning_and_graveyard.csv": "9221bd5646cc1b3c59b2dec3b18fa1dd258575832ba6a97581a8d5891fe9ad92",
+    "od_03_train2024_vs_test2025_diagnostics.csv": "2142fa9ff0c29c5a80e5e4f81ea36760c2e54dd2c4f67d43e340008483b17367",
+    "od_04_shock_stress_tests.csv": "299a9b62a9e90986a1510b0e4c0d079f8ebe86962e34c3a089084c499950ecc4",
+    "od_05_coldstart_3stations_audit.csv": "3b775f11d0783bcee17fd9ad67ea28171fd5df2b89bb3998e9364f3a1b0fee00",
+    "od_champion_convolved_returns_2024.parquet": "c3e095a0bf2b5d03bd5668a9a3c98b4f7306528e7fce69e18b0712dd59f8b7b3",
+    "od_champion_convolved_returns_2025.parquet": "fc973ea79c6b893510fa97c9e43dfe8d908c07f1559474110017adf26eaaf34a",
+    "od_champion_model_bundle.npz": "e6d368bafee35b5d171efa92a6024776568f92d2b7be8c67dbff2b62c1ffc3ab",
+    "od_shock_resilience_engine.py": "7707d439dc73e10b8b64edc3ec5de9f196ee9ce11729f221216c2a5531d2c7ff"
+  },
+  "shock_lab_elapsed_sec": 89.0
+}

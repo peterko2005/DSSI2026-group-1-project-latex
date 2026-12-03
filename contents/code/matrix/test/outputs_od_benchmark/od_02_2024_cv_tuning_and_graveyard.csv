@@ -1,0 +1,64 @@
+stage,candidate,metric_name,cv_value,status,notes
+OD5_Outbound_LOSO_2024,Euclidean_Baseline_ell150m,LOSO_Outbound_NLL_2024,3.6826074835220832,CANDIDATE,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Outbound_LOSO_2024,Euclidean_Baseline_ell250m,LOSO_Outbound_NLL_2024,3.6895772001516605,CANDIDATE,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Outbound_LOSO_2024,Euclidean_Baseline_ell350m,LOSO_Outbound_NLL_2024,3.6939891827096742,CANDIDATE,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Outbound_LOSO_2024,Euclidean_Baseline_ell500m,LOSO_Outbound_NLL_2024,3.697892207740533,CANDIDATE,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Outbound_LOSO_2024,Euclidean_Baseline_ell750m,LOSO_Outbound_NLL_2024,3.701283287331687,CANDIDATE,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Outbound_LOSO_2024,V2_HumanBikeNet_ell150m,LOSO_Outbound_NLL_2024,3.6725819228884,SELECTED,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Outbound_LOSO_2024,V2_HumanBikeNet_ell250m,LOSO_Outbound_NLL_2024,3.6815486950209246,CANDIDATE,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Outbound_LOSO_2024,V2_HumanBikeNet_ell350m,LOSO_Outbound_NLL_2024,3.687545244748849,CANDIDATE,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Outbound_LOSO_2024,V2_HumanBikeNet_ell500m,LOSO_Outbound_NLL_2024,3.6930107388558255,CANDIDATE,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Outbound_LOSO_2024,V2_HumanBikeNet_ell750m,LOSO_Outbound_NLL_2024,3.697851055031622,CANDIDATE,V2 vs Euclidean outbound cold-start on 40 held-out 2024 stations
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell150m_eta0.25,LOSO_Inbound_LocalNLL_2024,4.091529211056825,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell150m_eta0.45,LOSO_Inbound_LocalNLL_2024,4.052608208480069,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell150m_eta0.65,LOSO_Inbound_LocalNLL_2024,4.046414248398833,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell150m_eta0.85,LOSO_Inbound_LocalNLL_2024,4.052885174518594,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell150m_eta1.00,LOSO_Inbound_LocalNLL_2024,4.06191466295434,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell220m_eta0.25,LOSO_Inbound_LocalNLL_2024,4.0636222950034675,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell220m_eta0.45,LOSO_Inbound_LocalNLL_2024,4.041461581476891,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell220m_eta0.65,LOSO_Inbound_LocalNLL_2024,4.049032951208282,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell220m_eta0.85,LOSO_Inbound_LocalNLL_2024,4.06725367790617,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell220m_eta1.00,LOSO_Inbound_LocalNLL_2024,4.0841000051037675,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell320m_eta0.25,LOSO_Inbound_LocalNLL_2024,4.048649246551026,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell320m_eta0.45,LOSO_Inbound_LocalNLL_2024,4.04057364611067,SELECTED,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell320m_eta0.65,LOSO_Inbound_LocalNLL_2024,4.059397553098635,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell320m_eta0.85,LOSO_Inbound_LocalNLL_2024,4.087024242367488,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell320m_eta1.00,LOSO_Inbound_LocalNLL_2024,4.110032993431508,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell450m_eta0.25,LOSO_Inbound_LocalNLL_2024,4.04145159869645,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell450m_eta0.45,LOSO_Inbound_LocalNLL_2024,4.043712020946876,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell450m_eta0.65,LOSO_Inbound_LocalNLL_2024,4.070632773456722,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell450m_eta0.85,LOSO_Inbound_LocalNLL_2024,4.104921063781119,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_Inbound_Huff_LOSO_2024,V2_Huff_ell450m_eta1.00,LOSO_Inbound_LocalNLL_2024,4.132242298945079,CANDIDATE,2024 LOSO inbound attraction + neighbor cannibalization joint NLL
+OD5_V2TailSupport_2024Q4_CV,lambda_tail=0.00,CV24Q4_OOS_NLL,3.667370574535335,ELIMINATED,Fixes OD4 zero-support Dirichlet tail holes via V2 Bike-Network support floor
+OD5_V2TailSupport_2024Q4_CV,lambda_tail=0.02,CV24Q4_OOS_NLL,3.654103785760737,ELIMINATED,Fixes OD4 zero-support Dirichlet tail holes via V2 Bike-Network support floor
+OD5_V2TailSupport_2024Q4_CV,lambda_tail=0.05,CV24Q4_OOS_NLL,3.6399357638723706,ELIMINATED,Fixes OD4 zero-support Dirichlet tail holes via V2 Bike-Network support floor
+OD5_V2TailSupport_2024Q4_CV,lambda_tail=0.08,CV24Q4_OOS_NLL,3.6292169575943616,ELIMINATED,Fixes OD4 zero-support Dirichlet tail holes via V2 Bike-Network support floor
+OD5_V2TailSupport_2024Q4_CV,lambda_tail=0.12,CV24Q4_OOS_NLL,3.6181426769694642,ELIMINATED,Fixes OD4 zero-support Dirichlet tail holes via V2 Bike-Network support floor
+OD5_V2TailSupport_2024Q4_CV,lambda_tail=0.18,CV24Q4_OOS_NLL,3.6060276935787687,SELECTED,Fixes OD4 zero-support Dirichlet tail holes via V2 Bike-Network support floor
+OD6_WeatherTilt_2024Q4_CV,No_Weather_Tilt (OD5_Prior),CV24Q4_OOS_NLL,3.3224568617344694,BASELINE,Zero weather/campus tilting baseline on 2024 Q4
+OD6_WeatherTilt_2024Q4_CV,OD6a_OutShare_WeatherCampus_7feat,CV24Q4_OOS_NLL,3.3229531355315767,ELIMINATED,delta_NLL vs OD5 = +0.000496
+OD6_WeatherTilt_2024Q4_CV,OD6b_OutShare_RainOnly_2feat,CV24Q4_OOS_NLL,3.322228892660758,SELECTED,delta_NLL vs OD5 = -0.000228
+OD6_WeatherTilt_2024Q4_CV,OD6c_Joint_OutShare_Dist_MRT_3ch,CV24Q4_OOS_NLL,3.32310649000963,ELIMINATED,delta_NLL vs OD5 = +0.000650
+OD8_IPF_Damping_2024Q4_CV,kappa=0.00_tau5,CV24Q4_Joint_NLL_RetWRMSE,2.0,ELIMINATED,"Q4_NLL=3.60576, Q4_Ret_wRMSE=0.12322, Bias=-0.38%"
+OD8_IPF_Damping_2024Q4_CV,kappa=0.15_tau5,CV24Q4_Joint_NLL_RetWRMSE,1.9855942755446765,ELIMINATED,"Q4_NLL=3.59931, Q4_Ret_wRMSE=0.12167, Bias=-0.42%"
+OD8_IPF_Damping_2024Q4_CV,kappa=0.30_tau5,CV24Q4_Joint_NLL_RetWRMSE,1.9745719952918894,ELIMINATED,"Q4_NLL=3.59441, Q4_Ret_wRMSE=0.12047, Bias=-0.46%"
+OD8_IPF_Damping_2024Q4_CV,kappa=0.50_tau5,CV24Q4_Joint_NLL_RetWRMSE,1.9650648008935345,ELIMINATED,"Q4_NLL=3.58977, Q4_Ret_wRMSE=0.11946, Bias=-0.51%"
+OD8_IPF_Damping_2024Q4_CV,kappa=0.70_tau5,CV24Q4_Joint_NLL_RetWRMSE,1.9615758557524199,SELECTED,"Q4_NLL=3.58699, Q4_Ret_wRMSE=0.11913, Bias=-0.55%"
+OD8_IPF_Damping_2024Q4_CV,kappa=0.85_tau5,CV24Q4_Joint_NLL_RetWRMSE,1.9628801214287994,ELIMINATED,"Q4_NLL=3.58600, Q4_Ret_wRMSE=0.11932, Bias=-0.59%"
+OD8_IPF_Damping_2024Q4_CV,kappa=1.00_tau5,CV24Q4_Joint_NLL_RetWRMSE,1.9676287657965412,ELIMINATED,"Q4_NLL=3.58592, Q4_Ret_wRMSE=0.11991, Bias=-0.63%"
+DelayKernel_Ablation_2024Q4_CV,0Tap_Instantaneous_NoDelay,CV24Q4_Ret123_wRMSE,0.11867865511808863,COMPARED,"MSE=39.59, MAE=3.260, Bias=-0.59%"
+DelayKernel_Ablation_2024Q4_CV,2Tap_SamePlusNext_MassConserved,CV24Q4_Ret123_wRMSE,0.11920106054396469,COMPARED,"MSE=39.94, MAE=3.273, Bias=-0.56%"
+DelayKernel_Ablation_2024Q4_CV,3Tap_Exact_Same_Next_Ge2,CV24Q4_Ret123_wRMSE,0.11912713933671468,SELECTED,"MSE=39.88, MAE=3.272, Bias=-0.55%"
+OD9_OnlineTracker_2024Q4_CV,rho=0.85_tau=80,CV24Q4_Joint_NLL_RetWRMSE,1.9567419932051697,SELECTED,"Q4_NLL=3.58252, Q4_Ret_wRMSE=0.11868, OutMAE=1.645pp"
+OD9_OnlineTracker_2024Q4_CV,rho=0.85_tau=200,CV24Q4_Joint_NLL_RetWRMSE,1.957915520001186,ELIMINATED,"Q4_NLL=3.58358, Q4_Ret_wRMSE=0.11879, OutMAE=1.639pp"
+OD9_OnlineTracker_2024Q4_CV,rho=0.85_tau=400,CV24Q4_Joint_NLL_RetWRMSE,1.9588346364185978,ELIMINATED,"Q4_NLL=3.58429, Q4_Ret_wRMSE=0.11888, OutMAE=1.636pp"
+OD9_OnlineTracker_2024Q4_CV,rho=0.92_tau=80,CV24Q4_Joint_NLL_RetWRMSE,1.9572123353348787,ELIMINATED,"Q4_NLL=3.58183, Q4_Ret_wRMSE=0.11877, OutMAE=1.612pp"
+OD9_OnlineTracker_2024Q4_CV,rho=0.92_tau=200,CV24Q4_Joint_NLL_RetWRMSE,1.958517637338539,ELIMINATED,"Q4_NLL=3.58315, Q4_Ret_wRMSE=0.11888, OutMAE=1.608pp"
+OD9_OnlineTracker_2024Q4_CV,rho=0.92_tau=400,CV24Q4_Joint_NLL_RetWRMSE,1.9593391724913551,ELIMINATED,"Q4_NLL=3.58394, Q4_Ret_wRMSE=0.11896, OutMAE=1.610pp"
+OD9_OnlineTracker_2024Q4_CV,rho=0.96_tau=80,CV24Q4_Joint_NLL_RetWRMSE,1.9574956403082076,ELIMINATED,"Q4_NLL=3.58136, Q4_Ret_wRMSE=0.11882, OutMAE=1.618pp"
+OD9_OnlineTracker_2024Q4_CV,rho=0.96_tau=200,CV24Q4_Joint_NLL_RetWRMSE,1.9588543683582438,ELIMINATED,"Q4_NLL=3.58278, Q4_Ret_wRMSE=0.11894, OutMAE=1.612pp"
+OD9_OnlineTracker_2024Q4_CV,rho=0.96_tau=400,CV24Q4_Joint_NLL_RetWRMSE,1.9595789483526755,ELIMINATED,"Q4_NLL=3.58364, Q4_Ret_wRMSE=0.11900, OutMAE=1.609pp"
+Graveyard_Eliminated_Models,OD0_Uniform,TEST2025_OOS_NLL,4.820281565605024,GRAVEYARD,"Assigns uniform 1/124 probability across all destinations; ignores spatial decay, campus corridors, and tidal structure. (2025 OOS NLL=4.8203, Top5=29.46%, ZeroProb=0.00%, Ret123_wRMSE=0.22638)"
+Graveyard_Eliminated_Models,OD1_PureGravity_Euc,TEST2025_OOS_NLL,3.9216467515823754,GRAVEYARD,"Static Euclidean gravity (gamma=0.637/km); ignores AM/PM campus tidal directionality, MRT hubs, and NTU wall/gate bike-network barriers. (2025 OOS NLL=3.9216, Top5=39.32%, ZeroProb=0.00%, Ret123_wRMSE=0.14531)"
+Graveyard_Eliminated_Models,OD2_RawUnsmoothed_2024,TEST2025_OOS_NLL,4.192079468954689,GRAVEYARD,"Zero-smoothing 192-regime raw counts suffer severe zero-probability/NaN crash rate on 2025 OOS trips. (2025 OOS NLL=4.1921, Top5=46.17%, ZeroProb=8.88%, Ret123_wRMSE=0.10796)"
+Graveyard_Eliminated_Models,OD3_TimeInvariant_2024,TEST2025_OOS_NLL,3.623863511475247,GRAVEYARD,"Pools all 24h and weekday/weekend regimes into a single static matrix; destroys AM MRT->Campus vs PM Campus->MRT tidal reversal. (2025 OOS NLL=3.6239, Top5=45.07%, ZeroProb=0.53%, Ret123_wRMSE=0.13694)"

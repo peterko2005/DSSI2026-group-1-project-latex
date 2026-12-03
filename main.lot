@@ -1,9 +1,13 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {2.1}{\ignorespaces 研究採用之多源異質實證資料集規模與特徵彙整表（2024--2025 年）}}{5}{table.caption.6}%
-\contentsline {table}{\numberline {2.2}{\ignorespaces 研究場域大型活動指標（$\text {Event}_s$）分級定義與 2024--2025 年收錄清冊彙整表}}{12}{table.caption.7}%
-\contentsline {table}{\numberline {2.3}{\ignorespaces 現場營運狀況對分子、分母與真實需求率估計量之影響彙整表}}{20}{table.caption.11}%
+\contentsline {table}{\numberline {2.1}{\ignorespaces 2024 至 2025 年臺大 123 站多源資料稽核與 TDX 採樣品質彙整表}}{6}{table.caption.7}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces 學期平日（$N = 321$ 日）三尖峰時段 123 站淨流量與空滿站截斷風險彙整}}{9}{table.caption.11}%
 \addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces 低秩 Poisson QMLE 估計結果與 2025 年樣本外診斷檢定}}{24}{table.caption.17}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces 2025 年樣本外需求預測模型規格比較與 Diebold--Mariano HAC 檢定}}{24}{table.caption.18}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces 2025 年樣本外時變 OD 馬可夫鏈遞進消融檢驗}}{29}{table.caption.26}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces 2025 年樣本外佇列配置策略實證比較}}{33}{table.caption.27}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces 第一階段 2025 年真實資料非循環自然實驗與雙邊未截斷暴露仲裁結果}}{35}{table.caption.29}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsfinish 

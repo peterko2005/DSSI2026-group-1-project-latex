@@ -1,0 +1,65 @@
+# Chapter 3.6 Stage-2 Blueprint: Coupled Full-60-Min Network & Hostile Parallel-Universe Verification
+
+**Scope & Continuity Across Stages**
+- **Stage 1 (Completed — 100% Real 2024–2025 Data)**: `ch36_real_eval_engine.py` delivers non-circular real-world evidence (`eval_01`–`eval_05`) with zero synthetic data: exogenous truck-replenishment surges, 1,331 within-cell sunny peak matched Supply-Rich vs. Supply-Starved pairs (`+5.73` bikes/hr, `1.45×`, $p = 8.6\times 10^{-126}$), 1.44M station-hours of raw-TDX minute-level pre-zero trajectory forensics (`3.96m` pre-zero vs. `19.04m` `trough=1` stall = `4.8×`), the Ch. 3.6 Policy 1–4 pure user-regret scoreboard (with `Q10a_MarkovCoupled_Latent60_FlowCons` & `Q10a_Latent60_Fleet_Nemp_Greedy` as flow-conserving primary Policy 4, and `Q10_MarkovCoupled_NB2_Champion` retained as Lucas-Critique diagnostic ablation), and the strictly two-sided uncensored `eval_05` audit (`Matched_TwoSided_Uncensored_Peak`, $N = 15{,}845$, where decoupled `EXP_EMPTY_Rent_CONST60_Ret` beats `CONST_60` by `-2.07%`).
+- **Stage 2 (Next Week — Coupled Network Equilibrium & Hostile Stress Tests)**: Directly addresses the **two remaining questions** that Stage-1 real-data single-hour evaluation cannot isolate on its own:
+  1. **Full-60-Min Coupled Exposure Showdown (3-World Minimax Matrix)**: In Stage 1 `eval_05`, exposure regimes were tested *uncoupled* (raising $\hat{\lambda}$ without closing the network return flow $\hat{\mu}^{\text{net}}$ via `OD9`), which penalized exposure correction with artificial dock-full losses. Stage 2 evaluates every exposure regime (`CONST_60`, `EXP_EMPTY_ONLY [LB]`, `EXP_TROUGH [UB]`, and auxiliary `EXP_CAUSAL_PAST72H`) **inside the fully coupled 123-station Markov closed loop** (`P3+F5` + `OD9` + `Q10a_Latent60` + `N_emp = 1,243` Greedy) across a **3-World Minimax Decision Matrix**:
+     - **World A**: Zero broken bikes ($D_{i,s} = 0$, pure physical depletion).
+     - **World B**: Sudden random broken bikes ($D_{i,s} \in \{0, 1, 2, 3\}$ drawn fresh per station-day with zero persistence).
+     - **World C**: Persistent multi-day broken bikes + sparse 2025 Q2–Q4 TDX polling (`12 -> 5 -> 2 upd/h`).
+     - *Decision Rule*: Identify the **Minimax-Regret exposure estimator** across Worlds A–C (minimizing worst-case user regret across unknown broken-bike worlds, rather than optimizing only one assumed world).
+  2. **Adversarial Structural Invariance & Comprehensive Counterfactual Suite**: Deliberately violates our own modeling assumptions (Poisson stationarity, persistent broken bikes, incumbent operator policy) and runs all feasible operational counterfactuals so Chapter 4 can directly answer *"how much does the network improve once rebalanced, and which improvement mechanism works best?"*
+
+---
+
+## Core Design Principles (Locked from Post-Stage-1 & `/grill-me` Synthesis)
+
+1. **Zero-Threshold Partial Identification Primary Framing (Strictly Aligned with Chapter 2)**:
+   - Honor Chapter 2's **zero ad-hoc threshold** philosophy — **do NOT promote parameterized cutoffs (`72h`, `K_max=3`) as the primary thesis method**:
+     - `CONST_60` — Naive baseline (zero exposure adjustment).
+     - **`EXP_EMPTY_ONLY` ($I_{i,\tau^-} > 0$) — Zero-Threshold Physical Lower Bound ($\hat{\lambda}^{\text{LB}}$)**: Strictly $\mathcal{F}_{\tau^-}$-predictable (exact Doob–Meyer unbiased when $D_{i,s} = 0$); `0` is a physical boundary of existence, not an empirical threshold.
+     - **`EXP_TROUGH` ($I_{i,\tau^-} > b_{i,s}$) — Zero-Threshold Conservative Upper Envelope ($\hat{\lambda}^{\text{UB}}$)**: Original Chapter 2 envelope ($b_{i,s} \ge D_{i,s}$), guaranteed to cover arbitrary unknown broken-bike floors $D_{i,s}$, and automatically collapsing identically to `EXP_EMPTY_ONLY` whenever a station actually hits `0` bikes ($b_{i,s} = 0$).
+     - *Auxiliary Sensitivity Only*: `EXP_CAUSAL_PAST72H` (retains `72h / K_max=3` strictly as an appendix sensitivity benchmark to test persistent multi-day broken bikes vs. sudden random broken bikes).
+2. **Physical Capacity Fact-Check (No False `capped_99` Bug)**:
+   - Station capacities up to `99` docks in TDX reflect **real physical dock counts** (not a 2-digit TDX truncation bug). All Stage-2 simulations use exact station `C_usable` directly from TDX without artificial cap-imputation.
+3. **Anti-Circularity & Ticket-Timestamp Honesty**:
+   - Taipei YouBike ticket timestamps (`YouBike_traffic_2025_v7.parquet`) are truncated to `:00:00` (hourly totals, **not** minute-level timestamps). Therefore, **U1** replays **real exact 2025 hourly arrival totals** $Y^+_{i,s}$ from Supply-Rich uncensored peak hours (`eval_02`) across multiple intra-hour arrival-timing profiles (uniform, empirical TDX step-drop timing, and U2 burst waves) — zero fabricated hourly demand means!
+4. **Pure User-Regret Objective & Zero Upstream Mutation**:
+   - Zero truck/vendor dispatch cost (old Ch. 3.5 truck-routing MIP permanently deleted); all policies scored strictly on **true simulated unserved rentals, unserved returns, total lost demand %, realizable Service Level %, 0-failure survival %, V2 detour-weighted loss (`1.4167` return/rent ratio), tail risk (P95/P99 worst-station regret), spatial equity (Gini / Top-20 vs. rest), and full-day network throughput** under both unconstrained hourly targets and exact fixed real fleet ($N_{\text{emp}} = 1{,}243$ bikes, zero new bikes), plus fleet-scale sweeps ($30\%$–$70\%$ of docks).
+   - Strictly read-only on `econ-5166-student-kit/`, `nb_demand_regression/`, `matrix/`, and `queue_allocation/` via portable relative paths (zero `/Users/` paths).
+
+---
+
+## The 5 Stage-2 Verification Modules (`U0` Real-Data Cross-Equation + `U1`–`U4` Hostile Parallel Universes)
+
+| Test ID | Universe / Test Name | Mechanism & Hostile Stress | Core Scientific Question & Exact Verdict Target | Target Artifact |
+|---|---|---|---|---|
+| **U0** | **Cross-Equation Downstream Return Over-Identification Test (100% Real 2025 Data!)** | Push each Rent exposure model's forecast $\hat{\lambda}^{(m)}_{i,t}$ through the **Ch. 3.3 Time-Varying OD Matrix $P_{ij,t}$ (testing both static `OD6` and online `OD9` to avoid online-tracker absorption!) + 2-Tap delay kernel** to predict **downstream non-full internal Return counts `return_from_field` ($Y^{-,\text{in}}_{j,t}$, excluding `return_from_outside`!)** under **two clean conditions**: **(U0a)** *Upstream-Uncensored × Downstream-NonFull Sunny Peak Hours* with origin open-mass sensitivity $\theta \in \{0.85, 0.90, 0.95\}$ (pushing full $60\hat{\lambda}^{(m)}_{i,t}$ — zero Rent-side circularity!) and **(U0b)** *Full-Year Physical Flow Conservation* (multiplying $\hat{\lambda}^{(m)}_{i,t}$ by each origin's physical open minutes $E^{\text{open}}_{i,t}$ before convolving into $P_{ij,t}$). | **Zero Rent-side circularity!** Judges `CONST_60` vs. zero-threshold `EXP_EMPTY_ONLY [LB]` vs. zero-threshold `EXP_TROUGH [UB]` (plus auxiliary `EXP_CAUSAL_PAST72H`) purely on whether their predicted outbound demand physically reproduces **downstream observed internal Returns `return_from_field`** across all 123 stations! | `sim_00_cross_eq_downstream_return_overid.csv` |
+| **U1** | **Real-Data Counterfactual Stockout Censoring** | Take **real 2025 Supply-Rich uncensored peak hours** (`eval_02`, where true hourly demand $Y^{\text{true}}_{i,s}$ is 100% real observed human demand), allocate those exact real counts within the hour under 3 arrival-timing profiles (uniform, empirical TDX drop-weighted, and bursty), and **artificially cap initial stock** $I_0 \in \{2, 5, 10\}$ to induce $10\%$–$60\%$ stockout censoring. | **Zero synthetic demand means!** Tests whether the zero-threshold bounds $[\text{EXP\_EMPTY\_ONLY},\, \text{EXP\_TROUGH}]$ reliably bracket real $Y^{\text{true}}$ and outperform `CONST_60` as censoring severity rises. | `sim_01_counterfactual_censoring.csv` |
+| **U2** | **Non-Poisson Class-Bell Bursts (Intra-Hour Wave Violation)** | Deliberately **violate** Ch. 3.4 homogeneous Poisson arrivals by concentrating $60\%$–$80\%$ of NTU hourly demand into 10–15 minute **class-bell transition bursts** (`:50–:05` / `:00–:15`) + NB2/Hawkes overdispersed clusters ($\alpha \in [0.05, 0.30]$). | Exposes the **exact mathematical breaking boundary** of exposure correction & homogeneous queues; tests whether **NB2 risk-aware quadrature (`Q9`/`Q10a`)** + Liang minimax intervals retain lower regret than `Q3` (Det-LD) and `Q6` (Poisson) under severe campus bell waves. | `sim_02_nonpoisson_classbell_bursts.csv` |
+| **U3** | **3-World Broken-Bike Injection (Zero vs. Sudden Random vs. Persistent) + Sparse TDX** | Explicitly implement the **3-World Minimax Matrix**: **(World A)** $D_{i,s} = 0$ (zero broken bikes), **(World B)** Sudden Random Broken Bikes ($D_{i,s} \in \{0,1,2,3\}$ drawn randomly per day/hour with **zero past persistence**), and **(World C)** Persistent Multi-Day Broken Bikes + sparse TDX polling (`12 -> 5 -> 2 upd/h` + random dropouts). | Directly resolves the Ch. 2 boundary question: computes the **3-World Minimax Regret** of `CONST_60`, `EXP_EMPTY_ONLY [LB]`, `EXP_TROUGH [UB]`, and auxiliary `EXP_CAUSAL_PAST72H` across all $(D_i, \Delta t_{\text{TDX}})$ worlds. | `sim_03_broken_bike_sparse_tdx.csv` |
+| **U4** | **Full-60-Min Coupled 123-Station Network & Comprehensive Counterfactual Suite** | **Full 123-station coupled 1-minute discrete-event day-long simulator** (`06:00–22:00` across representative Sunny, Heavy Rain, Exam, and Tier-1 Event days): every successful rental physically leaves origin $i$, travels $\tau_{ij}$ along `OD9` / empirical OD, and arrives at destination $j$. Run **all feasible operational counterfactuals**: (1) **All 4 exposure regimes inside the fully coupled `P3+F5 + OD9 + Q10a_Latent60` & `N_emp=1,243` loop** (plus `Q10_CausalDep` Lucas-Critique ablation); (2) **Multi-peak rebalancing schedules** (06:30 static-only vs. 3-peak resets at 07:00 / 12:00 / 16:00); (3) **Interval-triggered (`[l_lo, l_hi]`) vs. Point-target (`l*`) physical move-volume & user-regret Pareto** (measuring physical bikes moved without monetary vendor cost); (4) **V2-distance nearest-neighbor spillover vs. pure blocking**; (5) **Equal-weight (`1:1`) vs. V2 detour-weighted (`1.4167:1`) regret**; (6) **Tail risk (P95/P99) & spatial equity (Top-20 bottlenecks vs. peripheral stations)**. | **The Final Non-Circular Arbiter for Chapter 4**: (1) Does `CONST_60` collapse under the **Lucas Critique** once incumbent stockouts are removed? (2) Which coupled exposure + policy combination minimizes worst-case full-day user regret across Worlds A–C? (3) How much total regret reduction comes from better spatial allocation alone ($N_{\text{emp}} = 1{,}243$, zero new bikes) vs. fleet expansion ($40\%$–$60\%$ docks) vs. 3-peak interval-triggered rebalancing? | `sim_04_lucas_critique_network_eq.csv` |
+
+---
+
+## Plug-In Interface & Execution Plan (Next Week)
+
+```text
+contents/code/simulation_eval/
+├── ch36_real_eval_engine.py                        # Stage 1 (Completed — 100% Real Data)
+├── ch36_real_data_evaluation.ipynb                 # Stage 1 NB1 (Completed)
+├── ch36_stage2_adversarial_sim.py                  # Stage 2 Engine (U0–U4, next week)
+├── CH36_STAGE2_SIMULATOR_BLUEPRINT.md              # This locked blueprint
+├── outputs_eval_baseline/                          # Stage 1 baseline summaries & figures
+└── test/
+    ├── ch36_policy_and_exposure_verdict.ipynb      # Stage 1 NB2 (Completed)
+    └── outputs_eval_benchmark/
+        ├── eval_01..05_*.csv & eval_summary.json   # Stage 1 verified real-data artifacts
+        ├── sim_00..04_*.csv & sim_summary.json     # Stage 2 plug-in outputs (next week)
+        └── ch36_stage2_adversarial_verdict.ipynb   # Stage 2 course-skill notebook + 4 PNGs
+```
+
+- **Unified Schema Contract**:
+  - `sim_00_cross_eq_downstream_return_overid.csv`: `test_slice`, `od_matrix` (`OD6` / `OD9`), `theta_open_mass`, `demand_model`, `exposure_regime`, `N_hours`, `Mean_Obs_RetInField`, `Pred_RetInField`, `Bias_pct`, `MSE_RetInField`, `MAE_RetInField`, `DM_z_Daily_vs_CONST60`, `DM_p_Daily_vs_CONST60`.
+  - Every `sim_01..04` CSV shares Stage 1's exact policy taxonomy (`Policy_1_StatusQuo` through `Policy_4_MarkovCoupled_Latent60_FleetNemp` + `Policy_4_Diag_Q10_CausalDep`), exposure regime identifiers (`CONST_60`, `EXP_EMPTY_ONLY`, `EXP_TROUGH`, auxiliary `EXP_CAUSAL_PAST72H`), world identifiers (`World_A_ZeroBroken`, `World_B_RandomBroken`, `World_C_PersistentSparse`), and pure user-regret columns (`Sim_Lost_Rent_hr`, `Sim_Lost_Ret_hr`, `Sim_Lost_Trips_hr`, `Sim_V2_Detour_Loss_hr`, `Sim_Total_Throughput`, `Sim_Realizable_SL_pct`, `Sim_Zero_Fail_Surv_pct`, `Sim_P95_Station_Lost`, `Sim_Physical_Bikes_Moved`, `Paired_t_vs_Ref`, `Wilcoxon_p_vs_Ref`), allowing drop-in comparison with Stage 1 without refactoring any existing notebook.
+- **Verification Gate**: Fixed NumPy `SeedSequence` reproducibility, `0` NaNs/infs, `0` `/Users/` paths, `econ-5166-student-kit` SHA-256 verification, and visual PNG audit.

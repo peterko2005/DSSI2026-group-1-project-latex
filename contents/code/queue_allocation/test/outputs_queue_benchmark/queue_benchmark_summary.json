@@ -1,0 +1,211 @@
+{
+  "engine_version": "Ch3.3_Ch3.4.2_Queue_Allocation_v1.0",
+  "zero_truck_cost_policy": true,
+  "zero_2025_leakage": true,
+  "portable_relative_paths_pass": true,
+  "hardcoded_path_hits": [],
+  "audit_issues": [],
+  "p3_f5_parity": {
+    "Rent Y+": {
+      "wRMSE_2025_common": 0.22413190804678987,
+      "target_shock_artifacts": 0.224132,
+      "abs_diff": 9.195321012955837e-08,
+      "parity_pass": true,
+      "MSE_count": 49.51456318030319,
+      "MAE_count": 3.9105377081906223,
+      "Bias_pct": -0.2542356066850493
+    },
+    "Return Y-": {
+      "wRMSE_2025_common": 0.0972347687266951,
+      "target_shock_artifacts": 0.097235,
+      "abs_diff": 2.3127330489591813e-07,
+      "parity_pass": true,
+      "MSE_count": 28.30806783310153,
+      "MAE_count": 2.8276579618227737,
+      "Bias_pct": 0.3274732137544589
+    }
+  },
+  "phase2_q10_markov": {
+    "enabled": true,
+    "source_file_2025": "od_champion_convolved_returns_2025.parquet",
+    "source_file_2024": "od_champion_convolved_returns_2024.parquet",
+    "match_rate_2025_pct": 100.0,
+    "q10_models": [
+      "Q10a_MarkovCoupled_Latent60_FlowCons",
+      "Q10b_MarkovCoupled_Causal_MinimaxSL",
+      "Q10_MarkovCoupled_NB2_Champion"
+    ],
+    "phase2_runtime_seconds": 635.72
+  },
+  "tuned_2024q4_params": {
+    "beta_liang": 0.98,
+    "nb2_scale": 0.5,
+    "nb2_regimes": {
+      "base_normal": {
+        "n_hours_2024": 536652,
+        "alpha_rent": 0.041517586948482746,
+        "alpha_ret": 0.03267175175621318
+      },
+      "heavy_rain": {
+        "n_hours_2024": 7545,
+        "alpha_rent": 0.1965724923498062,
+        "alpha_ret": 0.223412645643843
+      },
+      "exam_week": {
+        "n_hours_2024": 30908,
+        "alpha_rent": 0.051628793058418054,
+        "alpha_ret": 0.04143342375603637
+      },
+      "tier1_event": {
+        "n_hours_2024": 28106,
+        "alpha_rent": 0.07986038393039384,
+        "alpha_ret": 0.08021465062848032
+      },
+      "cold_start_14d": {
+        "n_hours_2024": 2457,
+        "alpha_rent": 0.11712244136787257,
+        "alpha_ret": 0.07249923336576675
+      }
+    },
+    "v2_asym_ratio": 1.4166666666666667
+  },
+  "system_profile": {
+    "n_stations": 123,
+    "n_common_2024": 120,
+    "n_cold_start_2025": 3,
+    "total_docks_ref_end2024_plus_cold": 3824,
+    "total_docks_2025_median": 3845,
+    "ch3_alpha05_infeasible_rate_peak_pct": 17.747955741555167,
+    "ch3_alpha05_infeasible_rate_top20_peak_pct": 17.812460772417257
+  },
+  "artifacts_sha256": {
+    "outputs_queue_baseline/baseline_ch3_vs_liang_2025.csv": {
+      "sha256": "88631b4e39ad83465fb3f8c5166ecc6143950670dcc42b24b52195b691664c89",
+      "bytes": 9315,
+      "shape": [
+        20,
+        26
+      ]
+    },
+    "outputs_queue_baseline/baseline_station_waterlevels_2025_peak.csv": {
+      "sha256": "d98bba7287976b149e6f6941de1ebaf4a3720528641ed75b2b7e32f240fb0795",
+      "bytes": 68973,
+      "shape": [
+        369,
+        18
+      ]
+    },
+    "outputs_queue_baseline/baseline_summary.json": {
+      "sha256": "182b64dd3b5526738205b700fc70c70e100589fbbdba50af2de12bc096224ae9",
+      "bytes": 1862
+    },
+    "outputs_queue_baseline/empirical_fleet_and_peaks_by_hour.csv": {
+      "sha256": "dd3be85db89f4b3a75c5d2b2b951b682970e68888692ad2ced0c26fbe9e3322d",
+      "bytes": 6343,
+      "shape": [
+        48,
+        13
+      ]
+    },
+    "outputs_queue_baseline/empirical_system_profile.csv": {
+      "sha256": "4aff019342d4346c70af812b5f2f6774173e8f72576f4cb887cbf82fe1385ea4",
+      "bytes": 42394,
+      "shape": [
+        123,
+        26
+      ]
+    },
+    "test/outputs_queue_benchmark/q_00_2024q4_cv_tuning.csv": {
+      "sha256": "89e8ff750a3b32fb22db336601a4b384153ecdfe6a8eeac4e4a580aac04e6a4d",
+      "bytes": 2423,
+      "shape": [
+        13,
+        12
+      ]
+    },
+    "test/outputs_queue_benchmark/q_01_tournament_2025_oos_h1.csv": {
+      "sha256": "2a648ed4da5032e34a25eb95f2b9b051cca9450fd53bdd882e4a6196cd7bd1f2",
+      "bytes": 23555,
+      "shape": [
+        52,
+        26
+      ]
+    },
+    "test/outputs_queue_benchmark/q_02_tournament_2025_oos_h3_peaks.csv": {
+      "sha256": "9be7586fb7601e8237ad40b1b51083e0c24b71b435477b915d62a897ec3c8b27",
+      "bytes": 12287,
+      "shape": [
+        36,
+        20
+      ]
+    },
+    "test/outputs_queue_benchmark/q_03_train2024_vs_test2025_diagnostics.csv": {
+      "sha256": "e875ae19b60c74fe4f79cc38a3d618db8d3646eb602f18314d5c528dcf6435bf",
+      "bytes": 12300,
+      "shape": [
+        26,
+        27
+      ]
+    },
+    "test/outputs_queue_benchmark/q_03b_pareto_wD_wR_2025.csv": {
+      "sha256": "4ed3e935e6fe4b303234667c403c76024d9d751d62e0409899011179e92040d3",
+      "bytes": 1241,
+      "shape": [
+        6,
+        11
+      ]
+    },
+    "test/outputs_queue_benchmark/q_04_fleet_allocation_sweep_2025.csv": {
+      "sha256": "747eb62e1a26903fcf6e5691cf2759c4652d56e596bbd744aaeb5e4c650776cf",
+      "bytes": 10440,
+      "shape": [
+        54,
+        12
+      ]
+    },
+    "test/outputs_queue_benchmark/q_05_graveyard_and_infeasibility_audit.csv": {
+      "sha256": "cb336b70e67321b84f08fa01c2684a6a098fa6333fed662c89140f763a4d17b0",
+      "bytes": 4471,
+      "shape": [
+        18,
+        10
+      ]
+    },
+    "test/outputs_queue_benchmark/q_06_state_adaptive_transition_showcase.csv": {
+      "sha256": "c585f4d8270095a32b3943cb0082bf0f6a8e211253f74df99362aeae31f1b6cd",
+      "bytes": 14748,
+      "shape": [
+        33,
+        41
+      ]
+    },
+    "test/outputs_queue_benchmark/q_07_5state_regime_performance_2025.csv": {
+      "sha256": "15381458051f304efe421307c6590e325a7eeae3d9e6da8079074914b0751a6c",
+      "bytes": 9261,
+      "shape": [
+        60,
+        10
+      ]
+    },
+    "test/outputs_queue_benchmark/q_08_noisy_forecast_robustness_liang.csv": {
+      "sha256": "b95d15720c5413d59148cd776378ecd530c1e937fb060a8cadf4e9f691c9ab9f",
+      "bytes": 5732,
+      "shape": [
+        40,
+        8
+      ]
+    },
+    "test/outputs_queue_benchmark/q_09_exposure_sensitivity_ch36_hook.csv": {
+      "sha256": "38b2e752133ef1a36070615525868ac39d2e124aa34042e25d5e3cabac84450c",
+      "bytes": 2481,
+      "shape": [
+        10,
+        12
+      ]
+    },
+    "test/outputs_queue_benchmark/queue_2025_demand_and_stock_cache.parquet": {
+      "sha256": "0b654d851b8a7dbbba3b7aae4aad5259bd6637e9ddcf84176392b886157afc13",
+      "bytes": 42873840
+    }
+  }
+}
