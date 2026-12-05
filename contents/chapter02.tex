@@ -398,7 +398,116 @@
   \frac{E[N(1)]}{E\!\left[E^{+,\text{trough}}\right]}
   &= \frac{\lambda}{1 - \left(1 - e^{-\lambda}\right)/\lambda} \approx \lambda + 1 > \lambda. \label{eq:uniform_bias_limit}
 \end{align}
-此一純借車反例用以說明事後最小值導致向上偏誤的方向與機制（真實雙向借還下的實際偏誤量級將於第三章自然實驗一以實證資料驗證）：單小時谷底在「有滯留壞車且觸底」時能修正低估，但在「無壞車的充裕時段」則會將真實到達率向上推高，進而使調度模型配置偏高的車輛數，在尖峰還車波到來時增加滿站風險。
+此一純借車反例用以說明事後最小值導致向上偏誤的方向與機制（真實雙向借還下的實際偏誤量級將於第三章自然實驗一以實證資料驗證）：單小時谷底在「有滯留壞車且觸底」時能修正低估，但在「無壞車的充裕時段」則會將真實到達率向上推高，進而使調度模型配置偏高的車輛數，在尖峰還車波到來時增加滿站風險。圖~\ref{fig:ch2_exposure_bounds} 以左右對照示意上述兩種情境下，純空站暴露 $E^{+,\text{empty}}_{i,s}$ 與單小時谷底暴露 $E^{+,\text{trough}}_{i,s}$ 之判定差異。
+
+\begin{figure}[htbp]
+  \centering
+  {
+    \linespread{1.0}\selectfont
+    \tikzexternalenable
+    \tikzsetnextfilename{fig_ch2_exposure_bounds}
+    \begin{tikzpicture}[
+      >=Stealth,
+      font=\scriptsize
+    ]
+      % ==================== Panel (a): Broken bikes present ====================
+      \begin{scope}[xshift=0cm]
+        \node[font=\footnotesize\bfseries, anchor=west] at (-0.15, 3.92) {(a) 有滯留壞車（$b_{i,s} = D_{i,s} = 2$）};
+
+        % Shaded regions (4.8cm = 60 min; 0.08cm/min)
+        \fill[gray!18] (0, 0) rectangle (4.8, 0.78);
+        \fill[teal!6] (0, 0.78) rectangle (4.8, 3.12);
+        \draw[gray!50, dashed, line width=0.45pt] (1.2, 0) -- (1.2, 3.12);
+        \draw[gray!50, dashed, line width=0.45pt] (2.4, 0) -- (2.4, 3.12);
+
+        % Axes
+        \draw[->, black!80, line width=0.65pt] (0, 0) -- (5.05, 0) node[anchor=west, font=\scriptsize] {$t$（分）};
+        \draw[->, black!80, line width=0.65pt] (0, 0) -- (0, 3.35) node[anchor=south, font=\scriptsize] {帳面車數 $I$};
+        \foreach \y/\lbl in {0/0, 0.78/2, 1.56/4, 2.34/6, 3.12/8} {
+          \draw[black!70, line width=0.45pt] (-0.07, \y) -- (0, \y);
+          \node[anchor=east, font=\scriptsize] at (-0.09, \y) {\lbl};
+        }
+        \foreach \x/\lbl in {0/0, 1.2/15, 2.4/30, 4.8/60} {
+          \draw[black!70, line width=0.45pt] (\x, -0.07) -- (\x, 0);
+          \node[anchor=north, font=\scriptsize] at (\x, -0.09) {\lbl};
+        }
+
+        % Trough line
+        \draw[red!70!black, dashed, line width=0.85pt] (0, 0.78) -- (4.8, 0.78);
+        \node[text=gray!45!black, font=\scriptsize] at (2.4, 0.38) {2 輛壞車滯留（不可借）};
+
+        % Step inventory trajectory
+        \draw[blue!75!black, line width=1.25pt]
+          (0,2.34) -- (0.4,2.34) -- (0.4,1.95) -- (0.8,1.95) -- (0.8,1.17) -- (1.2,1.17) -- (1.2,0.78)
+          -- (2.4,0.78)
+          -- (2.4,2.73) -- (3.2,2.73) -- (3.2,1.95) -- (4.0,1.95) -- (4.0,1.56) -- (4.8,1.56);
+
+        % Truck drop callout
+        \draw[->, purple!75!black, line width=1.1pt] (2.4, 0.88) -- (2.4, 2.63);
+        \node[text=purple!75!black, fill=teal!6, inner sep=1pt, anchor=west, font=\scriptsize] at (2.52, 2.92) {卡車補車 $+5$};
+        \node[text=red!70!black, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt, anchor=south, font=\scriptsize] at (1.8, 0.90) {觸底停滯};
+
+        % Exposure bars below
+        \node[anchor=east, font=\scriptsize] at (-0.09, -0.78) {$E^{+,\text{empty}}$};
+        \filldraw[fill=blue!18, draw=blue!65!black, line width=0.45pt] (0, -0.96) rectangle (4.8, -0.60);
+        \node[text=blue!80!black, font=\scriptsize] at (2.4, -0.78) {誤判全程 60 分有車 $\Rightarrow$ 低估需求};
+
+        \node[anchor=east, font=\scriptsize] at (-0.09, -1.32) {$E^{+,\text{trough}}$};
+        \filldraw[fill=teal!32, draw=teal!70!black, line width=0.45pt] (0, -1.50) rectangle (1.2, -1.14);
+        \filldraw[fill=gray!26, draw=gray!60!black, line width=0.45pt] (1.2, -1.50) rectangle (2.4, -1.14);
+        \filldraw[fill=teal!32, draw=teal!70!black, line width=0.45pt] (2.4, -1.50) rectangle (4.8, -1.14);
+        \node[text=teal!80!black, font=\scriptsize] at (0.6, -1.32) {15 分};
+        \node[text=gray!35!black, font=\scriptsize] at (1.8, -1.32) {扣除};
+        \node[text=teal!80!black, font=\scriptsize] at (3.6, -1.32) {30 分（還原真實率）};
+      \end{scope}
+
+      % ==================== Panel (b): No broken bikes (abundant) ====================
+      \begin{scope}[xshift=7.0cm]
+        \node[font=\footnotesize\bfseries, anchor=west] at (-0.15, 3.92) {(b) 無壞車充裕時段（$b_{i,s} = 3 > D_{i,s} = 0$）};
+
+        % Shaded regions
+        \fill[teal!6] (0, 0) rectangle (4.8, 3.12);
+        \fill[orange!12] (3.2, 0) rectangle (4.8, 1.17);
+        \draw[gray!50, dashed, line width=0.45pt] (3.2, 0) -- (3.2, 3.12);
+
+        % Axes
+        \draw[->, black!80, line width=0.65pt] (0, 0) -- (5.05, 0) node[anchor=west, font=\scriptsize] {$t$（分）};
+        \draw[->, black!80, line width=0.65pt] (0, 0) -- (0, 3.35) node[anchor=south, font=\scriptsize] {帳面車數 $I$};
+        \foreach \y/\lbl in {0/0, 0.78/2, 1.56/4, 2.34/6, 3.12/8} {
+          \draw[black!70, line width=0.45pt] (-0.07, \y) -- (0, \y);
+          \node[anchor=east, font=\scriptsize] at (-0.09, \y) {\lbl};
+        }
+        \foreach \x/\lbl in {0/0, 3.2/40, 4.8/60} {
+          \draw[black!70, line width=0.45pt] (\x, -0.07) -- (\x, 0);
+          \node[anchor=north, font=\scriptsize] at (\x, -0.09) {\lbl};
+        }
+
+        % Trough line
+        \draw[red!70!black, dashed, line width=0.85pt] (0, 1.17) -- (4.8, 1.17);
+        \node[text=red!70!black, fill=teal!6, inner sep=1pt, anchor=south west, font=\scriptsize] at (0.12, 1.24) {事後谷底 $b_{i,s} = 3$};
+
+        % Step inventory trajectory
+        \draw[blue!75!black, line width=1.25pt]
+          (0,2.73) -- (0.8,2.73) -- (0.8,2.34) -- (1.6,2.34) -- (1.6,1.95) -- (2.4,1.95) -- (2.4,1.56) -- (3.2,1.56) -- (3.2,1.17) -- (4.8,1.17);
+
+        \node[text=orange!75!black, align=center, font=\scriptsize] at (4.0, 0.56) {有健康車\\但剛好無人借};
+
+        % Exposure bars below
+        \node[anchor=east, font=\scriptsize] at (-0.09, -0.78) {$E^{+,\text{empty}}$};
+        \filldraw[fill=teal!32, draw=teal!70!black, line width=0.45pt] (0, -0.96) rectangle (4.8, -0.60);
+        \node[text=teal!80!black, font=\scriptsize] at (2.4, -0.78) {全程 60 分有車 $\Rightarrow$ 無偏估計};
+
+        \node[anchor=east, font=\scriptsize] at (-0.09, -1.32) {$E^{+,\text{trough}}$};
+        \filldraw[fill=teal!32, draw=teal!70!black, line width=0.45pt] (0, -1.50) rectangle (3.2, -1.14);
+        \filldraw[fill=orange!26, draw=orange!75!black, line width=0.45pt] (3.2, -1.50) rectangle (4.8, -1.14);
+        \node[text=teal!80!black, font=\scriptsize] at (1.6, -1.32) {僅計 40 分};
+        \node[text=orange!80!black, font=\scriptsize] at (4.0, -1.32) {誤扣（高估）};
+      \end{scope}
+    \end{tikzpicture}
+  }
+  \caption{雙通道暴露時間校正之兩種典型情境對照：(a) 站內有滯留壞車時，純空站暴露會低估需求，單小時谷底可扣除停滯區間；(b) 無壞車充裕時段下，單小時谷底會誤扣尾段自然靜止期而產生事後向上偏誤。}
+  \label{fig:ch2_exposure_bounds}
+\end{figure}
 
 基於上述界定，本報告不以單一暴露定義作為唯一基準，而是將四條物理意義明確的暴露基準線並列為下界、因果中界與上界的識別區間：
 \begin{enumerate}[label = \textbullet]

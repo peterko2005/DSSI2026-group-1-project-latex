@@ -5,7 +5,71 @@
 
 第二章的實證診斷指出，臺大周邊 YouBike 2.0 網絡在尖峰時段長期面臨劇烈的潮汐失衡與空滿站截斷，歷史借還紀錄因缺車與壞車滯留而被系統性壓縮。若直接以觀測交易量訓練預測與調度模型，估得的只是現有缺車狀態下受限後的觀測流量，無法回答核心的反事實政策問題：在不增購新車的前提下，僅重分配既有車隊，究竟能消除多少使用者的無車可借與無位可還？
 
-為了區分「空間錯置」與「車隊不足」兩種不同的福利損失來源，研究設計必須處理三個問題：如何從截斷且跨年變動的歷史紀錄中還原各站潛在借車率、如何在調度釋放上游借車後同步追蹤下游還車回饋（避免盧卡斯批判），以及如何在潛在需求不可直接觀測的前提下避免循環驗證。本章依此建立完整的估計與配置架構：第~\ref{sec:problem_formulation} 節定義純使用者損失目標與受限次佳空間配置基準；第~\ref{sec:demand_forecasting} 節以近因加權低秩 Poisson 準最大概似估計（QMLE）搭配線上因果貝氏濾波還原未截斷借車率；第~\ref{sec:od_markov} 節以開放網絡時變起訖點（OD）馬可夫鏈與旅行時間延遲權重推算反事實還車抵達率；第~\ref{sec:queue_greedy} 節結合有限容量雙向生滅佇列、二次負二項（NB2）過度離散風險積分與離散凸性邊際貪婪演算法求得全域最適水位；第~\ref{sec:eval_framework} 節則以真實資料自然實驗與跨情境最大超額損失極小化框架進行驗證，使政策排序不依賴單一未觀測壞車假設。
+為了區分「空間錯置」與「車隊不足」兩種不同的福利損失來源，研究設計必須處理三個問題：如何從截斷且跨年變動的歷史紀錄中還原各站潛在借車率、如何在調度釋放上游借車後同步追蹤下游還車回饋（避免盧卡斯批判），以及如何在潛在需求不可直接觀測的前提下避免循環驗證。本章依此建立完整的估計與配置架構：第~\ref{sec:problem_formulation} 節定義純使用者損失目標與受限次佳空間配置基準；第~\ref{sec:demand_forecasting} 節以近因加權低秩 Poisson 準最大概似估計（QMLE）搭配線上因果貝氏濾波還原未截斷借車率；第~\ref{sec:od_markov} 節以開放網絡時變起訖點（OD）馬可夫鏈與旅行時間延遲權重推算反事實還車抵達率；第~\ref{sec:queue_greedy} 節結合有限容量雙向生滅佇列、二次負二項（NB2）過度離散風險積分與離散凸性邊際貪婪演算法求得全域最適水位；第~\ref{sec:eval_framework} 節則以真實資料自然實驗與跨情境最大超額損失極小化框架進行驗證，使政策排序不依賴單一未觀測壞車假設。整體方法流程與 2024 年離線訓練、2025 年嚴格因果推論之銜接關係如圖~\ref{fig:ch3_pipeline} 所示。
+
+\begin{figure}[htbp]
+  \centering
+  {
+    \linespread{1.0}\selectfont
+    \tikzexternalenable
+    \tikzsetnextfilename{fig_ch3_pipeline}
+    \begin{tikzpicture}[
+      >=Stealth,
+      font=\scriptsize,
+      boxoff/.style={rectangle, rounded corners=3pt, draw=blue!55!black, fill=blue!5, line width=0.65pt, align=center, minimum height=1.12cm, inner sep=3.5pt},
+      boxon/.style={rectangle, rounded corners=3pt, draw=teal!65!black, fill=teal!6, line width=0.75pt, align=center, minimum height=1.18cm, inner sep=3.5pt},
+      boxval/.style={rectangle, rounded corners=3pt, draw=purple!60!black, fill=purple!5, line width=0.75pt, align=center, minimum height=1.18cm, inner sep=3.5pt},
+      arr/.style={->, line width=0.8pt, black!75},
+      dasharr/.style={->, dashed, line width=0.7pt, blue!60!black}
+    ]
+      % ---- Top lane: 2024 Offline Training ----
+      \node[boxoff, text width=2.55cm] (off1) at (0, 3.05) {\textbf{第二章 資料整備}\\2024 雙通道清理\\四條暴露基準 $E^+_{i,s}$};
+      \node[boxoff, text width=2.75cm] (off2) at (3.65, 3.05) {\textbf{離線需求主幹}\\低秩 Poisson QMLE\\固定效果 $+$ 秩 2 負荷};
+      \node[boxoff, text width=2.75cm] (off3) at (7.45, 3.05) {\textbf{離線路網參數}\\192 時段 OD 先驗\\單車路網與降雨彈性};
+      \node[boxoff, text width=2.55cm] (off4) at (11.15, 3.05) {\textbf{離線校準鎖定}\\濾波器超參數\\五情境 NB2 離散度};
+
+      \coordinate (offtop) at (0, 4.18);
+      \begin{pgfonlayer}{background}
+        \node[fit=(off1)(off2)(off3)(off4)(offtop), draw=blue!45!black, dashed, rounded corners=4pt, fill=blue!2, inner xsep=7pt, inner ysep=6pt] (laneoff) {};
+      \end{pgfonlayer}
+      \node[font=\scriptsize\bfseries, text=blue!70!black, anchor=north west] at ([xshift=4pt, yshift=-3pt]laneoff.north west) {2024 年離線訓練與交叉驗證（零 2025 資訊洩漏）};
+
+      % ---- Bottom lane: 2025 Strict Causal OOS Inference ----
+      \node[boxon, text width=2.55cm] (on1) at (0, 0) {\textbf{§3.2 需求預測}\\低秩主幹 $+$ 濾波\\潛在借車率 $\hat{\lambda}_{i,t}$};
+      \node[boxon, text width=2.75cm] (on2) at (3.65, 0) {\textbf{§3.3 時變 OD 轉移}\\$123\times 124$ 馬可夫鏈\\延遲權重與區外流入};
+      \node[boxon, text width=2.75cm] (on3) at (7.45, 0) {\textbf{§3.4 佇列與配置}\\生滅佇列 $+$ NB2 積分\\離散凸邊際貪婪配置};
+      \node[boxval, text width=2.55cm] (on4) at (11.15, 0) {\textbf{§3.5 \& 第四章 驗證}\\三項自然實驗\\五情境最大超額損失};
+
+      \coordinate (ontop) at (0, 1.18);
+      \begin{pgfonlayer}{background}
+        \node[fit=(on1)(on2)(on3)(on4)(ontop), draw=teal!55!black, rounded corners=4pt, fill=teal!2, inner xsep=7pt, inner ysep=6pt] (laneon) {};
+      \end{pgfonlayer}
+      \node[font=\scriptsize\bfseries, text=teal!75!black, anchor=north west] at ([xshift=4pt, yshift=-3pt]laneon.north west) {2025 年嚴格因果樣本外推論與驗證（僅使用截至 $t-1$ 之歷史資訊流 $\mathcal{F}_{t-1}$）};
+
+      % ---- Arrows within offline lane ----
+      \draw[arr, blue!60!black] (off1) -- (off2);
+      \draw[arr, blue!60!black] (off2) -- (off3);
+      \draw[arr, blue!60!black] (off3) -- (off4);
+
+      % ---- Parameter handoff (2024 -> 2025) routed cleanly in the white gap ----
+      \draw[dasharr] ([xshift=-4pt]off2.south) -- ++(0, -0.68) -| ([xshift=6pt]on1.north) node[pos=0.25, fill=white, inner sep=1pt, font=\scriptsize, text=blue!65!black] {$\hat{\alpha}, \hat{\boldsymbol{\beta}}$};
+      \draw[dasharr] ([xshift=-4pt]off3.south) -- ++(0, -0.68) -| ([xshift=6pt]on2.north) node[pos=0.25, fill=white, inner sep=1pt, font=\scriptsize, text=blue!65!black] {$P^{(0)}, \delta$};
+      \draw[dasharr] ([xshift=-4pt]off4.south) -- ++(0, -0.68) -| ([xshift=6pt]on3.north) node[pos=0.25, fill=white, inner sep=1pt, font=\scriptsize, text=blue!65!black] {$\alpha_r, \beta^*$};
+
+      % ---- Main online flow arrows ----
+      \draw[->, red!72!black, line width=1.15pt] (on1.east) -- (on2.west) node[midway, above=2pt, font=\scriptsize\bfseries, text=red!72!black] {$\hat{\lambda}_{i,t}$};
+      \draw[->, red!72!black, line width=1.15pt] (on2.east) -- (on3.west) node[midway, above=2pt, font=\scriptsize\bfseries, text=red!72!black] {$\tilde{\mu}^{\text{L60}}_{i,t}$};
+      \draw[arr, teal!75!black, line width=1.0pt] (on3.east) -- (on4.west) node[midway, above=2pt, font=\scriptsize\bfseries, text=teal!75!black] {$\mathbf{x}^*_t$};
+
+      % ---- Lucas-critique callout neatly below laneon ----
+      \node[rectangle, rounded corners=2pt, draw=red!65!black, fill=red!5, line width=0.55pt, font=\scriptsize, text=red!72!black, inner sep=3pt] (lucas) at (3.65, -1.52) {完整 60 分鐘流量守恆：由上游釋放借車 $\hat{\lambda}_{i,t}$ 推算下游還車 $\tilde{\mu}^{\text{L60}}_{i,t}$（避免盧卡斯批判）};
+      \draw[->, red!65!black, densely dashed, line width=0.65pt] (1.75, -1.24) -- (1.75, -0.15);
+      \draw[->, red!65!black, densely dashed, line width=0.65pt] (5.55, -1.24) -- (5.55, -0.15);
+    \end{tikzpicture}
+  }
+  \caption{第三章研究方法總架構與資料流向圖：上方為 2024 年離線訓練與參數鎖定，下方為 2025 年嚴格因果樣本外推論與驗證流程。}
+  \label{fig:ch3_pipeline}
+\end{figure}
 
 \section{問題定義與純使用者損失整數規劃}
 \label{sec:problem_formulation}
@@ -171,7 +235,51 @@
   其中單站先驗強度 $\tau_{0,s}$ 確保低流量與冷啟動站點在樣本尚少時穩定收縮至單位基準 $1$，全區乘數 $\hat{\theta}^{\text{net}}_d$ 則循相同共軛式於全區加總層級先行更新。
 \end{enumerate}
 
-濾波器的各項控制超參數皆由 2024 年第四季滾動交叉驗證鎖定，未觸及任何 2025 年資料：截斷門檻 $c_H = 0.25$；品質閘門 $(u_{\text{hard}}, u_{\text{full}}, h_{\min}, h_{\text{full}}) = (0.4, 1.5, 6, 16)$；CUSUM 容忍偏移 $k_{\text{cu}} = 0.35$、全區與單站觸發門檻 $(h_{\text{net}}, h_s) = (3.0, 3.4)$；常態折扣因子 $(\rho_{\text{net}}, \rho_s) = (0.92, 0.94)$、變點快速遺忘因子 $\rho_{\text{fast}} = 0.60$，以及全區與單站先驗強度 $(c_{0,\text{net}}, \tau_{0,s}) = (2.0, 250)$。
+濾波器的各項控制超參數皆由 2024 年第四季滾動交叉驗證鎖定，未觸及任何 2025 年資料：截斷門檻 $c_H = 0.25$；品質閘門 $(u_{\text{hard}}, u_{\text{full}}, h_{\min}, h_{\text{full}}) = (0.4, 1.5, 6, 16)$；CUSUM 容忍偏移 $k_{\text{cu}} = 0.35$、全區與單站觸發門檻 $(h_{\text{net}}, h_s) = (3.0, 3.4)$；常態折扣因子 $(\rho_{\text{net}}, \rho_s) = (0.92, 0.94)$、變點快速遺忘因子 $\rho_{\text{fast}} = 0.60$，以及全區與單站先驗強度 $(c_{0,\text{net}}, \tau_{0,s}) = (2.0, 250)$。圖~\ref{fig:ch3_online_filter} 彙整每日結束後三道防護機制與快慢遺忘切換的更新流程。
+
+\begin{figure}[htbp]
+  \centering
+  {
+    \linespread{1.0}\selectfont
+    \tikzexternalenable
+    \tikzsetnextfilename{fig_ch3_online_filter}
+    \begin{tikzpicture}[
+      >=Stealth,
+      font=\scriptsize,
+      stepbox/.style={rectangle, rounded corners=3pt, draw=blue!60!black, fill=blue!5, line width=0.7pt, align=center, minimum height=1.15cm, inner sep=4pt},
+      gatebox/.style={rectangle, rounded corners=3pt, draw=teal!65!black, fill=teal!6, line width=0.7pt, align=center, minimum height=1.15cm, inner sep=4pt},
+      decbox/.style={diamond, aspect=1.9, draw=orange!75!black, fill=orange!8, line width=0.75pt, align=center, inner sep=1.5pt},
+      branchbox/.style={rectangle, rounded corners=2.5pt, draw=black!65, fill=gray!8, line width=0.65pt, align=center, minimum height=0.82cm, inner sep=3.5pt},
+      outbox/.style={rectangle, rounded corners=3pt, draw=purple!65!black, fill=purple!6, line width=0.75pt, align=center, minimum height=1.15cm, inner sep=4pt},
+      arr/.style={->, line width=0.8pt, black!75}
+    ]
+      \node[stepbox, text width=2.0cm] (in) at (0, 0) {\textbf{當日收工}\\觀測 $Y_{i,d}$\\期望 $\hat{M}_{i,d}$};
+      \node[gatebox, text width=2.2cm] (huber) at (2.75, 0) {\textbf{1. Huber 截斷}\\殘差限於 $[-c_H, c_H]$\\擋單日極端值};
+      \node[gatebox, text width=2.35cm] (qgate) at (5.75, 0) {\textbf{2. TDX 品質閘門}\\品質權重 $q_{i,d} \in [0,1]$\\稀疏或停運時凍結};
+      \node[decbox] (cusum) at (8.75, 0) {\textbf{Page--CUSUM}\\突破門檻？};
+
+      \node[branchbox, draw=teal!65!black, fill=teal!6, text width=2.15cm] (slow) at (11.55, 1.05) {\textbf{常態高記憶平滑}\\$\rho = 0.92\,/\,0.94$};
+      \node[branchbox, draw=red!70!black, fill=red!6, text width=2.15cm] (fast) at (11.55, -1.05) {\textbf{變點快速重校準}\\$\rho_{\text{fast}} = 0.60$ 並重置};
+
+      \node[outbox, text width=3.55cm] (out) at (5.75, -2.25) {\textbf{Gamma 共軛更新與隔日輸出}\\更新 $(A_{i,d}, B_{i,d}) \Rightarrow \hat{\theta}^{\text{net}}_d \cdot \hat{\theta}_{i,d}$};
+
+      \draw[arr] (in) -- (huber);
+      \draw[arr] (huber) -- (qgate);
+      \draw[arr] (qgate) -- (cusum);
+      \draw[arr, teal!70!black] (cusum.north) |- (slow.west) node[pos=0.25, left=1pt, font=\scriptsize\bfseries, text=teal!75!black] {否};
+      \draw[arr, red!72!black] (cusum.south) |- (fast.west) node[pos=0.25, left=1pt, font=\scriptsize\bfseries, text=red!72!black] {是};
+
+      \draw[arr, black!70] (slow.east) -- ++(0.35, 0) |- ([yshift=-6pt]out.east);
+      \draw[arr, black!70] (fast.south) |- ([yshift=6pt]out.east);
+
+      % Freeze annotation above qgate
+      \node[font=\scriptsize, text=gray!45!black, align=center] at (5.75, 1.15) {$q_{i,d} \to 0$ 時跳過雜訊日};
+      \draw[->, densely dotted, gray!65, line width=0.65pt] (5.75, 0.92) -- (qgate.north);
+    \end{tikzpicture}
+  }
+  \caption{線上自適應階層貝氏濾波器每日更新流程圖：依序經 Huber 截斷、TDX 採樣品質閘門與 Page--CUSUM 變點偵測後，以 Gamma 共軛遞推更新隔日全區與單站調整乘數。}
+  \label{fig:ch3_online_filter}
+\end{figure}
 
 \subsection{估計結果、模型診斷與 2025 年樣本外實證檢驗}
 \label{subsec:demand_oos}
@@ -569,7 +677,98 @@
 \end{aligned}
 \label{eq:greedy_marginal}
 \end{equation}
-即可於 $O\!\left(N_{\text{emp}}(t) \log |S|\right)$ 時間內求得整數規劃式~\eqref{eq:pure_user_regret}--\eqref{eq:cap_constraint} 的全域精確最適解 $\mathbf{x}^*_t$。式~\eqref{eq:greedy_marginal} 正是微觀經濟學中\textbf{等邊際原則}的離散版本：逐輛將車投入邊際損失降幅最大的站點，直到全區 123 個站點上最後一輛車的邊際福利貢獻趨於一致，消弭跨站邊際福利落差。
+即可於 $O\!\left(N_{\text{emp}}(t) \log |S|\right)$ 時間內求得整數規劃式~\eqref{eq:pure_user_regret}--\eqref{eq:cap_constraint} 的全域精確最適解 $\mathbf{x}^*_t$。式~\eqref{eq:greedy_marginal} 正是微觀經濟學中\textbf{等邊際原則}的離散版本：逐輛將車投入邊際損失降幅最大的站點，直到全區 123 個站點上最後一輛車的邊際福利貢獻趨於一致，消弭跨站邊際福利落差。圖~\ref{fig:ch3_queue_convex} 以左右對照呈現有限容量雙向生滅狀態轉移鏈，以及單站離散凸損失曲線、安全庫存區間與邊際貪婪配置之幾何關係。
+
+\begin{figure}[htbp]
+  \centering
+  {
+    \linespread{1.0}\selectfont
+    \tikzexternalenable
+    \tikzsetnextfilename{fig_ch3_queue_convex}
+    \begin{tikzpicture}[
+      >=Stealth,
+      font=\scriptsize,
+      state/.style={circle, draw=blue!70!black, fill=blue!6, line width=0.75pt, minimum size=0.60cm, inner sep=0pt, font=\scriptsize\bfseries}
+    ]
+      % ==================== Panel (a): Finite-Capacity Birth-Death Chain ====================
+      \begin{scope}[xshift=0cm, yshift=0cm]
+        \node[font=\footnotesize\bfseries, anchor=west] at (-0.35, 3.60) {(a) 雙向生滅馬可夫鏈 $M_t/M_t/1/C^{\text{eff}}$};
+
+        \node[state, draw=red!70!black, fill=red!8] (s0) at (0.25, 1.60) {$0$};
+        \node[state] (s1) at (1.35, 1.60) {$1$};
+        \node[font=\small\bfseries, text=black!70] (dots1) at (2.20, 1.60) {$\cdots$};
+        \node[state] (ss) at (3.05, 1.60) {$\sigma$};
+        \node[font=\small\bfseries, text=black!70] (dots2) at (3.90, 1.60) {$\cdots$};
+        \node[state, draw=orange!80!black, fill=orange!10] (sc) at (4.85, 1.60) {$C^{\text{eff}}$};
+
+        % Forward arrows (return rate mu)
+        \draw[->, teal!75!black, line width=0.8pt] (s0) to[bend left=28] node[above=1pt, font=\scriptsize] {$\mu$} (s1);
+        \draw[->, teal!75!black, line width=0.8pt] (s1) to[bend left=24] node[above=1pt, font=\scriptsize] {$\mu$} (dots1);
+        \draw[->, teal!75!black, line width=0.8pt] (dots1) to[bend left=24] node[above=1pt, font=\scriptsize] {$\mu$} (ss);
+        \draw[->, teal!75!black, line width=0.8pt] (ss) to[bend left=24] node[above=1pt, font=\scriptsize] {$\mu$} (dots2);
+        \draw[->, teal!75!black, line width=0.8pt] (dots2) to[bend left=28] node[above=1pt, font=\scriptsize] {$\mu$} (sc);
+
+        % Backward arrows (rental rate lambda)
+        \draw[->, blue!75!black, line width=0.8pt] (s1) to[bend left=28] node[below=1pt, font=\scriptsize] {$\lambda$} (s0);
+        \draw[->, blue!75!black, line width=0.8pt] (dots1) to[bend left=24] node[below=1pt, font=\scriptsize] {$\lambda$} (s1);
+        \draw[->, blue!75!black, line width=0.8pt] (ss) to[bend left=24] node[below=1pt, font=\scriptsize] {$\lambda$} (dots1);
+        \draw[->, blue!75!black, line width=0.8pt] (dots2) to[bend left=24] node[below=1pt, font=\scriptsize] {$\lambda$} (ss);
+        \draw[->, blue!75!black, line width=0.8pt] (sc) to[bend left=28] node[below=1pt, font=\scriptsize] {$\lambda$} (dots2);
+
+        % Legend labels for return/rent
+        \node[text=teal!75!black, font=\scriptsize] at (2.55, 2.65) {還車抵達 $\mu$（庫存 $+1$）};
+        \node[text=blue!75!black, font=\scriptsize] at (2.55, 0.56) {借車抵達 $\lambda$（庫存 $-1$）};
+
+        % Boundary overflow losses
+        \draw[->, red!75!black, line width=0.95pt] (s0.south) -- (0.25, 0.22);
+        \node[rectangle, rounded corners=2pt, draw=red!70!black, fill=red!6, align=center, font=\scriptsize, anchor=north, inner sep=2.5pt] at (0.72, 0.18) {空站借車失敗 $F_{i,t}(x)$\\權重 $w_R = 1$};
+
+        \draw[->, orange!80!black, line width=0.95pt] (sc.south) -- (4.85, 0.22);
+        \node[rectangle, rounded corners=2pt, draw=orange!80!black, fill=orange!8, align=center, font=\scriptsize, anchor=north, inner sep=2.5pt] at (4.42, 0.18) {滿站還車失敗 $G_{i,t}(x)$\\權重 $w_D = 1.4167$};
+      \end{scope}
+
+      % ==================== Panel (b): Discrete Convex Loss & Safe Interval ====================
+      \begin{scope}[xshift=6.65cm, yshift=0cm]
+        \node[font=\footnotesize\bfseries, anchor=west] at (0.05, 3.60) {(b) 單站離散凸損失曲線 $U_{i,t}(x)$ 與安全區間};
+
+        % Safe interval shading
+        \fill[teal!14] (1.95, 0) rectangle (3.65, 2.75);
+        \draw[teal!70!black, densely dashed, line width=0.55pt] (1.95, 0) -- (1.95, 2.75);
+        \draw[teal!70!black, densely dashed, line width=0.55pt] (3.65, 0) -- (3.65, 2.75);
+        \node[text=teal!75!black, font=\scriptsize, align=center] at (2.80, 2.40) {安全區間 $[\underline{\ell}, \bar{\ell}]$\\$\ge 0.98\,SL^*$};
+
+        % Axes
+        \draw[->, black!80, line width=0.65pt] (0, 0) -- (5.25, 0) node[anchor=west, font=\scriptsize] {期初車數 $x$};
+        \draw[->, black!80, line width=0.65pt] (0, 0) -- (0, 2.95) node[anchor=south, font=\scriptsize] {$U_{i,t}(x)$};
+        \node[anchor=north, font=\scriptsize] at (0, -0.08) {$0$};
+        \node[anchor=north, font=\scriptsize, text=teal!75!black] at (1.95, -0.08) {$\underline{\ell}$};
+        \node[anchor=north, font=\scriptsize, text=red!75!black] at (2.78, -0.08) {$x^*$};
+        \node[anchor=north, font=\scriptsize, text=teal!75!black] at (3.65, -0.08) {$\bar{\ell}$};
+        \node[anchor=north, font=\scriptsize] at (4.95, -0.08) {$C^{\text{eff}}$};
+
+        % Component curves (dashed F and G)
+        \draw[blue!60!black, dashed, line width=0.75pt] plot[smooth] coordinates {(0,2.45) (0.6,1.58) (1.3,0.90) (2.1,0.42) (3.0,0.15) (4.0,0.05) (4.95,0.02)};
+        \draw[orange!80!black, dotted, line width=0.9pt] plot[smooth] coordinates {(0,0.03) (1.0,0.06) (2.0,0.14) (2.9,0.34) (3.7,0.78) (4.35,1.42) (4.95,2.35)};
+
+        % Total convex loss U = w_R F + w_D G
+        \draw[red!75!black, line width=1.35pt] plot[smooth] coordinates {(0,2.48) (0.6,1.63) (1.3,0.98) (2.1,0.58) (2.78,0.46) (3.65,0.72) (4.35,1.45) (4.95,2.37)};
+        \fill[red!75!black] (2.78, 0.46) circle (2.0pt);
+        \draw[red!75!black, densely dotted, line width=0.6pt] (2.78, 0) -- (2.78, 0.46);
+
+        % Marginal step callout (2 short lines so it stays clear of safe interval)
+        \draw[<->, blue!75!black, line width=0.65pt] (0.0, 1.63) -- (0.0, 2.48);
+        \node[text=blue!75!black, anchor=west, align=left, font=\scriptsize, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt] at (0.10, 2.08) {邊際降幅\\$\Delta U$ 遞減};
+
+        % Component curve labels
+        \node[text=blue!65!black, font=\scriptsize, anchor=west] at (0.55, 0.68) {$w_R\tilde{F}$};
+        \node[text=orange!80!black, font=\scriptsize, anchor=east] at (4.85, 0.88) {$w_D\tilde{G}$};
+        \node[text=red!75!black, font=\scriptsize\bfseries, anchor=south] at (4.88, 2.42) {$U_{i,t}(x)$};
+      \end{scope}
+    \end{tikzpicture}
+  }
+  \caption{有限容量雙向生滅佇列與單站離散凸損失幾何示意圖：(a) 邊界狀態 $0$ 與 $C^{\text{eff}}_{i,t}$ 分別對應空站借車失敗與滿站還車失敗；(b) 加權損失 $U_{i,t}(x)$ 具嚴格離散凸性，確保邊際貪婪配置求得全域最適解 $x^*$，且 Minimax 安全區間 $[\underline{\ell}, \bar{\ell}]$ 恆非空。}
+  \label{fig:ch3_queue_convex}
+\end{figure}
 
 表~\ref{tab:queue_2025_tournament} 彙整 2025 年單小時全年度、調度觸發時段與早晚三小時連段的策略實證比較；圖~\ref{fig:fleet_sweep_pgf} 則描繪 07:00、12:00 與 16:00 共 $1{,}061$ 個全區調度觸發快照在不同車隊規模下的尖峰流失曲線（實測平均在場車隊為 $N_{\text{emp}} = 1{,}242.8$ 輛、約佔有效車柱 $33.5\%$）。實證結果浮現三項具明確政策意涵的對照，其中兩項與常見的直覺操作相反：
 
@@ -622,6 +821,7 @@
   {
     \linespread{1.0}\selectfont
     \tikzexternalenable
+    \tikzsetnextfilename{fig_ch3_fleet_sweep}
     \begin{tikzpicture}[scale=1]
       \begin{axis}[
         width=0.86\textwidth,
