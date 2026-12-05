@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.19)  25 NOV 2026 22:54
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.19)  5 DEC 2026 04:08
 entering extended mode
  \write18 enabled.
  %&-line parsing enabled.
@@ -1353,42 +1353,80 @@ Package: xeCJKfntef 2022/08/05 v3.9.1 xeCJK font effect
 \l__xeCJK_fntef_box=\box90
 \l__xeCJK_under_symbol_box=\box91
 \c__xeCJK_filll_skip=\skip133
+) (/usr/local/texlive/2025/texmf-dist/tex/latex/adjustbox/adjustbox.sty
+Package: adjustbox 2025/02/26 v1.3c Adjusting TeX boxes (trim, clip, ...)
+(/usr/local/texlive/2025/texmf-dist/tex/latex/adjustbox/adjcalc.sty
+Package: adjcalc 2012/05/16 v1.1 Provides advanced setlength with multiple back
+-ends (calc, etex, pgfmath)
+) (/usr/local/texlive/2025/texmf-dist/tex/latex/adjustbox/trimclip.sty
+Package: trimclip 2025/02/21 v1.2a Trim and clip general TeX material
+(/usr/local/texlive/2025/texmf-dist/tex/latex/collectbox/collectbox.sty
+Package: collectbox 2022/10/17 v0.4c Collect macro arguments as boxes
+\collectedbox=\box92
+)
+\tc@llx=\dimen389
+\tc@lly=\dimen390
+\tc@urx=\dimen391
+\tc@ury=\dimen392
+Package trimclip Info: Using driver 'tc-xetex.def'.
+(/usr/local/texlive/2025/texmf-dist/tex/latex/adjustbox/tc-xetex.def
+File: tc-xetex.def 2019/01/04 v2.2 Clipping driver for xetex
+))
+\adjbox@Width=\dimen393
+\adjbox@Height=\dimen394
+\adjbox@Depth=\dimen395
+\adjbox@Totalheight=\dimen396
+\adjbox@pwidth=\dimen397
+\adjbox@pheight=\dimen398
+\adjbox@pdepth=\dimen399
+\adjbox@ptotalheight=\dimen400
+(/usr/local/texlive/2025/texmf-dist/tex/latex/ifoddpage/ifoddpage.sty
+Package: ifoddpage 2022/10/18 v1.2 Conditionals for odd/even page detection
+\c@checkoddpage=\count426
+) (/usr/local/texlive/2025/texmf-dist/tex/latex/varwidth/varwidth.sty
+Package: varwidth 2009/03/30 ver 0.92;  Variable-width minipages
+\@vwid@box=\box93
+\sift@deathcycles=\count427
+\@vwid@loff=\dimen401
+\@vwid@roff=\dimen402
+)
+==> First Aid for varwidth.sty applied!
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/enumitem/enumitem.sty
 Package: enumitem 2025/02/06 v3.11 Customized lists
 \labelindent=\skip134
-\enit@outerparindent=\dimen389
+\enit@outerparindent=\dimen403
 \enit@toks=\toks59
-\enit@inbox=\box92
-\enit@count@id=\count426
-\enitdp@description=\count427
+\enit@inbox=\box94
+\enit@count@id=\count428
+\enitdp@description=\count429
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/listings/listings.sty
-\lst@mode=\count428
-\lst@gtempboxa=\box93
+\lst@mode=\count430
+\lst@gtempboxa=\box95
 \lst@token=\toks60
-\lst@length=\count429
-\lst@currlwidth=\dimen390
-\lst@column=\count430
-\lst@pos=\count431
-\lst@lostspace=\dimen391
-\lst@width=\dimen392
-\lst@newlines=\count432
-\lst@lineno=\count433
-\lst@maxwidth=\dimen393
+\lst@length=\count431
+\lst@currlwidth=\dimen404
+\lst@column=\count432
+\lst@pos=\count433
+\lst@lostspace=\dimen405
+\lst@width=\dimen406
+\lst@newlines=\count434
+\lst@lineno=\count435
+\lst@maxwidth=\dimen407
 (/usr/local/texlive/2025/texmf-dist/tex/latex/listings/lstpatch.sty
 File: lstpatch.sty 2025/11/14 1.11b (Carsten Heinz)
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/listings/lstmisc.sty
 File: lstmisc.sty 2025/11/14 1.11b (Carsten Heinz)
-\c@lstnumber=\count434
-\lst@skipnumbers=\count435
-\lst@framebox=\box94
+\c@lstnumber=\count436
+\lst@skipnumbers=\count437
+\lst@framebox=\box96
 ) (/usr/local/texlive/2025/texmf-dist/tex/latex/listings/listings.cfg
 File: listings.cfg 2025/11/14 1.11b listings configuration
 ))
 Package: listings 2025/11/14 1.11b (Carsten Heinz)
 (/usr/local/texlive/2025/texmf-dist/tex/xelatex/xecjk/xeCJK-listings.sty
 Package: xeCJK-listings 2022/08/05 v3.9.1 xeCJK patch file for listings
-\l__xeCJK_listings_max_char_int=\count436
-\l__xeCJK_listings_flag_int=\count437
+\l__xeCJK_listings_max_char_int=\count438
+\l__xeCJK_listings_flag_int=\count439
 )
 ==> First Aid for listings.sty no longer applied!
     Expected:
@@ -1406,9 +1444,9 @@ r/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfplotscore.code.tex
 \t@pgfplots@toka=\toks61
 \t@pgfplots@tokb=\toks62
 \t@pgfplots@tokc=\toks63
-\pgfplots@tmpa=\dimen394
-\c@pgfplots@coordindex=\count438
-\c@pgfplots@scanlineindex=\count439
+\pgfplots@tmpa=\dimen408
+\c@pgfplots@coordindex=\count440
+\c@pgfplots@scanlineindex=\count441
 
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/sys/pgfplotssysgeneric
 .code.tex))
@@ -1428,13 +1466,13 @@ liststructure.code.tex)
 liststructureext.code.tex)
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/liststructure/pgfplots
 array.code.tex
-\c@pgfplotsarray@tmp=\count440
+\c@pgfplotsarray@tmp=\count442
 )
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/liststructure/pgfplots
 matrix.code.tex)
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/numtable/pgfplotstable
 shared.code.tex
-\c@pgfplotstable@counta=\count441
+\c@pgfplotstable@counta=\count443
 \t@pgfplotstable@a=\toks64
 )
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/liststructure/pgfplots
@@ -1447,13 +1485,13 @@ ta.code.tex))
 .code.tex)
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/pgflibrarypgfplot
 s.surfshading.code.tex
-\c@pgfplotslibrarysurf@no=\count442
+\c@pgfplotslibrarysurf@no=\count444
 
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots
 .surfshading.pgfsys-xetex.def
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/sys/pgflibrarypgfplots
 .surfshading.pgfsys-dvipdfmx.def
-\c@pgfplotslibrarysurf@streamlen=\count443
+\c@pgfplotslibrarysurf@streamlen=\count445
 ))))
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/util/pgfplotscolormap.
 code.tex
@@ -1483,16 +1521,16 @@ x)
 s/tikzlibrarydecorations.code.tex
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/modules/pgfmoduledecoration
 s.code.tex
-\pgfdecoratedcompleteddistance=\dimen395
-\pgfdecoratedremainingdistance=\dimen396
-\pgfdecoratedinputsegmentcompleteddistance=\dimen397
-\pgfdecoratedinputsegmentremainingdistance=\dimen398
-\pgf@decorate@distancetomove=\dimen399
-\pgf@decorate@repeatstate=\count444
-\pgfdecorationsegmentamplitude=\dimen400
-\pgfdecorationsegmentlength=\dimen401
+\pgfdecoratedcompleteddistance=\dimen409
+\pgfdecoratedremainingdistance=\dimen410
+\pgfdecoratedinputsegmentcompleteddistance=\dimen411
+\pgfdecoratedinputsegmentremainingdistance=\dimen412
+\pgf@decorate@distancetomove=\dimen413
+\pgf@decorate@repeatstate=\count446
+\pgfdecorationsegmentamplitude=\dimen414
+\pgfdecorationsegmentlength=\dimen415
 )
-\tikz@lib@dec@box=\box95
+\tikz@lib@dec@box=\box97
 )
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/librarie
 s/tikzlibrarydecorations.pathmorphing.code.tex
@@ -1504,13 +1542,13 @@ s/tikzlibrarydecorations.pathreplacing.code.tex
 brarydecorations.pathreplacing.code.tex))
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplo
 ts.contourlua.code.tex)
-\pgfplots@numplots=\count445
-\pgfplots@xmin@reg=\dimen402
-\pgfplots@xmax@reg=\dimen403
-\pgfplots@ymin@reg=\dimen404
-\pgfplots@ymax@reg=\dimen405
-\pgfplots@zmin@reg=\dimen406
-\pgfplots@zmax@reg=\dimen407
+\pgfplots@numplots=\count447
+\pgfplots@xmin@reg=\dimen416
+\pgfplots@xmax@reg=\dimen417
+\pgfplots@ymin@reg=\dimen418
+\pgfplots@ymax@reg=\dimen419
+\pgfplots@zmin@reg=\dimen420
+\pgfplots@zmax@reg=\dimen421
 )
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/librarie
 s/tikzlibraryplotmarks.code.tex
@@ -1519,54 +1557,12 @@ File: tikzlibraryplotmarks.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryplotmar
 ks.code.tex
 File: pgflibraryplotmarks.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-))) (/usr/local/texlive/2025/texmf-dist/tex/latex/lipsum/lipsum.sty (/usr/local
-/texlive/2025/texmf-dist/tex/latex/l3packages/l3keys2e/l3keys2e.sty
-Package: l3keys2e 2025-10-09 LaTeX2e option processing using LaTeX3 keys
+))) (/usr/local/texlive/2025/texmf-dist/tex/latex/tools/verbatim.sty
+Package: verbatim 2024-01-22 v1.5x LaTeX2e package for verbatim enhancements
+\every@verbatim=\toks65
+\verbatim@line=\toks66
+\verbatim@in@stream=\read3
 )
-Package: lipsum 2021-09-20 v2.7 150 paragraphs of Lorem Ipsum dummy text
-\g__lipsum_par_int=\count446
-\l__lipsum_a_int=\count447
-\l__lipsum_b_int=\count448
-(/usr/local/texlive/2025/texmf-dist/tex/latex/lipsum/lipsum.ltd.tex)) (/usr/loc
-al/texlive/2025/texmf-dist/tex/latex/zhlipsum/zhlipsum.sty
-Package: zhlipsum 2020/04/10 v1.2.0 Chinese dummy text
-\l__zhlipsum_begin_int=\count449
-\l__zhlipsum_end_int=\count450
-\l__zhlipsum_max_int=\count451
-(/usr/local/texlive/2025/texmf-dist/tex/latex/zhlipsum/zhlipsum-utf8.def
-File: zhlipsum-utf8.def 2020/04/10 v1.2.0 Chinese dummy text with UTF-8 encodin
-g (for zhlipsum)
-\g__zhlipsum_simp_int=\count452
-
-Package zhlipsum Info: Chinese dummy text "simp" is created. It has 50
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_trad_int=\count453
-
-Package zhlipsum Info: Chinese dummy text "trad" is created. It has 50
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_nanshanjing_int=\count454
-
-Package zhlipsum Info: Chinese dummy text "nanshanjing" is created. It has 43
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_xiangyu_int=\count455
-
-Package zhlipsum Info: Chinese dummy text "xiangyu" is created. It has 45
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_zhufu_int=\count456
-
-Package zhlipsum Info: Chinese dummy text "zhufu" is created. It has 110
-(zhlipsum)             paragraphs.
-
-\g__zhlipsum_aspirin_int=\count457
-
-Package zhlipsum Info: Chinese dummy text "aspirin" is created. It has 66
-(zhlipsum)             paragraphs.
-
-))
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplo
 ts.polar.code.tex)
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/libs/tikzlibrarypgfplo
@@ -1577,7 +1573,7 @@ fillbetween.code.tex
 s/tikzlibraryintersections.code.tex
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryinterse
 ctions.code.tex
-\pgf@intersect@solutions=\count458
+\pgf@intersect@solutions=\count448
 ))
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgfplots/pgfcontrib/tikzlibrary
 decorations.softclip.code.tex
@@ -1600,7 +1596,7 @@ File: tikzlibraryarrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.
 code.tex
 File: pgflibraryarrows.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\arrowsize=\dimen408
+\arrowsize=\dimen422
 ))
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/librarie
 s/tikzlibrarypositioning.code.tex
@@ -1609,10 +1605,10 @@ File: tikzlibrarypositioning.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/libraries/pgflibraryarrows.
 meta.code.tex
 File: pgflibraryarrows.meta.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgfarrowinset=\dimen409
-\pgfarrowlength=\dimen410
-\pgfarrowwidth=\dimen411
-\pgfarrowlinewidth=\dimen412
+\pgfarrowinset=\dimen423
+\pgfarrowlength=\dimen424
+\pgfarrowwidth=\dimen425
+\pgfarrowlinewidth=\dimen426
 )
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/librarie
 s/tikzlibraryshadows.code.tex
@@ -1629,8 +1625,8 @@ File: pgflibraryfadings.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 (/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/librarie
 s/tikzlibrarybackgrounds.code.tex
 File: tikzlibrarybackgrounds.code.tex 2025-08-29 v3.1.11a (3.1.11a)
-\pgf@layerbox@background=\box96
-\pgf@layerboxsaved@background=\box97
+\pgf@layerbox@background=\box98
+\pgf@layerboxsaved@background=\box99
 )
 (/usr/local/texlive/2025/texmf-dist/tex/latex/pgf/frontendlayer/libraries/tikzl
 ibraryexternal.code.tex (/usr/local/texlive/2025/texmf-dist/tex/latex/base/atve
@@ -1650,26 +1646,26 @@ Package TikZ externalization: calling \geometry{driver=none} during externaliza
 tion.
 
 No file figures/main-figure0.aux.
-LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
-LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 170.
-LaTeX Font Info:    ... okay on input line 170.
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for TU/lmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for PD1/pdf/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
+LaTeX Font Info:    Checking defaults for PU/pdf/m/n on input line 118.
+LaTeX Font Info:    ... okay on input line 118.
 
 Package fontspec Info: 
 (fontspec)             Adjusting the maths setup (use [no-math] to avoid
@@ -1677,64 +1673,64 @@ Package fontspec Info:
 
 \symlegacymaths=\mathgroup6
 LaTeX Font Info:    Overwriting symbol font `legacymaths' in version `bold'
-(Font)                  OT1/cmr/m/n --> OT1/cmr/bx/n on input line 170.
-LaTeX Font Info:    Redeclaring math accent \acute on input line 170.
-LaTeX Font Info:    Redeclaring math accent \grave on input line 170.
-LaTeX Font Info:    Redeclaring math accent \ddot on input line 170.
-LaTeX Font Info:    Redeclaring math accent \tilde on input line 170.
-LaTeX Font Info:    Redeclaring math accent \bar on input line 170.
-LaTeX Font Info:    Redeclaring math accent \breve on input line 170.
-LaTeX Font Info:    Redeclaring math accent \check on input line 170.
-LaTeX Font Info:    Redeclaring math accent \hat on input line 170.
-LaTeX Font Info:    Redeclaring math accent \dot on input line 170.
-LaTeX Font Info:    Redeclaring math accent \mathring on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Gamma on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Delta on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Theta on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Lambda on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Xi on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Pi on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Sigma on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Upsilon on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Phi on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Psi on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \Omega on input line 170.
-LaTeX Font Info:    Redeclaring math symbol \mathdollar on input line 170.
-LaTeX Font Info:    Redeclaring symbol font `operators' on input line 170.
+(Font)                  OT1/cmr/m/n --> OT1/cmr/bx/n on input line 118.
+LaTeX Font Info:    Redeclaring math accent \acute on input line 118.
+LaTeX Font Info:    Redeclaring math accent \grave on input line 118.
+LaTeX Font Info:    Redeclaring math accent \ddot on input line 118.
+LaTeX Font Info:    Redeclaring math accent \tilde on input line 118.
+LaTeX Font Info:    Redeclaring math accent \bar on input line 118.
+LaTeX Font Info:    Redeclaring math accent \breve on input line 118.
+LaTeX Font Info:    Redeclaring math accent \check on input line 118.
+LaTeX Font Info:    Redeclaring math accent \hat on input line 118.
+LaTeX Font Info:    Redeclaring math accent \dot on input line 118.
+LaTeX Font Info:    Redeclaring math accent \mathring on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Gamma on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Delta on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Theta on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Lambda on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Xi on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Pi on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Sigma on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Upsilon on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Phi on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Psi on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \Omega on input line 118.
+LaTeX Font Info:    Redeclaring math symbol \mathdollar on input line 118.
+LaTeX Font Info:    Redeclaring symbol font `operators' on input line 118.
 LaTeX Font Info:    Encoding `OT1' has changed to `TU' for symbol font
-(Font)              `operators' in the math version `normal' on input line 170.
+(Font)              `operators' in the math version `normal' on input line 118.
 
 LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
 (Font)                  OT1/cmr/m/n --> TU/TimesNewRoman(0)/m/n on input line 1
-70.
+18.
 LaTeX Font Info:    Encoding `OT1' has changed to `TU' for symbol font
-(Font)              `operators' in the math version `bold' on input line 170.
+(Font)              `operators' in the math version `bold' on input line 118.
 LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
 (Font)                  OT1/cmr/bx/n --> TU/TimesNewRoman(0)/m/n on input line 
-170.
+118.
 LaTeX Font Info:    Overwriting symbol font `operators' in version `normal'
 (Font)                  TU/TimesNewRoman(0)/m/n --> TU/TimesNewRoman(0)/m/n on 
-input line 170.
+input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `normal'
 (Font)                  OT1/cmr/m/it --> TU/TimesNewRoman(0)/m/it on input line
- 170.
+ 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathbf' in version `normal'
 (Font)                  OT1/cmr/bx/n --> TU/TimesNewRoman(0)/b/n on input line 
-170.
+118.
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `normal'
-(Font)                  OT1/cmss/m/n --> TU/lmss/m/n on input line 170.
+(Font)                  OT1/cmss/m/n --> TU/lmss/m/n on input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `normal'
-(Font)                  OT1/cmtt/m/n --> TU/lmtt/m/n on input line 170.
+(Font)                  OT1/cmtt/m/n --> TU/lmtt/m/n on input line 118.
 LaTeX Font Info:    Overwriting symbol font `operators' in version `bold'
 (Font)                  TU/TimesNewRoman(0)/m/n --> TU/TimesNewRoman(0)/b/n on 
-input line 170.
+input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathit' in version `bold'
 (Font)                  OT1/cmr/bx/it --> TU/TimesNewRoman(0)/b/it on input lin
-e 170.
+e 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathsf' in version `bold'
-(Font)                  OT1/cmss/bx/n --> TU/lmss/b/n on input line 170.
+(Font)                  OT1/cmss/bx/n --> TU/lmss/b/n on input line 118.
 LaTeX Font Info:    Overwriting math alphabet `\mathtt' in version `bold'
-(Font)                  OT1/cmtt/m/n --> TU/lmtt/b/n on input line 170.
+(Font)                  OT1/cmtt/m/n --> TU/lmtt/b/n on input line 118.
 (/usr/local/texlive/2025/texmf-dist/tex/latex/pdflscape/pdflscape.sty
 Package: pdflscape 2025-06-23 v0.14 Display of landscape pages in PDF
 
@@ -1751,7 +1747,7 @@ Package pdflscape Info: Auto-detected driver: dvipdfm (xetex) on input line 98.
 File: fc-english.def 2016/01/12
 )
 \providecommand\hyper@newdestlabel[2]{}
-Package hyperref Info: Link coloring ON on input line 170.
+Package hyperref Info: Link coloring ON on input line 118.
 
 Package hyperref Warning: Rerun to get /PageLabels entry.
 
@@ -1791,7 +1787,7 @@ Package caption Info: End \AtBeginDocument code.
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-\c@lstlisting=\count459
+\c@lstlisting=\count449
 Package pgfplots notification 'compat/show suggested version=true': document ha
 s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 
@@ -1827,19 +1823,25 @@ s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-(./front/abstract.tex)
+(./front/abstract.tex
+LaTeX Font Info:    Trying to load font information for U+msa on input line 8.
+(/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 8.
+(/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+)
 No file figures/main-figure0.toc.
 No file figures/main-figure0.lof.
 No file figures/main-figure0.lot.
 (./front/denotation.tex
-LaTeX Font Info:    Trying to load font information for U+msa on input line 5.
-(/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/umsa.fd
-File: umsa.fd 2013/01/14 v3.01 AMS symbols A
-)
-LaTeX Font Info:    Trying to load font information for U+msb on input line 5.
-(/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/umsb.fd
-File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-)
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 )
@@ -1878,327 +1880,451 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 (./contents/chapter01.tex
 Chapter 1.
 
-LaTeX Warning: Hyper reference `chap:introduction' on page 1 undefined on input
- line 18.
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
-LaTeX Warning: Hyper reference `chap:Data & Latent Demand Reconstruction' on pa
-ge 1 undefined on input line 19.
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
-LaTeX Warning: Hyper reference `chap:Dynamic Rebalancing Models & Algorithms' o
-n page 1 undefined on input line 20.
+LaTeX Warning: Hyper reference `chap:introduction' on page 3 undefined on input
+ line 32.
 
 
-LaTeX Warning: Hyper reference `chap:Simulation Setup & Policy Evaluation' on p
-age 1 undefined on input line 21.
+LaTeX Warning: Hyper reference `ch:data' on page 3 undefined on input line 33.
 
 
-LaTeX Warning: Hyper reference `chap:Conclusion' on page 1 undefined on input l
-ine 22.
+LaTeX Warning: Hyper reference `ch:methodology' on page 3 undefined on input li
+ne 34.
+
+
+LaTeX Warning: Hyper reference `ch:simulation' on page 3 undefined on input lin
+e 35.
+
+
+LaTeX Warning: Hyper reference `chap:Conclusion' on page 3 undefined on input l
+ine 36.
 
 ) (./contents/chapter02.tex
 Chapter 2.
 
-LaTeX Warning: Reference `tab:data_sources_summary' on page 3 undefined on inpu
-t line 9.
+LaTeX Warning: Reference `fig:map_field_topology' on page 6 undefined on input 
+line 17.
 
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-LaTeX Warning: Reference `subsec:data_preprocessing_pipeline' on page 4 undefin
-ed on input line 22.
-
-
-LaTeX Warning: Reference `tab:campus_event_definition' on page 4 undefined on i
-nput line 22.
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-LaTeX Warning: Reference `chap:Dynamic Rebalancing Models & Algorithms' on page
- 6 undefined on input line 61.
-
-
-Underfull \hbox (badness 2261) in paragraph at lines 61--62
-\TU/TW-Kai-98_1.ttf(0)/m/n/12 檔 彙 總 建 置 平 衡 之 站 點 小 時 流 量 表  |（\TU/lmtt/m/n/12 
-youbike_station_
- []
-
-
-Underfull \hbox (badness 2229) in paragraph at lines 61--62
-\TU/lmtt/m/n/12 hourly_flow_2024_2025.parquet\TU/TW-Kai-98_1.ttf(0)/m/n/12 ，|  
-共 $\OT1/cmr/m/n/12 120 \OMS/cmsy/m/n/12 ^^B \OT1/cmr/m/n/12 17[]544 = 2[]105[]2
-80$
- []
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-LaTeX Warning: Reference `sec:latent_demand_identification' on page 8 undefined
- on input line 67.
-
-
-LaTeX Warning: Reference `sec:demand_reconstruction' on page 8 undefined on inp
-ut line 67.
-
-LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <12> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 68.
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-LaTeX Warning: Reference `chap:Dynamic Rebalancing Models & Algorithms' on page
- 9 undefined on input line 74.
-
-
-LaTeX Warning: Reference `chap:Dynamic Rebalancing Models & Algorithms' on page
- 9 undefined on input line 75.
-
-
-LaTeX Warning: Reference `tab:campus_event_definition' on page 9 undefined on i
-nput line 75.
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-LaTeX Font Info:    Font shape `TU/lmtt/bx/n' in size <10> not available
-(Font)              Font shape `TU/lmtt/b/n' tried instead on input line 106.
-The command '\includegraphics [width=\dimexpr 0.92\linewidth -1pt\relax ]{conte
-nts/figures/map/map_field_topology_capacity.png}' has been optimized away. Use 
-'/tikz/external/optimize=false' to disable this.
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map_
+field_topology_capacity.pdf}' has been optimized away. Use '/tikz/external/opti
+mize=false' to disable this.
 
 LaTeX Font Warning: Font shape `TU/TimesNewRoman(0)/m/sc' undefined
-(Font)              using `TU/TimesNewRoman(0)/m/n' instead on input line 131.
+(Font)              using `TU/TimesNewRoman(0)/m/n' instead on input line 21.
 
 
-LaTeX Warning: Reference `fig:field_topology_volume' on page 13 undefined on in
-put line 154.
-
-The command '\includegraphics [width=\dimexpr \linewidth -0.9pt\relax ]{content
-s/figures/map/map5_netflow_09.png}' has been optimized away. Use '/tikz/externa
-l/optimize=false' to disable this.
-
-Overfull \hbox (191.46452pt too wide) in paragraph at lines 169--170
- [][][][] 
- []
-
-The command '\includegraphics [width=\dimexpr \linewidth -0.9pt\relax ]{content
-s/figures/map/map5_netflow_12.png}' has been optimized away. Use '/tikz/externa
-l/optimize=false' to disable this.
-
-Overfull \hbox (191.46452pt too wide) in paragraph at lines 176--177
- [][][][] 
- []
-
-The command '\includegraphics [width=\dimexpr \linewidth -0.9pt\relax ]{content
-s/figures/map/map5_netflow_17.png}' has been optimized away. Use '/tikz/externa
-l/optimize=false' to disable this.
-
-Overfull \hbox (191.46452pt too wide) in paragraph at lines 185--186
- [][][][] 
- []
+LaTeX Warning: Reference `tab:data_audit_123' on page 7 undefined on input line
+ 40.
 
 
-LaTeX Warning: Reference `fig:netflow_tidal_reversal' on page 13 undefined on i
-nput line 229.
-
-The command '\includegraphics [width=\dimexpr \linewidth -0.9pt\relax ]{content
-s/figures/map/map7_truncation_09.png}' has been optimized away. Use '/tikz/exte
-rnal/optimize=false' to disable this.
-
-Overfull \hbox (191.46452pt too wide) in paragraph at lines 250--251
- [][][][] 
- []
-
-The command '\includegraphics [width=\dimexpr \linewidth -0.9pt\relax ]{content
-s/figures/map/map7_truncation_12.png}' has been optimized away. Use '/tikz/exte
-rnal/optimize=false' to disable this.
-
-Overfull \hbox (191.46452pt too wide) in paragraph at lines 257--258
- [][][][] 
- []
-
-The command '\includegraphics [width=\dimexpr \linewidth -0.9pt\relax ]{content
-s/figures/map/map7_truncation_17.png}' has been optimized away. Use '/tikz/exte
-rnal/optimize=false' to disable this.
-
-Overfull \hbox (191.46452pt too wide) in paragraph at lines 266--267
- [][][][] 
- []
+LaTeX Warning: Reference `fig:map_netflow_09' on page 7 undefined on input line
+ 80.
 
 
-LaTeX Warning: Reference `fig:truncation_risk_spatial' on page 14 undefined on 
-input line 310.
+LaTeX Warning: Reference `fig:map_netflow_12' on page 7 undefined on input line
+ 80.
+
+
+LaTeX Warning: Reference `fig:map_netflow_17' on page 7 undefined on input line
+ 80.
+
+
+LaTeX Warning: Reference `fig:map_netflow_09' on page 8 undefined on input line
+ 83.
+
+
+LaTeX Warning: Reference `fig:map_netflow_12' on page 8 undefined on input line
+ 84.
+
+
+LaTeX Warning: Reference `fig:map_netflow_17' on page 8 undefined on input line
+ 85.
+
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map5
+_netflow_09.pdf}' has been optimized away. Use '/tikz/external/optimize=false' 
+to disable this.
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map5
+_netflow_12.pdf}' has been optimized away. Use '/tikz/external/optimize=false' 
+to disable this.
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map5
+_netflow_17.pdf}' has been optimized away. Use '/tikz/external/optimize=false' 
+to disable this.
+
+LaTeX Warning: Reference `fig:map_trunc_09' on page 8 undefined on input line 1
+11.
+
+
+LaTeX Warning: Reference `fig:map_trunc_12' on page 8 undefined on input line 1
+11.
+
+
+LaTeX Warning: Reference `fig:map_trunc_17' on page 8 undefined on input line 1
+11.
+
+
+LaTeX Warning: Reference `tab:tidal_truncation_123' on page 8 undefined on inpu
+t line 111.
 
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map7
+_truncation_09.pdf}' has been optimized away. Use '/tikz/external/optimize=fals
+e' to disable this.
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map7
+_truncation_12.pdf}' has been optimized away. Use '/tikz/external/optimize=fals
+e' to disable this.
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map7
+_truncation_17.pdf}' has been optimized away. Use '/tikz/external/optimize=fals
+e' to disable this.
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-
-LaTeX Warning: Reference `tab:red_team_scenarios' on page 19 undefined on input
- line 400.
-
-
-LaTeX Warning: Reference `fig:trough_exposure_example' on page 19 undefined on 
-input line 425.
-
-\openout4 = `figures/main-figure0.dpth'.
-
-\HyPL@Entry{0<</S/D /St 19>>}
-[19
-
-\@writefile{toc}{~\hfill \textbf  {Page}\par }
-]
-
-LaTeX Warning: Reference `subsec:data_preprocessing_pipeline' on page 20 undefi
-ned on input line 567.
+LaTeX Warning: Reference `eq:inventory_decomp' on page 11 undefined on input li
+ne 177.
 
 
-LaTeX Warning: Reference `chap:Dynamic Rebalancing Models & Algorithms' on page
- 21 undefined on input line 581.
+LaTeX Warning: Reference `eq:doob_meyer' on page 12 undefined on input line 366
+.
 
 
-Underfull \vbox (badness 6842) has occurred while \output is active []
+LaTeX Warning: Reference `eq:doob_meyer' on page 13 undefined on input line 375
+.
 
 
-LaTeX Warning: Reference `subsec:trough_envelope' on page 22 undefined on input
- line 598.
+LaTeX Warning: Reference `eq:exp_trough' on page 13 undefined on input line 378
+.
 
 
-LaTeX Warning: Reference `chap:Dynamic Rebalancing Models & Algorithms' on page
- 25 undefined on input line 666.
+LaTeX Warning: Reference `eq:doob_meyer' on page 14 undefined on input line 407
+.
 
 
-LaTeX Warning: Reference `subsec:poisson_data_boundary' on page 25 undefined on
- input line 670.
-
-
-LaTeX Warning: Reference `eq:censored_poisson_increment' on page 25 undefined o
-n input line 675.
-
-
-LaTeX Warning: Reference `subsec:trough_envelope' on page 26 undefined on input
- line 691.
-
-
-LaTeX Warning: Reference `chap:Dynamic Rebalancing Models & Algorithms' on page
- 29 undefined on input line 761.
+LaTeX Warning: Reference `sec:eval_framework' on page 15 undefined on input lin
+e 411.
 
 ) (./contents/chapter03.tex
 Chapter 3.
 
-LaTeX Warning: Reference `sec:birth_death_queue' on page 32 undefined on input 
-line 16.
+LaTeX Warning: Reference `sec:problem_formulation' on page 17 undefined on inpu
+t line 8.
 
 
-LaTeX Warning: Reference `chap:Data & Latent Demand Reconstruction' on page 32 
-undefined on input line 23.
+LaTeX Warning: Reference `sec:demand_forecasting' on page 17 undefined on input
+ line 8.
 
 
-LaTeX Warning: Reference `sec:demand_forecasting_models' on page 32 undefined o
-n input line 23.
+LaTeX Warning: Reference `sec:od_markov' on page 17 undefined on input line 8.
 
 
-LaTeX Warning: Reference `sec:demand_reconstruction' on page 33 undefined on in
-put line 52.
+LaTeX Warning: Reference `sec:queue_greedy' on page 17 undefined on input line 
+8.
 
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
+LaTeX Warning: Reference `sec:eval_framework' on page 17 undefined on input lin
+e 8.
 
 
-LaTeX Warning: Reference `subsec:data_preprocessing_pipeline' on page 34 undefi
-ned on input line 61.
+LaTeX Warning: Reference `eq:fleet_constraint' on page 18 undefined on input li
+ne 32.
 
 
-LaTeX Warning: Reference `subsec:data_preprocessing_pipeline' on page 34 undefi
-ned on input line 62.
+LaTeX Warning: Reference `eq:cap_constraint' on page 18 undefined on input line
+ 32.
 
 
-LaTeX Warning: Reference `tab:campus_event_definition' on page 34 undefined on 
-input line 62.
-
-
-LaTeX Warning: Reference `chap:Data & Latent Demand Reconstruction' on page 34 
-undefined on input line 67.
-
-
-LaTeX Warning: Reference `sec:demand_forecasting_models' on page 34 undefined o
-n input line 68.
-
-
-LaTeX Warning: Reference `chap:Dynamic Rebalancing Models & Algorithms' on page
- 34 undefined on input line 68.
+LaTeX Warning: Reference `eq:pure_user_regret' on page 19 undefined on input li
+ne 34.
 
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
-LaTeX Warning: Reference `chap:Data & Latent Demand Reconstruction' on page 35 
-undefined on input line 101.
+LaTeX Warning: Reference `eq:p3_qmle' on page 22 undefined on input line 122.
 
 
-LaTeX Warning: Reference `chap:Data & Latent Demand Reconstruction' on page 35 
-undefined on input line 106.
+LaTeX Warning: Reference `tab:p3_coefs' on page 24 undefined on input line 179.
 
 
-LaTeX Warning: Reference `subsec:ml_strict_dominance_proof' on page 35 undefine
-d on input line 106.
+
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 24 undefined on input li
+ne 179.
 
 
-LaTeX Warning: Reference `subsec:trough_envelope' on page 36 undefined on input
- line 110.
+LaTeX Warning: Reference `tab:od_oos_2025' on page 24 undefined on input line 1
+79.
 
 
-LaTeX Warning: Reference `sec:birth_death_queue' on page 36 undefined on input 
-line 121.
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 24 undefined on in
+put line 179.
 
 
-LaTeX Warning: Reference `chap:Data & Latent Demand Reconstruction' on page 36 
-undefined on input line 121.
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 24 undefined on in
+put line 179.
 
 
-LaTeX Warning: Reference `subsec:data_preprocessing_pipeline' on page 38 undefi
-ned on input line 140.
+LaTeX Warning: Reference `tab:stage1_natural_exp' on page 24 undefined on input
+ line 179.
 
 
-LaTeX Warning: Reference `subsec:data_preprocessing_pipeline' on page 38 undefi
-ned on input line 142.
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 25 undefined on input li
+ne 226.
 
 
-LaTeX Warning: Reference `tab:campus_event_definition' on page 38 undefined on 
-input line 142.
+LaTeX Warning: Reference `tab:od_oos_2025' on page 25 undefined on input line 2
+26.
 
 
-LaTeX Warning: Reference `chap:Data & Latent Demand Reconstruction' on page 38 
-undefined on input line 154.
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 25 undefined on in
+put line 226.
 
 
-LaTeX Warning: Reference `sec:birth_death_queue' on page 39 undefined on input 
-line 159.
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 25 undefined on in
+put line 226.
 
 
-LaTeX Warning: Reference `subsec:markov_flow_network' on page 39 undefined on i
-nput line 159.
+LaTeX Warning: Reference `tab:stage1_natural_exp' on page 25 undefined on input
+ line 226.
 
 
-LaTeX Warning: Reference `subsec:drob_t_tracking' on page 39 undefined on input
- line 159.
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 26 undefined on input li
+ne 231.
 
 
-LaTeX Warning: Reference `sec:birth_death_queue' on page 39 undefined on input 
-line 159.
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 26 undefined on input li
+ne 231.
+
+
+LaTeX Warning: Reference `tab:od_oos_2025' on page 26 undefined on input line 2
+31.
+
+
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 26 undefined on in
+put line 231.
+
+
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 26 undefined on in
+put line 231.
+
+
+LaTeX Warning: Reference `tab:stage1_natural_exp' on page 26 undefined on input
+ line 231.
+
+
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 26 undefined on input li
+ne 265.
+
+
+LaTeX Warning: Reference `fig:map_spatial_kernel' on page 26 undefined on input
+ line 267.
+
+
+LaTeX Warning: Reference `fig:map_dual_graph_geo' on page 26 undefined on input
+ line 267.
+
+
+LaTeX Warning: Reference `fig:map_dual_graph_func' on page 26 undefined on inpu
+t line 267.
+
+
+LaTeX Warning: Reference `tab:demand_stress_2025' on page 26 undefined on input
+ line 267.
+
+
+LaTeX Warning: Reference `eq:cusum_rec' on page 26 undefined on input line 267.
+
+
+
+LaTeX Warning: Reference `tab:demand_stress_2025' on page 27 undefined on input
+ line 269.
+
+
+LaTeX Warning: Reference `eq:huber_clip' on page 27 undefined on input line 269
+.
+
+
+LaTeX Warning: Reference `eq:quality_gate' on page 27 undefined on input line 2
+69.
+
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map8
+_spatial_kernel_heatmap.pdf}' has been optimized away. Use '/tikz/external/opti
+mize=false' to disable this.
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map9
+a_dual_graph_Lgeo.pdf}' has been optimized away. Use '/tikz/external/optimize=f
+alse' to disable this.
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map9
+b_dual_graph_Lfunc.pdf}' has been optimized away. Use '/tikz/external/optimize=
+false' to disable this.
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 341.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `\times' on input line 341.
+
+
+Package hyperref Warning: Token not allowed in a PDF string (Unicode):
+(hyperref)                removing `math shift' on input line 341.
+
+
+Underfull \hbox (badness 1577) in paragraph at lines 344--345
+[]\TU/TW-Kai-98_1.ttf(0)/m/n/12 我 們 按 $\OT1/cmr/m/n/12 24[] \OMS/cmsy/m/n/12 ^^
+B \OT1/cmr/m/n/12 8[]$ \TU/TW-Kai-98_1.ttf(0)/m/n/12 將 時 間 劃 分 為 $\OT1/cmr/m/n/
+12 192$ \TU/TW-Kai-98_1.ttf(0)/m/n/12 個 離 散 時 空 狀 態
+ []
+
+
+LaTeX Warning: Reference `fig:map_bike_dijkstra' on page 29 undefined on input 
+line 347.
+
+
+LaTeX Warning: Reference `fig:map_bike_reachability' on page 29 undefined on in
+put line 347.
+
+
+LaTeX Warning: Reference `sec:demand_forecasting' on page 30 undefined on input
+ line 370.
+
+
+LaTeX Warning: Reference `sec:demand_forecasting' on page 31 undefined on input
+ line 383.
+
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map1
+0a_bike_network_dijkstra.pdf}' has been optimized away. Use '/tikz/external/opt
+imize=false' to disable this.
+The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map1
+0b_bike_network_reachability.pdf}' has been optimized away. Use '/tikz/external
+/optimize=false' to disable this.
+
+LaTeX Warning: Reference `tab:od_oos_2025' on page 31 undefined on input line 4
+11.
+
+
+LaTeX Warning: Reference `tab:od_oos_2025' on page 31 undefined on input line 4
+39.
+
+
+LaTeX Warning: Reference `tab:od_stress_drift_2025' on page 32 undefined on inp
+ut line 441.
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+
+LaTeX Warning: Reference `eq:kolm_0' on page 34 undefined on input line 492.
+
+
+LaTeX Warning: Reference `eq:kolm_C' on page 34 undefined on input line 492.
+
+
+LaTeX Warning: Reference `eq:liang_interval' on page 34 undefined on input line
+ 508.
+
+
+LaTeX Warning: Reference `tab:nb2_dispersion_params' on page 35 undefined on in
+put line 524.
+
+
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 35 undefined on in
+put line 529.
+
+
+LaTeX Warning: Reference `eq:od_latent60_flow' on page 35 undefined on input li
+ne 530.
+
+
+LaTeX Warning: Reference `eq:nb2_quad' on page 36 undefined on input line 551.
+
+
+LaTeX Warning: Reference `eq:pure_user_regret' on page 36 undefined on input li
+ne 572.
+
+
+LaTeX Warning: Reference `eq:cap_constraint' on page 36 undefined on input line
+ 572.
+
+
+LaTeX Warning: Reference `eq:greedy_marginal' on page 36 undefined on input lin
+e 572.
+
+
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 37 undefined on in
+put line 574.
+
+
+LaTeX Warning: Reference `fig:fleet_sweep_pgf' on page 37 undefined on input li
+ne 574.
+
+
+LaTeX Warning: Reference `fig:fleet_sweep_pgf' on page 37 undefined on input li
+ne 578.
+
+\openout4 = `figures/main-figure0.dpth'.
+
+\HyPL@Entry{0<</S/D /St 37>>}
+[37
+
+\@writefile{toc}{~\hfill \textbf  {Page}\par }
+\providecommand \oddpage@label [2]{}
+]
+
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 37 undefined on in
+put line 709.
+
+
+LaTeX Warning: Reference `subsec:nb2_lucas' on page 37 undefined on input line 
+709.
+
+
+LaTeX Warning: Reference `eq:detour_ratio' on page 37 undefined on input line 7
+09.
+
+
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 37 undefined on in
+put line 709.
+
+
+Underfull \vbox (badness 10000) has occurred while \output is active []
+
+
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 39 undefined on in
+put line 755.
+
+
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 39 undefined on in
+put line 758.
+
+
+LaTeX Warning: Reference `subsec:online_filter' on page 39 undefined on input l
+ine 758.
+
+
+LaTeX Warning: Reference `subsec:od_math' on page 39 undefined on input line 75
+8.
+
+
+LaTeX Warning: Reference `tab:stage1_natural_exp' on page 40 undefined on input
+ line 768.
+
+
+LaTeX Warning: Reference `eq:uniform_bias_limit' on page 40 undefined on input 
+line 770.
+
+
+LaTeX Warning: Reference `tab:stage1_natural_exp' on page 41 undefined on input
+ line 775.
+
+
+LaTeX Warning: Reference `tab:stage1_natural_exp' on page 41 undefined on input
+ line 775.
+
+
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 41 undefined on in
+put line 775.
 
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
@@ -2207,23 +2333,12 @@ Underfull \vbox (badness 10000) has occurred while \output is active []
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
-Underfull \vbox (badness 4144) has occurred while \output is active []
+LaTeX Warning: Reference `eq:world_regret' on page 43 undefined on input line 8
+43.
 
 
-LaTeX Warning: Reference `subsec:greedy_fleet_allocation' on page 47 undefined 
-on input line 372.
-
-
-LaTeX Warning: Reference `subsec:drob_t_tracking' on page 47 undefined on input
- line 373.
-
-
-LaTeX Warning: Reference `subsec:markov_flow_network' on page 47 undefined on i
-nput line 374.
-
-
-LaTeX Warning: Reference `subsec:drob_i_buffer' on page 47 undefined on input l
-ine 374.
+LaTeX Warning: Reference `eq:minimax_regret' on page 43 undefined on input line
+ 843.
 
 ) (./contents/chapter04.tex
 Chapter 4.
@@ -2232,7 +2347,7 @@ Chapter 5.
 )
  ***********
 LaTeX2e <2025-11-01>
-L3 programming layer <2020/04/10>
+L3 programming layer <2022/08/05>
  ***********
 
 LaTeX Font Warning: Some font shapes were not available, defaults substituted.
@@ -2242,12 +2357,12 @@ LaTeX Warning: There were undefined references.
 
  ) 
 Here is how much of TeX's memory you used:
- 48922 strings out of 468179
- 1214950 string characters out of 5433206
- 1872105 words of memory out of 5000000
- 76756 multiletter control sequences out of 15000+600000
- 637077 words of font info for 131 fonts, out of 8000000 for 9000
+ 48810 strings out of 468179
+ 1189652 string characters out of 5433206
+ 1729687 words of memory out of 5000000
+ 76641 multiletter control sequences out of 15000+600000
+ 639782 words of font info for 133 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 103i,16n,134p,1676b,1429s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 103i,22n,134p,1267b,2556s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
 Output written on figures/main-figure0.pdf (1 page).

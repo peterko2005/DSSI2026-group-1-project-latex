@@ -1,3 +1,0 @@
-year,total_grid_rows,active_stations,excl_missing_trough,excl_stopped_gt0,excl_tdx_blackout_rows,excl_tdx_blackout_hours,excl_weather_na,excl_exp_rent_eq0_trough0,excl_exp_rent_eq0_trough_pos,final_valid_rent_N,excl_exp_ret_eq0_full,final_valid_ret_N,invalid_d_trips_removed
-2024,1080432,120,115799,8549,10283,89,6784,49302,122498,767217,10374,928643,0
-2025,1077480,123,25582,203,1700,14,28923,41711,214830,764531,4535,1016537,3054
