@@ -3,15 +3,15 @@
 \contentsline {table}{\numberline {2.1}{\ignorespaces 2024 至 2025 年臺大 123 站多源資料稽核與 TDX 採樣品質彙整表}}{8}{table.caption.6}%
 \contentsline {table}{\numberline {2.2}{\ignorespaces 學期平日（$N = 321$ 日）三尖峰時段 123 站淨流量與空滿站截斷風險彙整}}{11}{table.caption.10}%
 \addvspace {10\p@ }
-\contentsline {table}{\numberline {3.1}{\ignorespaces 低秩 Poisson QMLE 估計結果與 2025 年樣本外診斷檢定}}{27}{table.caption.16}%
-\contentsline {table}{\numberline {3.2}{\ignorespaces 2025 年樣本外需求預測模型規格比較與 Diebold--Mariano HAC 檢定}}{28}{table.caption.17}%
-\contentsline {table}{\numberline {3.3}{\ignorespaces 2025 年樣本外需求預測之費率政策反轉與感測器異常污染壓力測試}}{30}{table.caption.18}%
-\contentsline {table}{\numberline {3.4}{\ignorespaces 2025 年樣本外時變 OD 馬可夫鏈遞進消融檢驗}}{35}{table.caption.28}%
-\contentsline {table}{\numberline {3.5}{\ignorespaces 2025 年樣本外時變 OD 模型跨衝擊壓力測試與跨季結構漂移檢驗}}{36}{table.caption.29}%
-\contentsline {table}{\numberline {3.6}{\ignorespaces 五種營運情境之 NB2 過度離散參數校準結果（2024 年訓練資料）}}{40}{table.caption.30}%
-\contentsline {table}{\numberline {3.7}{\ignorespaces 2025 年樣本外佇列配置策略實證比較}}{42}{table.caption.31}%
-\contentsline {table}{\numberline {3.8}{\ignorespaces 2025 年樣本外五情境異質性、預測誤差壓力測試與權重比敏感度檢驗}}{43}{table.caption.33}%
-\contentsline {table}{\numberline {3.9}{\ignorespaces 第一階段 2025 年真實資料非循環自然實驗、暴露假設比較與佇列策略檢驗結果}}{46}{table.caption.34}%
+\contentsline {table}{\numberline {3.1}{\ignorespaces 低秩 Poisson QMLE 估計結果與 2025 年樣本外診斷檢定}}{28}{table.caption.19}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces 2025 年樣本外需求預測模型規格比較與 Diebold--Mariano HAC 檢定}}{29}{table.caption.20}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces 2025 年樣本外需求預測之費率政策反轉與感測器異常污染壓力測試}}{31}{table.caption.21}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces 2025 年樣本外時變 OD 馬可夫鏈遞進消融檢驗}}{36}{table.caption.31}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces 2025 年樣本外時變 OD 模型跨衝擊壓力測試與跨季結構漂移檢驗}}{37}{table.caption.32}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces 五種營運情境之 NB2 過度離散參數校準結果（2024 年訓練資料）}}{41}{table.caption.33}%
+\contentsline {table}{\numberline {3.7}{\ignorespaces 2025 年樣本外佇列配置策略實證比較}}{43}{table.caption.35}%
+\contentsline {table}{\numberline {3.8}{\ignorespaces 2025 年樣本外五情境異質性、預測誤差壓力測試與權重比敏感度檢驗}}{44}{table.caption.37}%
+\contentsline {table}{\numberline {3.9}{\ignorespaces 第一階段 2025 年真實資料非循環自然實驗、暴露假設比較與佇列策略檢驗結果}}{48}{table.caption.38}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsfinish 

@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.19)  5 DEC 2026 04:08
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025) (preloaded format=xelatex 2025.12.19)  5 DEC 2026 23:56
 entering extended mode
  \write18 enabled.
  %&-line parsing enabled.
@@ -1628,6 +1628,14 @@ File: tikzlibrarybackgrounds.code.tex 2025-08-29 v3.1.11a (3.1.11a)
 \pgf@layerbox@background=\box98
 \pgf@layerboxsaved@background=\box99
 )
+(/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/librarie
+s/tikzlibraryfit.code.tex
+File: tikzlibraryfit.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
+(/usr/local/texlive/2025/texmf-dist/tex/generic/pgf/frontendlayer/tikz/librarie
+s/tikzlibrarycalc.code.tex
+File: tikzlibrarycalc.code.tex 2025-08-29 v3.1.11a (3.1.11a)
+)
 (/usr/local/texlive/2025/texmf-dist/tex/latex/pgf/frontendlayer/libraries/tikzl
 ibraryexternal.code.tex (/usr/local/texlive/2025/texmf-dist/tex/latex/base/atve
 ryend-ltx.sty
@@ -1645,7 +1653,7 @@ No auxiliary output files.
 Package TikZ externalization: calling \geometry{driver=none} during externaliza
 tion.
 
-No file figures/main-figure0.aux.
+No file figures/fig_ch3_pipeline.aux.
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 118.
 LaTeX Font Info:    ... okay on input line 118.
 LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 118.
@@ -1823,22 +1831,18 @@ s been generated with the most recent feature set (\pgfplotsset{compat=1.18}).
 * \@reversemarginfalse
 * (1in=72.27pt=25.4mm, 1cm=28.453pt)
 
-(./front/abstract.tex
-LaTeX Font Info:    Trying to load font information for U+msa on input line 8.
+No file figures/fig_ch3_pipeline.toc.
+No file figures/fig_ch3_pipeline.lof.
+No file figures/fig_ch3_pipeline.lot.
+(./front/denotation.tex
+LaTeX Font Info:    Trying to load font information for U+msa on input line 5.
 (/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/umsa.fd
 File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 )
-LaTeX Font Info:    Trying to load font information for U+msb on input line 8.
+LaTeX Font Info:    Trying to load font information for U+msb on input line 5.
 (/usr/local/texlive/2025/texmf-dist/tex/latex/amsfonts/umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
 )
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
-)
-No file figures/main-figure0.toc.
-No file figures/main-figure0.lof.
-No file figures/main-figure0.lot.
-(./front/denotation.tex
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
@@ -1999,12 +2003,18 @@ LaTeX Warning: Reference `eq:exp_trough' on page 13 undefined on input line 378
 .
 
 
-LaTeX Warning: Reference `eq:doob_meyer' on page 14 undefined on input line 407
+LaTeX Warning: Reference `fig:ch2_exposure_bounds' on page 14 undefined on inpu
+t line 401.
+
+A tikzpicture has been optimized away. Use '/tikz/external/optimize=false' to d
+isable this.
+
+LaTeX Warning: Reference `eq:doob_meyer' on page 15 undefined on input line 516
 .
 
 
 LaTeX Warning: Reference `sec:eval_framework' on page 15 undefined on input lin
-e 411.
+e 520.
 
 ) (./contents/chapter03.tex
 Chapter 3.
@@ -2028,126 +2038,149 @@ LaTeX Warning: Reference `sec:eval_framework' on page 17 undefined on input lin
 e 8.
 
 
-LaTeX Warning: Reference `eq:fleet_constraint' on page 18 undefined on input li
-ne 32.
+LaTeX Warning: Reference `fig:ch3_pipeline' on page 17 undefined on input line 
+8.
+
+\openout4 = `figures/fig_ch3_pipeline.dpth'.
+
+\HyPL@Entry{0<</S/D /St 17>>}
+[17
+
+\@writefile{toc}{~\hfill \textbf  {Page}\par }
+\providecommand \oddpage@label [2]{}
+]
+Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
-LaTeX Warning: Reference `eq:cap_constraint' on page 18 undefined on input line
- 32.
+LaTeX Warning: Reference `eq:fleet_constraint' on page 19 undefined on input li
+ne 96.
+
+
+LaTeX Warning: Reference `eq:cap_constraint' on page 19 undefined on input line
+ 96.
 
 
 LaTeX Warning: Reference `eq:pure_user_regret' on page 19 undefined on input li
-ne 34.
+ne 98.
+
+
+LaTeX Warning: Reference `eq:p3_qmle' on page 22 undefined on input line 186.
+
+
+LaTeX Warning: Reference `fig:ch3_online_filter' on page 24 undefined on input 
+line 238.
+
+A tikzpicture has been optimized away. Use '/tikz/external/optimize=false' to d
+isable this.
+
+LaTeX Warning: Reference `tab:p3_coefs' on page 24 undefined on input line 287.
+
+
+
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 24 undefined on input li
+ne 287.
+
+
+LaTeX Warning: Reference `tab:od_oos_2025' on page 24 undefined on input line 2
+87.
+
+
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 24 undefined on in
+put line 287.
+
+
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 24 undefined on in
+put line 287.
+
+
+LaTeX Warning: Reference `tab:stage1_natural_exp' on page 24 undefined on input
+ line 287.
+
+
+Underfull \vbox (badness 1320) has occurred while \output is active []
+
+
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 25 undefined on input li
+ne 334.
+
+
+LaTeX Warning: Reference `tab:od_oos_2025' on page 25 undefined on input line 3
+34.
+
+
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 25 undefined on in
+put line 334.
+
+
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 25 undefined on in
+put line 334.
+
+
+LaTeX Warning: Reference `tab:stage1_natural_exp' on page 25 undefined on input
+ line 334.
 
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
-LaTeX Warning: Reference `eq:p3_qmle' on page 22 undefined on input line 122.
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 27 undefined on input li
+ne 339.
 
 
-LaTeX Warning: Reference `tab:p3_coefs' on page 24 undefined on input line 179.
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 27 undefined on input li
+ne 339.
 
 
-
-LaTeX Warning: Reference `tab:demand_oos_2025' on page 24 undefined on input li
-ne 179.
-
-
-LaTeX Warning: Reference `tab:od_oos_2025' on page 24 undefined on input line 1
-79.
+LaTeX Warning: Reference `tab:od_oos_2025' on page 27 undefined on input line 3
+39.
 
 
-LaTeX Warning: Reference `tab:queue_2025_tournament' on page 24 undefined on in
-put line 179.
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 27 undefined on in
+put line 339.
 
 
-LaTeX Warning: Reference `tab:queue_robustness_2025' on page 24 undefined on in
-put line 179.
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 27 undefined on in
+put line 339.
 
 
-LaTeX Warning: Reference `tab:stage1_natural_exp' on page 24 undefined on input
- line 179.
+LaTeX Warning: Reference `tab:stage1_natural_exp' on page 27 undefined on input
+ line 339.
 
 
-LaTeX Warning: Reference `tab:demand_oos_2025' on page 25 undefined on input li
-ne 226.
+LaTeX Warning: Reference `tab:demand_oos_2025' on page 27 undefined on input li
+ne 373.
 
 
-LaTeX Warning: Reference `tab:od_oos_2025' on page 25 undefined on input line 2
-26.
+LaTeX Warning: Reference `fig:map_spatial_kernel' on page 27 undefined on input
+ line 375.
 
 
-LaTeX Warning: Reference `tab:queue_2025_tournament' on page 25 undefined on in
-put line 226.
+LaTeX Warning: Reference `fig:map_dual_graph_geo' on page 27 undefined on input
+ line 375.
 
 
-LaTeX Warning: Reference `tab:queue_robustness_2025' on page 25 undefined on in
-put line 226.
-
-
-LaTeX Warning: Reference `tab:stage1_natural_exp' on page 25 undefined on input
- line 226.
-
-
-LaTeX Warning: Reference `tab:demand_oos_2025' on page 26 undefined on input li
-ne 231.
-
-
-LaTeX Warning: Reference `tab:demand_oos_2025' on page 26 undefined on input li
-ne 231.
-
-
-LaTeX Warning: Reference `tab:od_oos_2025' on page 26 undefined on input line 2
-31.
-
-
-LaTeX Warning: Reference `tab:queue_2025_tournament' on page 26 undefined on in
-put line 231.
-
-
-LaTeX Warning: Reference `tab:queue_robustness_2025' on page 26 undefined on in
-put line 231.
-
-
-LaTeX Warning: Reference `tab:stage1_natural_exp' on page 26 undefined on input
- line 231.
-
-
-LaTeX Warning: Reference `tab:demand_oos_2025' on page 26 undefined on input li
-ne 265.
-
-
-LaTeX Warning: Reference `fig:map_spatial_kernel' on page 26 undefined on input
- line 267.
-
-
-LaTeX Warning: Reference `fig:map_dual_graph_geo' on page 26 undefined on input
- line 267.
-
-
-LaTeX Warning: Reference `fig:map_dual_graph_func' on page 26 undefined on inpu
-t line 267.
-
-
-LaTeX Warning: Reference `tab:demand_stress_2025' on page 26 undefined on input
- line 267.
-
-
-LaTeX Warning: Reference `eq:cusum_rec' on page 26 undefined on input line 267.
-
+LaTeX Warning: Reference `fig:map_dual_graph_func' on page 27 undefined on inpu
+t line 375.
 
 
 LaTeX Warning: Reference `tab:demand_stress_2025' on page 27 undefined on input
- line 269.
+ line 375.
 
 
-LaTeX Warning: Reference `eq:huber_clip' on page 27 undefined on input line 269
+LaTeX Warning: Reference `eq:cusum_rec' on page 27 undefined on input line 375.
+
+
+
+LaTeX Warning: Reference `tab:demand_stress_2025' on page 28 undefined on input
+ line 377.
+
+
+LaTeX Warning: Reference `eq:huber_clip' on page 28 undefined on input line 377
 .
 
 
-LaTeX Warning: Reference `eq:quality_gate' on page 27 undefined on input line 2
-69.
+LaTeX Warning: Reference `eq:quality_gate' on page 28 undefined on input line 3
+77.
 
 The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map8
 _spatial_kernel_heatmap.pdf}' has been optimized away. Use '/tikz/external/opti
@@ -2160,38 +2193,38 @@ b_dual_graph_Lfunc.pdf}' has been optimized away. Use '/tikz/external/optimize=
 false' to disable this.
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 341.
+(hyperref)                removing `math shift' on input line 449.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\times' on input line 341.
+(hyperref)                removing `\times' on input line 449.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 341.
+(hyperref)                removing `math shift' on input line 449.
 
 
-Underfull \hbox (badness 1577) in paragraph at lines 344--345
+Underfull \hbox (badness 1577) in paragraph at lines 452--453
 []\TU/TW-Kai-98_1.ttf(0)/m/n/12 我 們 按 $\OT1/cmr/m/n/12 24[] \OMS/cmsy/m/n/12 ^^
 B \OT1/cmr/m/n/12 8[]$ \TU/TW-Kai-98_1.ttf(0)/m/n/12 將 時 間 劃 分 為 $\OT1/cmr/m/n/
 12 192$ \TU/TW-Kai-98_1.ttf(0)/m/n/12 個 離 散 時 空 狀 態
  []
 
 
-LaTeX Warning: Reference `fig:map_bike_dijkstra' on page 29 undefined on input 
-line 347.
+LaTeX Warning: Reference `fig:map_bike_dijkstra' on page 30 undefined on input 
+line 455.
 
 
-LaTeX Warning: Reference `fig:map_bike_reachability' on page 29 undefined on in
-put line 347.
+LaTeX Warning: Reference `fig:map_bike_reachability' on page 30 undefined on in
+put line 455.
 
 
 LaTeX Warning: Reference `sec:demand_forecasting' on page 30 undefined on input
- line 370.
+ line 478.
 
 
 LaTeX Warning: Reference `sec:demand_forecasting' on page 31 undefined on input
- line 383.
+ line 491.
 
 The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map1
 0a_bike_network_dijkstra.pdf}' has been optimized away. Use '/tikz/external/opt
@@ -2200,145 +2233,142 @@ The command '\includegraphics [width=0.96\textwidth ]{contents/figures/map/map1
 0b_bike_network_reachability.pdf}' has been optimized away. Use '/tikz/external
 /optimize=false' to disable this.
 
-LaTeX Warning: Reference `tab:od_oos_2025' on page 31 undefined on input line 4
-11.
+LaTeX Warning: Reference `tab:od_oos_2025' on page 31 undefined on input line 5
+19.
 
 
-LaTeX Warning: Reference `tab:od_oos_2025' on page 31 undefined on input line 4
-39.
+LaTeX Warning: Reference `tab:od_oos_2025' on page 32 undefined on input line 5
+47.
 
 
 LaTeX Warning: Reference `tab:od_stress_drift_2025' on page 32 undefined on inp
-ut line 441.
+ut line 549.
 
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
+LaTeX Warning: Reference `eq:kolm_0' on page 34 undefined on input line 600.
 
 
-LaTeX Warning: Reference `eq:kolm_0' on page 34 undefined on input line 492.
-
-
-LaTeX Warning: Reference `eq:kolm_C' on page 34 undefined on input line 492.
+LaTeX Warning: Reference `eq:kolm_C' on page 34 undefined on input line 600.
 
 
 LaTeX Warning: Reference `eq:liang_interval' on page 34 undefined on input line
- 508.
+ 616.
 
 
 LaTeX Warning: Reference `tab:nb2_dispersion_params' on page 35 undefined on in
-put line 524.
+put line 632.
 
 
 LaTeX Warning: Reference `tab:queue_robustness_2025' on page 35 undefined on in
-put line 529.
+put line 637.
 
 
-LaTeX Warning: Reference `eq:od_latent60_flow' on page 35 undefined on input li
-ne 530.
+LaTeX Warning: Reference `eq:od_latent60_flow' on page 36 undefined on input li
+ne 638.
 
 
-LaTeX Warning: Reference `eq:nb2_quad' on page 36 undefined on input line 551.
+LaTeX Warning: Reference `eq:nb2_quad' on page 36 undefined on input line 659.
 
 
-LaTeX Warning: Reference `eq:pure_user_regret' on page 36 undefined on input li
-ne 572.
+LaTeX Warning: Reference `eq:pure_user_regret' on page 37 undefined on input li
+ne 680.
 
 
-LaTeX Warning: Reference `eq:cap_constraint' on page 36 undefined on input line
- 572.
+LaTeX Warning: Reference `eq:cap_constraint' on page 37 undefined on input line
+ 680.
 
 
-LaTeX Warning: Reference `eq:greedy_marginal' on page 36 undefined on input lin
-e 572.
+LaTeX Warning: Reference `eq:greedy_marginal' on page 37 undefined on input lin
+e 680.
 
+
+LaTeX Warning: Reference `fig:ch3_queue_convex' on page 37 undefined on input l
+ine 680.
+
+A tikzpicture has been optimized away. Use '/tikz/external/optimize=false' to d
+isable this.
 
 LaTeX Warning: Reference `tab:queue_2025_tournament' on page 37 undefined on in
-put line 574.
+put line 773.
 
 
 LaTeX Warning: Reference `fig:fleet_sweep_pgf' on page 37 undefined on input li
-ne 574.
+ne 773.
 
 
-LaTeX Warning: Reference `fig:fleet_sweep_pgf' on page 37 undefined on input li
-ne 578.
+LaTeX Warning: Reference `fig:fleet_sweep_pgf' on page 38 undefined on input li
+ne 777.
 
-\openout4 = `figures/main-figure0.dpth'.
+A tikzpicture has been optimized away. Use '/tikz/external/optimize=false' to d
+isable this.
 
-\HyPL@Entry{0<</S/D /St 37>>}
-[37
-
-\@writefile{toc}{~\hfill \textbf  {Page}\par }
-\providecommand \oddpage@label [2]{}
-]
-
-LaTeX Warning: Reference `tab:queue_2025_tournament' on page 37 undefined on in
-put line 709.
+LaTeX Warning: Reference `tab:queue_2025_tournament' on page 38 undefined on in
+put line 909.
 
 
-LaTeX Warning: Reference `subsec:nb2_lucas' on page 37 undefined on input line 
-709.
+LaTeX Warning: Reference `subsec:nb2_lucas' on page 38 undefined on input line 
+909.
 
 
-LaTeX Warning: Reference `eq:detour_ratio' on page 37 undefined on input line 7
+LaTeX Warning: Reference `eq:detour_ratio' on page 38 undefined on input line 9
 09.
 
 
-LaTeX Warning: Reference `tab:queue_robustness_2025' on page 37 undefined on in
-put line 709.
+LaTeX Warning: Reference `tab:queue_robustness_2025' on page 38 undefined on in
+put line 909.
 
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \vbox (badness 5091) has occurred while \output is active []
 
 
 LaTeX Warning: Reference `tab:queue_2025_tournament' on page 39 undefined on in
-put line 755.
+put line 955.
 
 
 LaTeX Warning: Reference `tab:queue_robustness_2025' on page 39 undefined on in
-put line 758.
+put line 958.
 
 
 LaTeX Warning: Reference `subsec:online_filter' on page 39 undefined on input l
-ine 758.
+ine 958.
 
 
-LaTeX Warning: Reference `subsec:od_math' on page 39 undefined on input line 75
+LaTeX Warning: Reference `subsec:od_math' on page 39 undefined on input line 95
 8.
 
 
 LaTeX Warning: Reference `tab:stage1_natural_exp' on page 40 undefined on input
- line 768.
+ line 968.
 
 
 LaTeX Warning: Reference `eq:uniform_bias_limit' on page 40 undefined on input 
-line 770.
+line 970.
 
 
 LaTeX Warning: Reference `tab:stage1_natural_exp' on page 41 undefined on input
- line 775.
+ line 975.
 
 
 LaTeX Warning: Reference `tab:stage1_natural_exp' on page 41 undefined on input
- line 775.
+ line 975.
 
 
 LaTeX Warning: Reference `tab:queue_2025_tournament' on page 41 undefined on in
-put line 775.
+put line 975.
 
 
 Underfull \vbox (badness 10000) has occurred while \output is active []
 
 
-Underfull \vbox (badness 10000) has occurred while \output is active []
+Underfull \vbox (badness 2080) has occurred while \output is active []
 
 
-LaTeX Warning: Reference `eq:world_regret' on page 43 undefined on input line 8
-43.
+LaTeX Warning: Reference `eq:world_regret' on page 43 undefined on input line 1
+043.
 
 
 LaTeX Warning: Reference `eq:minimax_regret' on page 43 undefined on input line
- 843.
+ 1043.
 
 ) (./contents/chapter04.tex
 Chapter 4.
@@ -2357,12 +2387,12 @@ LaTeX Warning: There were undefined references.
 
  ) 
 Here is how much of TeX's memory you used:
- 48810 strings out of 468179
- 1189652 string characters out of 5433206
- 1729687 words of memory out of 5000000
- 76641 multiletter control sequences out of 15000+600000
- 639782 words of font info for 133 fonts, out of 8000000 for 9000
+ 48641 strings out of 468179
+ 1183112 string characters out of 5433206
+ 1724367 words of memory out of 5000000
+ 76465 multiletter control sequences out of 15000+600000
+ 640698 words of font info for 136 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 103i,22n,134p,1267b,2556s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 103i,14n,134p,1267b,1175s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on figures/main-figure0.pdf (1 page).
+Output written on figures/fig_ch3_pipeline.pdf (1 page).

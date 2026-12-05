@@ -7,13 +7,17 @@
 \contentsline {figure}{\numberline {2.5}{\ignorespaces 學期平日 09:00 早尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 79 站、滿站主導 44 站）。}}{11}{figure.caption.11}%
 \contentsline {figure}{\numberline {2.6}{\ignorespaces 學期平日 12:00 午間尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 86 站、滿站主導 37 站）。}}{12}{figure.caption.12}%
 \contentsline {figure}{\numberline {2.7}{\ignorespaces 學期平日 17:00 晚尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 91 站、滿站主導 32 站）。}}{12}{figure.caption.13}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces 雙通道暴露時間校正之兩種典型情境對照：(a) 站內有滯留壞車時，純空站暴露會低估需求，單小時谷底可扣除停滯區間；(b) 無壞車充裕時段下，單小時谷底會誤扣尾段自然靜止期而產生事後向上偏誤。}}{18}{figure.caption.16}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces 臺大 123 站連續空間高斯核流量高度場 $H(x)$（$\sigma = 165\text { m}$）與距離衰減核分佈圖：綠圈標示臺大綜合體育館地標核 $K_{\text {venue}}(d) = e^{-d/300}$ 之 $150\text { m}$、$300\text { m}$ 與 $600\text { m}$ 等距圈，藍圈標示單站地理平滑核 $W_{\text {geo}}(d) = e^{-\frac {1}{2}(d/320)^2}$ 之 $0.5\sigma $、$1.0\sigma $ 與 $2.0\sigma $ 範圍，左下角內嵌三組核函數隨距離 $d$ 之衰減曲線。}}{30}{figure.caption.19}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces 地理鄰近圖拉普拉斯 $L_{\text {geo}}$（$\sigma = 320\text { m}$）之空間鄰近連結結構：跨校界僅距 $174\text { m}$ 之辛亥新生路口與凝態館南側具高空間權重 $W_{\text {geo}} = 0.86$，用於平滑降雨與場館活動等物理擴散型衝擊。}}{31}{figure.caption.20}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces 功能潮汐相似圖拉普拉斯 $L_{\text {func}}$ 之跨距離同方向連結結構：節點顏色對應 2024 年早尖峰淨借還方向（紅為淨借出源頭、藍為淨還入教學區）；同一對僅距 $174\text { m}$ 但借還方向相反的站點權重降至 $W_{\text {func}} = 0.04$ 並自動切斷連結，避免相互抵銷。}}{31}{figure.caption.21}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces 臺大 123 站開放街圖單車路網 Dijkstra 最短路徑（實線）與歐氏直線距離（虛線）檢驗圖：校內大路與人行道自由橫越，校界實體圍牆則須繞經校門（如公館 3 號出口至大一女餐廳）。}}{34}{figure.caption.26}%
-\contentsline {figure}{\numberline {3.5}{\ignorespaces 臺大綜合體育館單車路網可達等距場 $\exp (-d_{\text {bike}}/350\text { m})$ 與 2025 年三個冷啟動新設站點（紅色菱形）之空間分佈圖。}}{35}{figure.caption.27}%
-\contentsline {figure}{\numberline {3.6}{\ignorespaces 2025 年 07:00、12:00 與 16:00 調度觸發時段在不同車隊規模下之每站小時流失旅次掃描曲線。}}{42}{figure.caption.32}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces 第三章研究方法總架構與資料流向圖：上方為 2024 年離線訓練與參數鎖定，下方為 2025 年嚴格因果樣本外推論與驗證流程。}}{20}{figure.caption.17}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces 線上自適應階層貝氏濾波器每日更新流程圖：依序經 Huber 截斷、TDX 採樣品質閘門與 Page--CUSUM 變點偵測後，以 Gamma 共軛遞推更新隔日全區與單站調整乘數。}}{27}{figure.caption.18}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces 臺大 123 站連續空間高斯核流量高度場 $H(x)$（$\sigma = 165\text { m}$）與距離衰減核分佈圖：綠圈標示臺大綜合體育館地標核 $K_{\text {venue}}(d) = e^{-d/300}$ 之 $150\text { m}$、$300\text { m}$ 與 $600\text { m}$ 等距圈，藍圈標示單站地理平滑核 $W_{\text {geo}}(d) = e^{-\frac {1}{2}(d/320)^2}$ 之 $0.5\sigma $、$1.0\sigma $ 與 $2.0\sigma $ 範圍，左下角內嵌三組核函數隨距離 $d$ 之衰減曲線。}}{31}{figure.caption.22}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces 地理鄰近圖拉普拉斯 $L_{\text {geo}}$（$\sigma = 320\text { m}$）之空間鄰近連結結構：跨校界僅距 $174\text { m}$ 之辛亥新生路口與凝態館南側具高空間權重 $W_{\text {geo}} = 0.86$，用於平滑降雨與場館活動等物理擴散型衝擊。}}{32}{figure.caption.23}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces 功能潮汐相似圖拉普拉斯 $L_{\text {func}}$ 之跨距離同方向連結結構：節點顏色對應 2024 年早尖峰淨借還方向（紅為淨借出源頭、藍為淨還入教學區）；同一對僅距 $174\text { m}$ 但借還方向相反的站點權重降至 $W_{\text {func}} = 0.04$ 並自動切斷連結，避免相互抵銷。}}{32}{figure.caption.24}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces 臺大 123 站開放街圖單車路網 Dijkstra 最短路徑（實線）與歐氏直線距離（虛線）檢驗圖：校內大路與人行道自由橫越，校界實體圍牆則須繞經校門（如公館 3 號出口至大一女餐廳）。}}{35}{figure.caption.29}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces 臺大綜合體育館單車路網可達等距場 $\exp (-d_{\text {bike}}/350\text { m})$ 與 2025 年三個冷啟動新設站點（紅色菱形）之空間分佈圖。}}{36}{figure.caption.30}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces 有限容量雙向生滅佇列與單站離散凸損失幾何示意圖：(a) 邊界狀態 $0$ 與 $C^{\text {eff}}_{i,t}$ 分別對應空站借車失敗與滿站還車失敗；(b) 加權損失 $U_{i,t}(x)$ 具嚴格離散凸性，確保邊際貪婪配置求得全域最適解 $x^*$，且 Minimax 安全區間 $[\underline {\ell }, \bar {\ell }]$ 恆非空。}}{42}{figure.caption.34}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces 2025 年 07:00、12:00 與 16:00 調度觸發時段在不同車隊規模下之每站小時流失旅次掃描曲線。}}{44}{figure.caption.36}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsfinish 

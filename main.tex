@@ -87,7 +87,7 @@
 % --------------------------------------------------
 \pgfplotsset{compat=1.18}
 \usepgfplotslibrary{polar,fillbetween}
-\usetikzlibrary{shapes.geometric,arrows,positioning,arrows.meta,shadows,backgrounds,external}
+\usetikzlibrary{shapes.geometric,arrows,positioning,arrows.meta,shadows,backgrounds,fit,calc,external}
 \immediate\write18{mkdir -p figures}
 \tikzexternalize[prefix=figures/]       % 將外部化圖片快取至 figures/ 資料夾
 \tikzexternaldisable                    % 預設關閉外部化，避免干擾封面浮水印與圖例小圖
