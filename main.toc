@@ -1,8 +1,8 @@
 ~\hfill \textbf {Page}\par 
 \contentsline {chapter}{目錄}{3}{section*.1}%
-\contentsline {chapter}{圖目錄}{5}{section*.2}%
-\contentsline {chapter}{表目錄}{7}{section*.3}%
-\contentsline {chapter}{符號列表}{9}{chapter*.4}%
+\contentsline {chapter}{圖目錄}{7}{section*.2}%
+\contentsline {chapter}{表目錄}{11}{section*.3}%
+\contentsline {chapter}{符號列表}{13}{chapter*.4}%
 \contentsline {chapter}{\numberline {1}緒論}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}研究背景}{1}{section.1.1}%
 \contentsline {section}{\numberline {1.2}研究動機}{2}{section.1.2}%
@@ -10,43 +10,47 @@
 \contentsline {chapter}{\numberline {2}研究場域界定、資料清理與需求截斷剖析}{5}{chapter.2}%
 \contentsline {section}{\numberline {2.1}研究場域界定與 123 站多源資料整備}{5}{section.2.1}%
 \contentsline {subsection}{\numberline {2.1.1}123 站空間邊界與 2025 年新設冷啟動站點}{5}{subsection.2.1.1}%
-\contentsline {subsection}{\numberline {2.1.2}多源資料對齊、異常清理與 2025 年 TDX 輪詢稀疏化}{6}{subsection.2.1.2}%
+\contentsline {subsection}{\numberline {2.1.2}多源資料對齊、異常清理與 2025 年 TDX 輪詢頻率下降}{6}{subsection.2.1.2}%
 \contentsline {section}{\numberline {2.2}校園潮汐失衡與尖峰空滿站空間診斷}{8}{section.2.2}%
 \contentsline {subsection}{\numberline {2.2.1}早、午、晚三時段空間淨流量潮汐}{8}{subsection.2.2.1}%
 \contentsline {subsection}{\numberline {2.2.2}空站與滿站截斷風險的結構性不對稱}{9}{subsection.2.2.2}%
 \contentsline {section}{\numberline {2.3}右截斷偏誤、壞車滯留與暴露時間校正}{13}{section.2.3}%
 \contentsline {subsection}{\numberline {2.3.1}雙通道物理分解與局部庫存谷底下界}{13}{subsection.2.3.1}%
-\contentsline {subsection}{\numberline {2.3.2}分段齊次抵達假設、可預測門檻無偏性與卡車不變性}{14}{subsection.2.3.2}%
+\contentsline {subsection}{\numberline {2.3.2}分段齊次抵達假設、可預測門檻無偏性與卡車不變性}{15}{subsection.2.3.2}%
 \contentsline {subsection}{\numberline {2.3.3}單小時事後谷底之等價條件、事後選擇偏誤與四條暴露基準線}{16}{subsection.2.3.3}%
-\contentsline {paragraph}{情境一：觸底歸零時的完全重合。}{16}{paragraph*.14}%
-\contentsline {paragraph}{情境二：非零谷底與違反事前可預測性所引發的事後選擇偏誤。}{16}{paragraph*.15}%
+\contentsline {paragraph}{情況一：觸底歸零時的完全重合。}{16}{paragraph*.14}%
+\contentsline {paragraph}{情況二：非零谷底與事後選擇偏誤。}{16}{paragraph*.15}%
 \contentsline {chapter}{\numberline {3}研究方法與模型架構}{19}{chapter.3}%
-\contentsline {section}{\numberline {3.1}問題定義與純使用者損失整數規劃}{19}{section.3.1}%
-\contentsline {section}{\numberline {3.2}時變借還率預測模型：低秩 Poisson QMLE 與自適應濾波}{21}{section.3.2}%
-\contentsline {subsection}{\numberline {3.2.1}識別策略與離線結構主幹：近因加權低秩 Poisson QMLE}{22}{subsection.3.2.1}%
-\contentsline {subsection}{\numberline {3.2.2}線上自適應階層貝氏狀態空間濾波器}{25}{subsection.3.2.2}%
-\contentsline {subsection}{\numberline {3.2.3}估計結果、模型診斷與 2025 年樣本外實證檢驗}{27}{subsection.3.2.3}%
-\contentsline {section}{\numberline {3.3}全區時變 OD 馬可夫鏈與旅行時間延遲權重}{33}{section.3.3}%
-\contentsline {subsection}{\numberline {3.3.1}開放網絡 $123 \times 124$ 轉移矩陣之結構建構}{33}{subsection.3.3.1}%
-\contentsline {paragraph}{一、單車路網最短路徑與分層空間重力先驗。}{33}{paragraph*.25}%
-\contentsline {paragraph}{二、降雨對數勝算比偏移與場域內重新正規化。}{34}{paragraph*.26}%
-\contentsline {paragraph}{三、區外流入預測與因果線上轉移追蹤。}{34}{paragraph*.27}%
-\contentsline {paragraph}{四、跨站與同站旅行時間延遲權重與完整 60 分鐘流量守恆。}{34}{paragraph*.28}%
+\contentsline {section}{\numberline {3.1}問題定義與純使用者損失整數規劃}{20}{section.3.1}%
+\contentsline {section}{\numberline {3.2}時變借還率預測模型：低秩 Poisson QMLE 與自適應濾波}{22}{section.3.2}%
+\contentsline {subsection}{\numberline {3.2.1}識別策略與離線結構主幹：近因加權低秩 Poisson QMLE}{23}{subsection.3.2.1}%
+\contentsline {subsection}{\numberline {3.2.2}線上自適應階層貝氏狀態空間濾波器}{26}{subsection.3.2.2}%
+\contentsline {subsection}{\numberline {3.2.3}估計結果、模型診斷與 2025 年樣本外實證檢驗}{28}{subsection.3.2.3}%
+\contentsline {section}{\numberline {3.3}全區時變 OD 馬可夫鏈與旅行時間延遲權重}{34}{section.3.3}%
+\contentsline {subsection}{\numberline {3.3.1}開放網絡 $123 \times 124$ 轉移矩陣之結構建構}{34}{subsection.3.3.1}%
+\contentsline {paragraph}{一、單車路網最短路徑與分層空間重力先驗。}{34}{paragraph*.26}%
+\contentsline {paragraph}{二、降雨對數勝算比偏移與場域內重新正規化。}{35}{paragraph*.27}%
+\contentsline {paragraph}{三、區外流入預測與因果線上轉移追蹤。}{35}{paragraph*.28}%
+\contentsline {paragraph}{四、旅行時間延遲權重與完整 60 分鐘流量守恆。}{35}{paragraph*.29}%
 \contentsline {subsection}{\numberline {3.3.2}2025 年 913 萬筆旅次樣本外消融檢驗}{36}{subsection.3.3.2}%
-\contentsline {section}{\numberline {3.4}有限容量雙向生滅佇列、過度離散積分與離散凸性貪婪配置}{38}{section.3.4}%
-\contentsline {subsection}{\numberline {3.4.1}有限容量雙向生滅過程與 Minimax 可達服務水準區間}{38}{subsection.3.4.1}%
-\contentsline {subsection}{\numberline {3.4.2}NB2 過度離散風險積分、不對稱外部選項與盧卡斯批判}{39}{subsection.3.4.2}%
-\contentsline {subsection}{\numberline {3.4.3}離散凸性、等邊際配置原則與雙邊擁擠外部性}{41}{subsection.3.4.3}%
-\contentsline {subsection}{\numberline {3.4.4}五情境異質性、預測誤差壓力測試與權重敏感度檢驗}{43}{subsection.3.4.4}%
-\contentsline {section}{\numberline {3.5}兩階段非循環評估與跨情境最大超額損失極小化框架}{45}{section.3.5}%
-\contentsline {subsection}{\numberline {3.5.1}第一階段：2025 年真實資料自然實驗與暴露假設檢驗}{46}{subsection.3.5.1}%
-\contentsline {subsection}{\numberline {3.5.2}第二階段：多情境反事實模擬與跨情境最大超額損失極小化}{47}{subsection.3.5.2}%
-\contentsline {chapter}{\numberline {4}多情境反事實模擬與候選調度策略評估}{51}{chapter.4}%
-\contentsline {section}{\numberline {4.1}連續時間離散事件模擬架構與五組反事實情境設計}{51}{section.4.1}%
-\contentsline {section}{\numberline {4.2}候選調度策略設定與 2025 年樣本外比較基準}{51}{section.4.2}%
-\contentsline {section}{\numberline {4.3}跨情境最大超額損失極小化排序與車隊擴容福利分析}{51}{section.4.3}%
-\contentsline {chapter}{\numberline {5}結論}{53}{chapter.5}%
-\contentsline {section}{\numberline {5.1}研究結論}{53}{section.5.1}%
-\contentsline {section}{\numberline {5.2}對 YouBike 營運商之管理意涵}{53}{section.5.2}%
-\contentsline {section}{\numberline {5.3}研究限制與未來展望}{53}{section.5.3}%
+\contentsline {section}{\numberline {3.4}有限容量雙向生滅佇列、過度離散積分與離散凸性貪婪配置}{39}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}有限容量雙向生滅過程與 Minimax 可達服務水準區間}{40}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}NB2 過度離散風險積分、不對稱外部選項與流量守恆回饋}{41}{subsection.3.4.2}%
+\contentsline {subsection}{\numberline {3.4.3}離散凸性、等邊際配置原則與雙邊擁擠外部性}{42}{subsection.3.4.3}%
+\contentsline {subsection}{\numberline {3.4.4}五情境異質性、預測誤差壓力測試與權重敏感度檢驗}{46}{subsection.3.4.4}%
+\contentsline {chapter}{\numberline {4}多情境反事實模擬與候選調度策略評估}{49}{chapter.4}%
+\contentsline {section}{\numberline {4.1}實證自然實驗與跨方程流量守恆檢定}{50}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}2025 年真實資料自然實驗與雙邊未截斷檢驗}{51}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}階段 A：跨方程下游還車流量守恆檢定}{52}{subsection.4.1.2}%
+\contentsline {section}{\numberline {4.2}連續時間營運商模擬引擎與雙年度數位分身盲測}{55}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}連續事件時間開放網絡模擬引擎與嚴格因果營運商谷底偵測}{56}{subsection.4.2.1}%
+\contentsline {subsection}{\numberline {4.2.2}階段 B：兩年度盲測數位分身還原與受控調度比較}{58}{subsection.4.2.2}%
+\contentsline {section}{\numberline {4.3}非循環多情境策略比較與極小化最大超額損失評估}{61}{section.4.3}%
+\contentsline {section}{\numberline {4.4}調度頻率效率前緣、跨站外溢拆解與車隊規模穩健性分析}{65}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}調度頻率效率前緣、安全庫存區間觸發與跨站外溢消融}{65}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}車隊規模 U 型轉折點與壞車率、繞道權重敏感度檢驗}{68}{subsection.4.4.2}%
+\contentsline {chapter}{\numberline {5}結論}{71}{chapter.5}%
+\contentsline {section}{\numberline {5.1}研究結論}{71}{section.5.1}%
+\contentsline {section}{\numberline {5.2}營運商實務管理意涵}{73}{section.5.2}%
+\contentsline {section}{\numberline {5.3}研究限制與未來展望}{74}{section.5.3}%
 \contentsfinish 

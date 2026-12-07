@@ -7,18 +7,23 @@
 \contentsline {figure}{\numberline {2.5}{\ignorespaces 學期平日 09:00 早尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 79 站、滿站主導 44 站）。}}{11}{figure.caption.11}%
 \contentsline {figure}{\numberline {2.6}{\ignorespaces 學期平日 12:00 午間尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 86 站、滿站主導 37 站）。}}{12}{figure.caption.12}%
 \contentsline {figure}{\numberline {2.7}{\ignorespaces 學期平日 17:00 晚尖峰 123 站空滿站截斷風險空間分佈圖（空站主導 91 站、滿站主導 32 站）。}}{12}{figure.caption.13}%
-\contentsline {figure}{\numberline {2.8}{\ignorespaces 雙通道暴露時間校正之兩種典型情境對照：(a) 站內有滯留壞車時，純空站暴露會低估需求，單小時谷底可扣除停滯區間；(b) 無壞車充裕時段下，單小時谷底會誤扣尾段自然靜止期而產生事後向上偏誤。}}{18}{figure.caption.16}%
+\contentsline {figure}{\numberline {2.8}{\ignorespaces 雙通道暴露時間校正之兩種典型情境對照：(a) 站內有滯留壞車且 $b_{i,s} = D_{i,s} = 2$ 時，帳面庫存觸底停滯於壞車下界，純空站暴露 $E^{+,\text {empty}}_{i,s}$ 誤判全程有車而低估需求，單小時谷底暴露 $E^{+,\text {trough}}_{i,s}$ 則可扣除無效停滯區間；(b) 無壞車充裕時段且 $b_{i,s} = 3 > D_{i,s} = 0$ 時，純空站暴露維持無偏，單小時谷底暴露卻因事後扣除尾段自然靜止期而產生向上選擇偏誤。}}{18}{figure.caption.16}%
 \addvspace {10\p@ }
-\contentsline {figure}{\numberline {3.1}{\ignorespaces 第三章研究方法總架構與資料流向圖：上方為 2024 年離線訓練與參數鎖定，下方為 2025 年嚴格因果樣本外推論與驗證流程。}}{20}{figure.caption.17}%
-\contentsline {figure}{\numberline {3.2}{\ignorespaces 線上自適應階層貝氏濾波器每日更新流程圖：依序經 Huber 截斷、TDX 採樣品質閘門與 Page--CUSUM 變點偵測後，以 Gamma 共軛遞推更新隔日全區與單站調整乘數。}}{27}{figure.caption.18}%
-\contentsline {figure}{\numberline {3.3}{\ignorespaces 臺大 123 站連續空間高斯核流量高度場 $H(x)$（$\sigma = 165\text { m}$）與距離衰減核分佈圖：綠圈標示臺大綜合體育館地標核 $K_{\text {venue}}(d) = e^{-d/300}$ 之 $150\text { m}$、$300\text { m}$ 與 $600\text { m}$ 等距圈，藍圈標示單站地理平滑核 $W_{\text {geo}}(d) = e^{-\frac {1}{2}(d/320)^2}$ 之 $0.5\sigma $、$1.0\sigma $ 與 $2.0\sigma $ 範圍，左下角內嵌三組核函數隨距離 $d$ 之衰減曲線。}}{31}{figure.caption.22}%
-\contentsline {figure}{\numberline {3.4}{\ignorespaces 地理鄰近圖拉普拉斯 $L_{\text {geo}}$（$\sigma = 320\text { m}$）之空間鄰近連結結構：跨校界僅距 $174\text { m}$ 之辛亥新生路口與凝態館南側具高空間權重 $W_{\text {geo}} = 0.86$，用於平滑降雨與場館活動等物理擴散型衝擊。}}{32}{figure.caption.23}%
-\contentsline {figure}{\numberline {3.5}{\ignorespaces 功能潮汐相似圖拉普拉斯 $L_{\text {func}}$ 之跨距離同方向連結結構：節點顏色對應 2024 年早尖峰淨借還方向（紅為淨借出源頭、藍為淨還入教學區）；同一對僅距 $174\text { m}$ 但借還方向相反的站點權重降至 $W_{\text {func}} = 0.04$ 並自動切斷連結，避免相互抵銷。}}{32}{figure.caption.24}%
-\contentsline {figure}{\numberline {3.6}{\ignorespaces 臺大 123 站開放街圖單車路網 Dijkstra 最短路徑（實線）與歐氏直線距離（虛線）檢驗圖：校內大路與人行道自由橫越，校界實體圍牆則須繞經校門（如公館 3 號出口至大一女餐廳）。}}{35}{figure.caption.29}%
-\contentsline {figure}{\numberline {3.7}{\ignorespaces 臺大綜合體育館單車路網可達等距場 $\exp (-d_{\text {bike}}/350\text { m})$ 與 2025 年三個冷啟動新設站點（紅色菱形）之空間分佈圖。}}{36}{figure.caption.30}%
-\contentsline {figure}{\numberline {3.8}{\ignorespaces 有限容量雙向生滅佇列與單站離散凸損失幾何示意圖：(a) 邊界狀態 $0$ 與 $C^{\text {eff}}_{i,t}$ 分別對應空站借車失敗與滿站還車失敗；(b) 加權損失 $U_{i,t}(x)$ 具嚴格離散凸性，確保邊際貪婪配置求得全域最適解 $x^*$，且 Minimax 安全區間 $[\underline {\ell }, \bar {\ell }]$ 恆非空。}}{42}{figure.caption.34}%
-\contentsline {figure}{\numberline {3.9}{\ignorespaces 2025 年 07:00、12:00 與 16:00 調度觸發時段在不同車隊規模下之每站小時流失旅次掃描曲線。}}{44}{figure.caption.36}%
+\contentsline {figure}{\numberline {3.1}{\ignorespaces 第三章四階段研究方法總架構與資料流向圖：上方為 2024 年離線訓練與參數鎖定，全程不引入 2025 年資訊；下方為 2025 年嚴格因果樣本外推論，依序由需求預測 $\hat {\lambda }_{i,t}$ 與時變 OD 轉移 $\tilde {\mu }^{\text {L60}}_{i,t}$ 串接至生滅佇列與邊際貪婪配置 $\mathbf {x}^*_t$，最後進入第四章進行非循環實證與反事實模擬評估。}}{20}{figure.caption.17}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces 線上自適應階層貝氏濾波器運作流程與動態衝擊追蹤示意圖：(a) 每日結束後依序經 Huber 殘差截斷、TDX 採樣品質閘門與 Page--CUSUM 變點偵測，並以 Gamma 共軛遞推更新隔日全區與單站乘數；(b) 面對單日 $3\times $ 感測器異常飆升時有效過濾雜訊，面對持續性結構轉折則於 $8$ 至 $9$ 天內完成快速重校準。}}{28}{figure.caption.19}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces 臺大 123 站連續空間高斯核流量高度場 $H(x)$（$\sigma = 165\text { m}$）與距離衰減核分佈圖：綠圈標示臺大綜合體育館地標核 $K_{\text {venue}}(d) = e^{-d/300}$ 之 $150\text { m}$、$300\text { m}$ 與 $600\text { m}$ 等距圈，藍圈標示單站地理平滑核 $W_{\text {geo}}(d) = e^{-\frac {1}{2}(d/320)^2}$ 之 $0.5\sigma $、$1.0\sigma $ 與 $2.0\sigma $ 範圍，左下角內嵌三組核函數隨距離 $d$ 之衰減曲線。}}{32}{figure.caption.23}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces 地理鄰近圖拉普拉斯 $L_{\text {geo}}$（$\sigma = 320\text { m}$）之空間鄰近連結結構：跨校界僅距 $174\text { m}$ 之辛亥新生路口與凝態館南側具高空間權重 $W_{\text {geo}} = 0.86$，用於平滑降雨與場館活動等物理擴散型衝擊。}}{33}{figure.caption.24}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces 功能潮汐相似圖拉普拉斯 $L_{\text {func}}$ 之跨距離同方向連結結構：節點顏色對應 2024 年早尖峰淨借還方向（紅為淨借出源頭、藍為淨還入教學區）；同一對僅距 $174\text { m}$ 但借還方向相反的站點權重降至 $W_{\text {func}} = 0.04$ 並自動切斷連結，避免相互抵銷。}}{33}{figure.caption.25}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces 臺大 123 站開放街圖單車路網 Dijkstra 最短路徑（實線）與歐氏直線距離（虛線）檢驗圖：校內大路與人行道自由橫越，校界實體圍牆則須繞經校門（如公館 3 號出口至大一女餐廳）。}}{37}{figure.caption.31}%
+\contentsline {figure}{\numberline {3.7}{\ignorespaces 臺大綜合體育館單車路網可達等距場 $\exp (-d_{\text {bike}}/350\text { m})$ 與 2025 年三個冷啟動新設站點（紅色菱形）之空間分佈圖。}}{37}{figure.caption.32}%
+\contentsline {figure}{\numberline {3.8}{\ignorespaces 有限容量雙向生滅佇列與單站離散凸損失幾何示意圖：(a) 邊界狀態 $0$ 與 $C^{\text {eff}}_{i,t}$ 分別對應空站借車失敗與滿站還車失敗；(b) 經均勻化演算法與 NB2 積分求得之加權損失曲線 $U_{i,t}(x) = w_R\tilde {F}_{i,t}(x) + w_D\tilde {G}_{i,t}(x)$ 具嚴格離散凸性與遞減邊際降幅 $\Delta U(x)$，確保邊際貪婪配置求得全域最適水位 $x^*$，且 Minimax 安全區間 $[\underline {\ell }_{i,t}, \bar {\ell }_{i,t}]$ 恆非空。}}{44}{figure.caption.36}%
+\contentsline {figure}{\numberline {3.9}{\ignorespaces 2025 年 07:00、12:00 與 16:00 調度觸發時段在不同車隊規模下之每站小時預期流失旅次掃描曲線：共 $1{,}061$ 個全區快照，實測平均在場車隊 $N_{\text {emp}} = 1{,}242.8$ 輛、約佔有效車柱 $33.5\%$，曲線呈現 $50\%$ 柱容轉折點與過度投放引發之滿站擁擠外部性。}}{45}{figure.caption.38}%
 \addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces 第四章四階段非循環驗證與連續事件流反事實模擬總架構圖：由真實資料自然實驗與跨方程流量守恆（階段 A），推進至兩年度盲測數位分身與五暴露估計量比較（階段 B）、八策略五情境極小化最大超額損失評估（階段 C）及營運參數穩健性掃描（階段 D）。}}{50}{figure.caption.40}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces 階段 B 兩年度連續事件時間盲測數位分身之雙版本谷底與五暴露估計量比較：左圖 (a) 為全年度 $N = 1{,}036{,}152$ 筆站點小時之真實潛在需求還原誤差（wRMSE）與估計偏差百分比，右圖 (b) 為第二年受控調度相對於無校正基準 CONST-60 之每日損失變化百分比與 95\% 信賴區間。}}{60}{figure.caption.44}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces 階段 C 八組調度策略於五組非循環反事實情境之跨情境表現：左圖 (a) 呈現各候選策略相對於現況基準 P1 之每日加權損失變化百分比與 95\% 信賴區間，右圖 (b) 呈現跨情境最大超額損失排序。}}{64}{figure.caption.46}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces 階段 D 主情境 $\mathcal {W}_3$ 之調度頻率效率與視窗對齊效應：左圖 (a) 為每日實體搬運量對加權使用者損失之 Pareto 效率前緣，右圖 (b) 為不同調度頻率下 P6-Empty 與 P6-TroughOp 相對於 P5 之每日損失差值。}}{67}{figure.caption.48}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces 階段 D 主情境 $\mathcal {W}_3$ 之車隊規模與參數穩健性掃描：左圖 (a) 為車隊規模 $30\%$ 至 $70\%$ 之 U 型轉折點與滿站擁擠效應，右圖 (b) 為滿站繞道權重比（$w_D/w_R \in \{1.00, 1.42, 2.00\}$）與壞車率（$0\%$ 至 $1.5\%/\text {trip}$）之參數敏感度。}}{69}{figure.caption.50}%
 \addvspace {10\p@ }
 \contentsfinish 
 \contentsfinish 

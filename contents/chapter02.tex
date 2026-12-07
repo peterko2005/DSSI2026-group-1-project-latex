@@ -3,7 +3,7 @@
 \chapter{研究場域界定、資料清理與需求截斷剖析}
 \label{ch:data}
 
-若直接將歷史借還紀錄當作真實需求來訓練預測或調度模型，模型估得的只會是現有缺車狀態下受限後的觀測流量，而非使用者原本想騎、卻因無車可借或無位可還而放棄的潛在需求。本章依序完成三項前置工作：首先界定 123 個站點的研究範圍，並對齊與清理 2024 至 2025 年的多源資料；其次分析學期平日尖峰的空間潮汐與空滿站分佈，掌握現有網絡的主要瓶頸；最後針對空站與壞車滯留造成的右截斷偏誤，建立單小時谷底暴露時間 $E^{+,\text{trough}}_{i,s}$ 校正架構並界定其在無壞車情境下的推論邊界，作為第三章建模與第四章政策模擬的資料基礎。
+若直接將歷史借還紀錄當作真實需求來訓練預測或調度模型，模型估得的只會是在缺車狀態下才得以實現的觀測交易量，而非使用者原本想騎、卻因無車可借或無位可還而放棄的潛在需求。本章依序完成三項前置工作：首先界定 123 個站點的研究範圍，並對齊與清理 2024 至 2025 年的多源資料；其次分析學期平日尖峰的空間潮汐與空滿站分佈，找出全區最主要的供需瓶頸；最後釐清營運商即時後台與公開歷史資料的觀測邊界，針對空站與壞車滯留造成的右截斷偏誤建立暴露時間校正架構，作為第三章建模與第四章政策模擬的資料基礎。
 
 \section{研究場域界定與 123 站多源資料整備}
 \label{sec:field_and_data}
@@ -12,7 +12,7 @@
 
 臺大公館生活圈的單車流動屬於開放網絡，以校總區為核心，與捷運公館站、科技大樓站、台電大樓站及鄰近師大與臺科大生活圈密切相連。我們以臺大校總區為中心劃定研究場域，共納入 $123$ 個 YouBike 2.0 實體站點，包含校內 $63$ 站與校外周邊 $60$ 站；原始站點對照表共 $128$ 筆紀錄，其中 $5$ 站因場域內微幅遷址而進行站點合併對齊。場域範圍涵蓋校內教學與宿舍區，以及北側和平東路二段、西側羅斯福路與南側基隆路沿線之主要通勤走廊，並納入和平東路二段 18 巷口、大安區健康服務中心與臺科大側門等緊鄰校園外圍之聯外站點。
 
-在時間橫斷面上，研究期間跨越 2024 年 1 月 1 日至 2025 年 12 月 31 日共兩年。2024 年場域內共有 $120$ 個營運站點，2025 年則陸續新增 $3$ 個冷啟動站點，使 2025 年底活躍站點數達到 $123$ 站，分別為 2025 年 2 月 4 日啟用的臺大人文館、2025 年 9 月 26 日啟用且全年營運 $97$ 天的臺科大側門（基隆路四段 73 巷），以及 2025 年 10 月 10 日啟用的羅斯福路三段 283 巷。在硬體供給規模上，以 2024 年底基準容量加計三個冷啟動站點計算，全區公告總車柱容量為 $3{,}824$ 柱；以 2025 年各站中位數可用容量加總則為 $3{,}845$ 柱。各站公告容量 $C_i$ 均採用 TDX 實測車柱數，場域內單站最大容量為 $99$ 柱，屬臺北市實體站點之車柱設計上限。
+在研究期間方面，資料涵蓋 2024 年 1 月 1 日至 2025 年 12 月 31 日共兩年。2024 年場域內共有 $120$ 個營運站點，2025 年陸續新增 $3$ 個冷啟動站點，使 2025 年底活躍站點數達到 $123$ 站，分別為 2025 年 2 月 4 日啟用的臺大人文館、2025 年 9 月 26 日啟用且全年營運 $97$ 天的臺科大側門（基隆路四段 73 巷），以及 2025 年 10 月 10 日啟用的羅斯福路三段 283 巷。在硬體供給規模上，以 2024 年底基準容量加計三個冷啟動站點計算，全區公告總車柱容量為 $3{,}824$ 柱；以 2025 年各站中位數可用容量加總則為 $3{,}845$ 柱。各站公告容量 $C_i$ 均採用 TDX 實測車柱數，場域內單站最大容量為 $99$ 柱，為臺北市實體站點之車柱設計上限。
 
 圖~\ref{fig:map_field_topology} 繪製了 123 個研究站點在開放街圖路網上的空間分佈與車柱容量分級，並以灰色節點標示視窗範圍內其餘 $51$ 個場域外參考站點，清楚呈現「校內高密度教學與宿舍群聚」與「校外羅斯福路、新生南路、和平東路及基隆路捷運轉乘環帶」的雙層空間結構。
 
@@ -23,18 +23,18 @@
   \label{fig:map_field_topology}
 \end{figure}
 
-\subsection{多源資料對齊、異常清理與 2025 年 TDX 輪詢稀疏化}
+\subsection{多源資料對齊、異常清理與 2025 年 TDX 輪詢頻率下降}
 
-為了同時掌握單車旅次流向、微觀站點水位與外生環境衝擊，我們整合了四類官方與公開資料源：臺北市 YouBike 2.0 歷史騎乘紀錄，2025 年與本場域相關旅次逾 $913$ 萬筆；運輸資料流通服務平台（TDX）即時車位快照；中央氣象署臺北測站逐時降雨量、氣溫與相對濕度觀測；以及臺大行事曆與校內大型活動紀錄，涵蓋學期上課日、期中期末考週、寒暑假、國定假日、農曆春節及杜鵑花節等一級大型活動。
+為了同時掌握單車旅次流向、各站即時水位與天候、行事曆變動，我們整合了四類公開資料源：臺北市 YouBike 2.0 歷史騎乘紀錄，2025 年與本場域相關旅次逾 $913$ 萬筆；運輸資料流通服務平台（TDX）即時車位快照；中央氣象署臺北測站逐時降雨量、氣溫與相對濕度觀測；以及臺大行事曆與校內大型活動紀錄，涵蓋學期上課日、期中期末考週、寒暑假、國定假日、農曆春節及杜鵑花節等一級大型活動。
 
-針對 TDX 即時車位快照，2024 年共收錄 $11{,}195{,}715$ 筆紀錄，涵蓋 $120$ 站與 $356$ 個有效觀測日；2025 年收錄 $6{,}549{,}366$ 筆紀錄，涵蓋 $123$ 站與 $362$ 個有效觀測日，兩年合計 $17{,}745{,}081$ 筆微觀快照。將其映射至 $123$ 站的平衡小時面板後，2024 年共有 $1{,}080{,}432$ 筆站點小時，2025 年共有 $1{,}077{,}480$ 筆站點小時，兩年總計 $2{,}157{,}912$ 筆站點小時觀測值。
+針對 TDX 即時車位快照，2024 年共收錄 $11{,}195{,}715$ 筆紀錄，涵蓋 $120$ 站與 $356$ 個有效觀測日；2025 年收錄 $6{,}549{,}366$ 筆紀錄，涵蓋 $123$ 站與 $362$ 個有效觀測日，兩年合計 $17{,}745{,}081$ 筆車位快照。整理成 $123$ 站的平衡小時面板後，2024 年共有 $1{,}080{,}432$ 筆站點小時，2025 年共有 $1{,}077{,}480$ 筆站點小時，兩年總計 $2{,}157{,}912$ 筆站點小時觀測值。
 
-在進入建模前，我們對資料進行了嚴格的物理一致與營運異常清理：
+在進入建模前，我們對資料進行了嚴格的一致性與異常清理：
 \begin{enumerate}[label = \textbullet]
   \item \textbf{站點停運與系統斷訊排除}：TDX 停止營運狀態紀錄在 2024 年佔 $21{,}007$ 筆、2025 年佔 $54$ 筆；系統性 TDX 斷訊小時在 2024 年共 $89$ 小時、2025 年共 $14$ 小時。凡該小時非完整正常營運、遭遇 TDX 斷訊或缺失完整氣象觀測者，一律標記為無效時段並排除於參數估計之外。
-  \item \textbf{無效負時間或異常旅次剔除}：對 2025 年騎乘紀錄進行起訖時間檢核，剔除 $3{,}054$ 筆不合常理之異常紀錄。
-  \item \textbf{有效可用車柱 $C^{\text{eff}}_{i,s}$ 校準}：實地場域常存在個別車柱故障鎖死的情況，導致單站實際「可借車數 $+$ 可還空位數」小於公告容量 $C_i$。2024 年有 $13.7\%$ 的正常營運小時出現可用車柱低於公告容量的現象，2025 年更上升至 $22.3\%$。因此，在第三章的所有佇列與水位計算中，我們皆以實測可用車柱上限 $C^{\text{eff}}_{i,s}$ 作為邊界，避免高估可還空間。
-  \item \textbf{2025 年第二至第四季 TDX 輪詢稀疏化診斷}：檢核兩年資料品質時，TDX 每小時平均快照更新次數出現明顯下降：2024 年為 $11.71$ 次、2025 年第一季維持在 $9.64$ 次，但自 2025 年第二季起降至平均 $5.01$ 次，中位數僅 $2.0$ 次。輪詢稀疏化使「整小時帳面庫存維持正值不變」的比例從 2024 年的 $13.8\%$ 升至 2025 年的 $20.8\%$。若線上濾波器未對此測量雜訊設防，容易將系統採樣稀疏誤判為需求下降，這也是第三章設計品質閘門的直接動機。
+  \item \textbf{無效負時間或異常旅次剔除}：對 2025 年騎乘紀錄進行起訖時間檢核，剔除 $3{,}054$ 筆不合常理的異常紀錄。
+  \item \textbf{有效可用車柱 $C^{\text{eff}}_{i,s}$ 校準}：現場常有部分車柱因故障鎖死，導致單站實際「可借車數 $+$ 可還空位數」小於公告容量 $C_i$。2024 年有 $13.7\%$ 的正常營運小時出現可用車柱低於公告容量的現象，2025 年更上升至 $22.3\%$。因此，在第三章的所有佇列與水位計算中，我們皆以實測可用車柱上限 $C^{\text{eff}}_{i,s}$ 作為邊界，避免高估可還空間。
+  \item \textbf{2025 年第二至第四季 TDX 輪詢頻率下降診斷}：檢核兩年資料品質時，TDX 每小時平均快照更新次數明顯下滑：2024 年為 $11.71$ 次、2025 年第一季維持在 $9.64$ 次，但自 2025 年第二季起降至平均 $5.01$ 次，中位數僅 $2.0$ 次。更新變慢使「整小時帳面庫存維持正值不變」的比例從 2024 年的 $13.8\%$ 升至 2025 年的 $20.8\%$。若線上濾波器未對此採樣雜訊設防，容易將更新稀疏誤判為需求下滑，這也是第三章設計品質閘門的直接原因。
 \end{enumerate}
 
 表~\ref{tab:data_audit_123} 彙整了 2024 與 2025 年 123 站完整資料稽核指標。經完整篩選後，2024 年保留 $767{,}217$ 筆有效借車 $Y^+$ 與 $928{,}643$ 筆有效還車 $Y^-$ 訓練樣本，2025 年則保留 $764{,}531$ 筆有效借車與 $1{,}016{,}537$ 筆有效還車樣本作為嚴格樣本外測試基準。
@@ -73,7 +73,7 @@
 \section{校園潮汐失衡與尖峰空滿站空間診斷}
 \label{sec:spatial_diagnosis}
 
-全天平均的借還總量會讓早晚雙向流動互相抵銷，掩蓋時段性的供需斷鏈。我們將兩年資料聚焦於 $321$ 個學期上課日，分別檢視 09:00 早尖峰、12:00 午間換課尖峰與 17:00 晚尖峰三個代表時段，從「淨流入潮汐」與「空滿站截斷風險」兩個面向分析空間失衡。
+全天平均的借還總量會讓早晚雙向流動互相抵銷，掩蓋尖峰時段的供需失衡。我們將兩年資料聚焦於 $321$ 個學期上課日，分別檢視 09:00 早尖峰、12:00 午間換課尖峰與 17:00 晚尖峰三個代表時段，從淨流入潮汐與空滿站截斷風險兩個面向分析空間失衡。
 
 \subsection{早、午、晚三時段空間淨流量潮汐}
 
@@ -110,7 +110,7 @@
 
 潮汐淨流量直接轉化為使用者在現場遭遇的無車可借與無位可還服務失敗。我們進一步統計各站在學期平日三個尖峰小時內，帳面庫存觸及空站與滿站的時間比例，結果繪製於圖~\ref{fig:map_trunc_09}、圖~\ref{fig:map_trunc_12} 與圖~\ref{fig:map_trunc_17}，並將關鍵指標彙整於表~\ref{tab:tidal_truncation_123}。
 
-由三張截斷風險地圖與彙整表可見，\textbf{臺大周邊網絡的主要瓶頸以「空站」為主，但特定時空熱點的「滿站風險」同樣明顯}。09:00 時校外轉乘站空站比例達 $27.4\%$、滿站僅 $2.6\%$，而校內同時出現 $14.9\%$ 的空站與 $12.8\%$ 的滿站比例，全區 $123$ 站中有 $79$ 站以空站為主、$44$ 站以滿站為主；到了 17:00 晚尖峰，空站為主的站點擴大至 $91$ 站，校內空站率升至 $18.7\%$、滿站率降至 $2.7\%$，而校外捷運站周邊的滿站率則升至 $8.2\%$。這說明單純將各站補滿或維持半滿皆無法解決失衡，必須隨時間與空間流向動態調整非對稱庫存水位。
+由三張截斷風險地圖與彙整表可見，\textbf{臺大周邊網絡的主要瓶頸以空站為主，但特定時段與站點的滿站風險同樣明顯}。09:00 時校外轉乘站空站比例達 $27.4\%$、滿站僅 $2.6\%$，而校內同時出現 $14.9\%$ 的空站與 $12.8\%$ 的滿站比例，全區 $123$ 站中有 $79$ 站以空站為主、$44$ 站以滿站為主；到了 17:00 晚尖峰，空站為主的站點擴大至 $91$ 站，校內空站率升至 $18.7\%$、滿站率降至 $2.7\%$，而校外捷運站周邊的滿站率則升至 $8.2\%$。這說明單純將各站補滿或維持半滿皆無法解決失衡，必須隨時間與空間流向動態調整非對稱庫存水位。
 
 \begin{table}[htbp]
   \centering
@@ -157,36 +157,38 @@
 \section{右截斷偏誤、壞車滯留與暴露時間校正}
 \label{sec:exposure_correction}
 
-上述空滿站診斷揭示了一個在計量建模上無法迴避的識別難題：當捷運公館站出口在 09:00 有近三成時間處於空站狀態時，該小時實際發生的借車次數 $Y^+_{i,s}$ 只是有車時段內得以實現的受限交易量，而非完整 60 分鐘內的真實潛在借車需求。若直接以 $Y^+_{i,s}$ 配適需求模型，模型會把「因缺車而無法借車」誤判為「該站潛在借車需求偏低」，進而在調度階段分配更少的車輛，形成內生性惡性循環。要將受限交易量還原為每小時潛在到達率 $\lambda_{i,s}$，必須同時克服兩層現場測量障礙：滯留壞車所造成的「帳面非零卻實質無車」，以及營運卡車不定時補移車所造成的庫存外生跳動。
+上述空滿站診斷凸顯了一個計量建模無法迴避的問題：當捷運公館站出口在 09:00 有近三成時間無車可借時，該小時實際記錄到的借車次數 $Y^+_{i,s}$ 只是有車時段內才得以實現的交易量，而非完整 60 分鐘內的真實潛在需求。若直接以 $Y^+_{i,s}$ 配適需求模型，模型會把「因缺車而借不到車」誤判為「該站潛在需求偏低」，進而在調度時分配更少的車輛，形成惡性循環。
+
+在探討截斷還原之前，必須先區分「營運商即時後台」與「公開歷史資料」兩種資訊條件。在實際營運中，營運商後台能以連續事件時間記錄每一筆刷卡與車柱狀態，可直接區分一般車與電輔車並即時掌握故障鎖定車柱，整個系統中唯一不可直接觀測的隱藏變數，僅剩使用者翻轉坐墊但尚未通報的壞車數。然而，第二章與第三章用以校準歷史基準模型的 2024 至 2025 年臺北市公開資料，票證時間僅記錄至整點、TDX 亦為離散快照且將部分滯留壞車計入帳面可借數。我們因此先在本節建立適用於公開歷史資料的雙通道暴露校正與推論邊界，並於第四章建置營運商連續事件時間實體模擬，在完整後台資訊下進一步檢驗雙版本谷底校正法的實際表現。
 
 \subsection{雙通道物理分解與局部庫存谷底下界}
 \label{subsec:trough_decomposition}
 
-在 YouBike 2.0 的實際營運現場，經常有少數車輛因鍊條脫落、煞車故障、坐墊反轉標記或電輔車電量過低而無法租借，但 TDX 即時介面仍將其計入帳面可借車數 $I_{i,\tau}$。當尖峰時段所有正常車輛都被借光後，站點帳面庫存並不會跌到 $0$，而是會長時間卡在 $I_{i,\tau} = 1$ 或 $I_{i,\tau} = 2$ 的非零低水位且完全不再減少。此時若僅把 $I_{i,\tau} = 0$ 視為截斷，這些卡在壞車水位的實質空站分鐘數會被錯算成正常營業暴露時間，依然會低估真實需求。
+在 YouBike 2.0 現場，常有少數車輛因鍊條脫落、煞車故障並經使用者將坐墊反轉標記而無法租借；在公開 TDX 即時介面中，這類未通報壞車與部分低電量電輔車仍會計入帳面可借車數 $I_{i,\tau}$。當尖峰時段所有正常車輛都被借光後，站點帳面庫存並不會歸零，而是長時間停留在 $I_{i,\tau} = 1$ 或 $I_{i,\tau} = 2$ 且不再減少。此時若只把 $I_{i,\tau} = 0$ 視為空站，這些卡在壞車水位的無車時間就會被誤算為正常供車時間，依然會低估真實需求。
 
-為嚴密刻畫此物理機制，我們將站點 $i$ 於小時區間 $s$ 內任意時點 $\tau \in s$ 的帳面可借車數 $I_{i,\tau}$ 分解為兩部分：
+為了精確描述這個現象，我們將站點 $i$ 於小時區間 $s$ 內任意時點 $\tau \in s$ 的帳面可借車數 $I_{i,\tau}$ 拆成兩部分：
 \begin{align}
   I_{i,\tau} &= B^{\text{eff}}_{i,\tau} + D_{i,s}, \qquad B^{\text{eff}}_{i,\tau} \ge 0,\quad D_{i,s} \ge 0, \label{eq:inventory_decomp}
 \end{align}
-其中 $B^{\text{eff}}_{i,\tau}$ 為當下真正可被使用者租借的健康車輛數，$D_{i,s}$ 則為該時段滯留於站內、無法被租借的壞車與鎖定車輛下限。在微觀時間步長上，帳面庫存的淨變動滿足物理流量守恆：
+其中 $B^{\text{eff}}_{i,\tau}$ 為當下真正可租借的健康車輛數，$D_{i,s}$ 則為該時段滯留於站內、無法租借的壞車下限。在任一短時間區間內，帳面庫存的淨變動滿足流量守恆：
 \begin{align}
   \Delta I_{i,\tau} &= Y^-_{i,\tau} - Y^+_{i,\tau} + R^{\text{in}}_{i,\tau} - R^{\text{out}}_{i,\tau}, \label{eq:micro_balance}
 \end{align}
-其中 $Y^+_{i,\tau}, Y^-_{i,\tau}$ 分別為使用者實際借車與還車數，而 $R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau}$ 則為營運卡車的批次補車與移車量。在公開資料架構下，壞車數 $D_{i,s}$ 與卡車調度量 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 皆為不可直接觀測的干擾參數；但我們同時握有兩個結構互補的資料通道：其一是臺北市官方票證紀錄，由於營運商以工程權限調度而不刷悠遊卡，該通道所彙總的小時借還總量 $Y^+_{i,s}$ 與 $Y^-_{i,s}$ 天然不受卡車調度污染，代價是官方時間戳記僅記錄至整點，無法直接讀取小時內逐筆刷卡時刻；其二是 TDX 高頻快照，雖無法直接區分庫存跳動源自使用者借還或卡車調度，卻能完整記錄全時段帳面庫存軌跡 $\{I_{i,\tau}\}_{\tau \in s}$ 與可用還車空柱軌跡 $\{O_{i,\tau}\}_{\tau \in s}$。
+其中 $Y^+_{i,\tau}, Y^-_{i,\tau}$ 分別為使用者實際借車與還車數，$R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau}$ 則為營運卡車的補車與移車量。在公開資料中，壞車數 $D_{i,s}$ 與卡車調度量 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 皆無法直接觀測，但我們同時握有兩個互補的資料通道：其一是臺北市官方票證紀錄，由於營運商以工程權限調度而不刷悠遊卡，該通道彙總的小時借還總量 $Y^+_{i,s}$ 與 $Y^-_{i,s}$ 本身不受卡車調度干擾，代價是官方時間戳記僅記錄至整點；其二是 TDX 車位快照，雖無法直接區分庫存變動來自使用者或卡車，卻能記錄整小時的帳面庫存軌跡 $\{I_{i,\tau}\}_{\tau \in s}$ 與可用空柱軌跡 $\{O_{i,\tau}\}_{\tau \in s}$。
 
-基於式~\eqref{eq:inventory_decomp} 之非負性，我們定義站點 $i$ 於小時區間 $s$ 內的局部帳面庫存谷底為
+依據式~\eqref{eq:inventory_decomp} 的非負性，定義站點 $i$ 於小時區間 $s$ 內的局部帳面庫存谷底為
 \begin{align}
   b_{i,s} &= \min_{\tau \in s} I_{i,\tau}. \label{eq:trough_def}
 \end{align}
-由於任何時刻健康車數皆滿足 $B^{\text{eff}}_{i,\tau} \ge 0$，帳面庫存必然受限於壞車下界，亦即 $I_{i,\tau} \ge D_{i,s}$ 對所有 $\tau \in s$ 恆成立，進而導出局部谷底的下界性質：
+由於任何時刻健康車數皆滿足 $B^{\text{eff}}_{i,\tau} \ge 0$，帳面庫存恆不小於壞車下界，即 $I_{i,\tau} \ge D_{i,s}$ 對所有 $\tau \in s$ 成立，因此局部谷底必然滿足
 \begin{align}
   b_{i,s} &\ge D_{i,s}. \label{eq:trough_envelope}
 \end{align}
-因為車輛數為非負整數，只要左極限庫存嚴格高於谷底線 $I_{i,\tau-} > b_{i,s}$，必有 $I_{i,\tau-} \ge b_{i,s} + 1$，連帶保證
+因為車輛數為非負整數，只要左極限庫存嚴格高於谷底線 $I_{i,\tau-} > b_{i,s}$，必有 $I_{i,\tau-} \ge b_{i,s} + 1$，進而保證
 \begin{align}
   B^{\text{eff}}_{i,\tau-} &= I_{i,\tau-} - D_{i,s} \ge I_{i,\tau-} - b_{i,s} \ge 1. \label{eq:guaranteed_healthy}
 \end{align}
-換言之，在事件 $\{I_{i,\tau-} > b_{i,s}\}$ 成立的每一刻，站點內在物理上都必然至少存在一輛可立即租借的健康單車。據此，我們以左連續零階保持積分定義借車端之單小時谷底有效暴露時間 $E^{+,\text{trough}}_{i,s}$ 與還車端之有效暴露時間 $E^{-}_{i,s}$：
+換言之，凡 $I_{i,\tau-} > b_{i,s}$ 成立的每一刻，站內至少有一輛可立即租借的健康單車。我們將兩筆相鄰快照之間的庫存視為維持前一筆數值，以左連續積分定義借車端的單小時谷底有效暴露時間 $E^{+,\text{trough}}_{i,s}$ 與還車端的有效暴露時間 $E^{-}_{i,s}$：
 \begin{equation}
 \begin{aligned}
   E^{+,\text{trough}}_{i,s} &= \int_{s} \mathbb{I}\!\left(I_{i,\tau-} > b_{i,s}\right) \mathrm{d}\tau, \\
@@ -194,167 +196,19 @@
 \end{aligned}
 \label{eq:exp_trough}
 \end{equation}
-在還車端，由於故障車柱已由實測有效容量 $C^{\text{eff}}_{i,s}$ 預先扣除，可用空柱 $O_{i,\tau-}$ 不存在與壞車同等的假性累積問題，故還車暴露時間嚴格以 $O_{i,\tau-} > 0$ 判定。
-
-\begin{comment}
-
-\subsection{五大現場營運狀況解耦機制與圖解範例}
-\label{subsec:five_scenarios}
-
-單小時谷底暴露時間架構之所以能在缺乏貨車軌跡與維修工單的條件下運作，關鍵在於它將「刷卡計數分子 $Y^+_{i,s}$」與「庫存狀態分母 $E^{+,\text{trough}}_{i,s}$」在物理通道上徹底分離。面對現場最常交錯出現的五種複雜營運狀況，雙通道解耦機制表現如下：
-\begin{enumerate}[label = \textbullet]
-  \item \textbf{狀況一：維運移車與使用者還車在同採樣窗抵銷}。當 $R^{\text{out}}_{i,\tau} = 1$ 且 $Y^-_{i,\tau} = 1$ 時，帳面庫存淨變動 $\Delta I_{i,\tau} = 0$。由於兩者皆不產生借車刷卡，分子 $Y^+_{i,s}$ 完全不受影響；同時分母忠實反映當下庫存水位是否高於谷底，無需拆解該筆零變動背後的人為調度。
-  \item \textbf{狀況二：維運補車與使用者借車在同採樣窗抵銷}。當 $R^{\text{in}}_{i,\tau} = 1$ 且 $Y^+_{i,\tau} = 1$ 時，帳面庫存同樣呈現 $\Delta I_{i,\tau} = 0$。若只看庫存差分會漏算這筆借車，但雙通道架構中分子直接讀取票證系統，已完整計入 $+1$ 次借車；且站點於有車狀態下分母持續累計有效暴露，估計不失真。
-  \item \textbf{狀況三：故障車與低電量電輔車長期沉澱}。當所有健康車輛耗盡、僅剩 $D_{i,s}$ 輛故障車滯留時，$I_{i,\tau} = D_{i,s} = b_{i,s}$。此時無法產生正常借車交易，且谷底遮罩 $\mathbb{I}(I_{i,\tau-} > b_{i,s}) = 0$ 自動將該段停滯時間自暴露分母扣除。
-  \item \textbf{狀況四：貨車批次大量補車或抽車}。無論營運貨車單次投入十數輛車或大批清場，工程作業均不觸發票證刷卡，分子維持零污染；TDX 快照則於補車瞬間立即拉升 $I_{i,\tau} > b_{i,s}$ 重新開啟暴露計時，於抽空時立即關閉計時。
-  \item \textbf{狀況五：尖峰需求自然借空觸底}。當尖峰借車者將健康車借光而觸及 $b_{i,s}$ 時，有車期間的刷卡次數完整留存於分子，後續無車停滯分鐘數則由谷底遮罩自動剔除。
-\end{enumerate}
-
-表~\ref{tab:red_team_scenarios} 彙整了上述五種營運狀況對分子與分母的影響及估計偏誤結構。
-
-\begin{table}[htbp]
-  \centering
-  \caption{雙通道谷底暴露架構對五大現場營運狀況之解耦效果彙整}
-  \label{tab:red_team_scenarios}
-  \adjustbox{max width=\linewidth,center}{%
-    \begin{tabular}{llll}
-      \toprule
-      現場營運狀況 & 分子 $Y^+_{i,s}$（票證通道） & 分母 $E^{+,\text{trough}}_{i,s}$（TDX 通道） & 系統干擾 \\
-      \midrule
-      1. 移車與還車同窗抵銷 & 不受影響，無借車刷卡 & 忠實反映當下庫存水位 & 零污染 \\
-      2. 補車與借車同窗抵銷 & 票證完整累計借車 $+1$ & 有車期間持續計入暴露 & 零漏算 \\
-      3. 故障與低電量車沉澱 & 不受影響，無有效借車 & 谷底遮罩自動扣除停滯期 & 自動遮蔽 \\
-      4. 貨車批次大量補移車 & 工程調度不刷卡 & 快照即時開關供車時長 & 無需偵測 \\
-      5. 尖峰自然借空觸底 & 完整累計有車期借車 & 自動扣除無車截斷時長 & 截斷校正 \\
-      \bottomrule
-    \end{tabular}%
-  }
-\end{table}
-
-為直觀呈現上述五種狀況交錯發生時的運作邏輯，圖~\ref{fig:trough_exposure_example} 繪製了一段 $60$ 分鐘的實務軌跡範例。設站內長期滯留 $D_{i,s} = 2$ 輛未標記故障車，期初帳面共有 $6$ 輛車，亦即 $4$ 輛健康車與 $2$ 輛故障車，全時段歷經三個階段：
-
-\begin{figure}[htbp]
-  \centering
-  \adjustbox{max width=\linewidth,center}{%
-    \begin{tikzpicture}[
-        xscale=0.188,
-        yscale=0.39,
-        >=Stealth,
-        callout/.style={
-            draw=#1!75!black,
-            fill=#1!6!white,
-            rounded corners=2pt,
-            inner sep=2.2pt,
-            font=\scriptsize,
-            align=center,
-            line width=0.5pt
-        }
-    ]
-        \fill[green!6!white] (0, 2) rectangle (60, 14.0);
-        \fill[gray!22] (0, 0) rectangle (60, 2);
-
-        \draw[gray!55, dashed, line width=0.5pt] (15, -5.2) -- (15, 14.0);
-        \draw[gray!55, dashed, line width=0.5pt] (30, -5.2) -- (30, 14.0);
-
-        \node[font=\scriptsize\bfseries, text=teal!65!black] at (7.5, 13.3) {階段 I：正常供車};
-        \node[font=\scriptsize\bfseries, text=red!75!black] at (22.5, 13.3) {階段 II：斷貨觸底};
-        \node[font=\scriptsize\bfseries, text=teal!65!black] at (45.0, 13.3) {階段 III：貨車調度與供車};
-
-        \foreach \y in {4, 6, 8, 10, 12} {
-            \draw[gray!22, line width=0.3pt] (0, \y) -- (60, \y);
-        }
-
-        \draw[red!80!black, dashed, line width=1.1pt] (0, 2) -- (60, 2);
-        \node[fill=green!6!white, inner sep=1pt, font=\scriptsize\bfseries, text=red!80!black, anchor=south east] at (59.5, 2.15) {局部谷底線（$2$ 輛）};
-
-        \node[font=\scriptsize\bfseries, text=gray!35!black] at (30, 1.0) {\textbf{狀況三}：$2$ 輛故障車長期滯留};
-
-        \draw[blue!75!black, line width=1.35pt]
-            (0,6) -- (2,6) -- (2,5) -- (4.5,5) -- (4.5,4) -- (6,4) -- (6,5)
-            -- (9,5) -- (9,4) -- (12,4) -- (12,3) -- (14,3) -- (14,4) -- (15,4) -- (15,2)
-            -- (30,2)
-            -- (30,12) -- (31.8,12) -- (31.8,10) -- (33.8,10) -- (33.8,9) -- (39,9) -- (39,8)
-            -- (41,8) -- (41,9) -- (45,9) -- (45,8) -- (47,8) -- (47,9) -- (48,9)
-            -- (48,5) -- (50,5) -- (50,4) -- (52,4) -- (52,5) -- (54,5) -- (54,4)
-            -- (56,4) -- (56,5) -- (58,5) -- (58,4) -- (60,4);
-
-        \filldraw[fill=teal!80!black, draw=white, line width=0.6pt] (8, 5) circle [x radius=0.45, y radius=0.22];
-        \node[callout=teal, anchor=south west] (c1) at (1.5, 6.8) {\textbf{狀況一}：移車與還車抵銷};
-        \draw[->, teal!75!black, line width=0.6pt] (8, 6.8) -- (8, 5.32);
-
-        \node[callout=red, anchor=south east] (c5) at (29.2, 9.8) {\textbf{狀況五}：好車借光觸底};
-        \draw[->, red!75!black, line width=0.6pt] (28.0, 9.8) -- (28.0, 2.22);
-
-        \filldraw[fill=orange!90!red, draw=white, line width=0.6pt] (43, 9) circle [x radius=0.45, y radius=0.22];
-        \node[callout=orange, anchor=south] (c2) at (38.5, 11.3) {\textbf{狀況二}：補車與借車抵銷};
-        \draw[->, orange!85!red, line width=0.6pt] (41.0, 11.3) -- (42.85, 9.25);
-
-        \draw[->, purple!80!black, line width=1.6pt] (30, 2.2) -- (30, 11.8);
-        \node[fill=green!6!white, inner sep=1pt, font=\scriptsize\bfseries, text=purple!80!black, anchor=west] at (30.4, 6.8) {$+10$};
-        \draw[->, purple!80!black, line width=1.6pt] (48, 8.8) -- (48, 5.2);
-        \node[fill=green!6!white, inner sep=1pt, font=\scriptsize\bfseries, text=purple!80!black, anchor=west] at (48.4, 7.0) {$-4$};
-        \node[callout=purple] (c4) at (52.5, 11.3) {\textbf{狀況四}：貨車補車與移車};
-        \draw[->, purple!75!black, line width=0.6pt] (c4.west) -- (30.4, 11.3);
-        \draw[->, purple!75!black, line width=0.6pt] (48, 10.55) -- (48, 9.05);
-
-        \draw[->, black, line width=0.8pt] (0, 0) -- (61.2, 0);
-        \draw[->, black, line width=0.8pt] (0, -5.2) -- (0, 14.4);
-        \node[font=\scriptsize\bfseries, anchor=south east] at (-0.2, 13.1) {帳面車數};
-        \foreach \y in {0, 2, 4, 6, 8, 10, 12} {
-            \draw[black, line width=0.6pt] (-0.4, \y) -- (0, \y);
-            \node[font=\scriptsize, anchor=east] at (-0.45, \y) {$\y$};
-        }
-
-        \node[font=\scriptsize\bfseries, anchor=east] at (-0.5, -1.75) {刷卡借車};
-        \node[font=\scriptsize, text=gray!70!black, anchor=east] at (-0.5, -2.55) {（分子）};
-        \filldraw[fill=blue!8!white, draw=blue!65!black, line width=0.5pt] (0, -2.75) rectangle (60, -1.5);
-        \node[font=\scriptsize\bfseries, text=blue!80!black] at (30.0, -2.12) {臺北市票證資料（僅記錄小時總量）：全時段累計刷卡借車 $Y^+_{i,s} = 18$ 次};
-
-        \node[font=\scriptsize\bfseries, anchor=east] at (-0.5, -3.8) {有效暴露};
-        \node[font=\scriptsize, text=gray!70!black, anchor=east] at (-0.5, -4.6) {（分母）};
-
-        \filldraw[fill=teal!65!green!75, draw=teal!50!black, line width=0.5pt] (0, -4.7) rectangle (15, -3.45);
-        \node[font=\scriptsize\bfseries, text=white] at (7.5, -4.08) {有效暴露 $15$ 分（$I > 2$）};
-
-        \filldraw[fill=gray!30, draw=gray!60!black, line width=0.5pt] (15, -4.7) rectangle (30, -3.45);
-        \node[font=\scriptsize\bfseries, text=gray!30!black] at (22.5, -4.08) {谷底遮蔽 $15$ 分（$I = 2$）};
-
-        \filldraw[fill=teal!65!green!75, draw=teal!50!black, line width=0.5pt] (30, -4.7) rectangle (60, -3.45);
-        \node[font=\scriptsize\bfseries, text=white] at (45.0, -4.08) {有效暴露 $30$ 分（$I > 2$）};
-
-        \draw[->, black, line width=0.8pt] (0, -5.2) -- (61.2, -5.2);
-        \node[font=\scriptsize\bfseries, anchor=west] at (61.3, -5.2) {時間（分）};
-        \foreach \x in {0, 8, 15, 30, 43, 48, 60} {
-            \draw[black, line width=0.6pt] (\x, -5.2) -- (\x, -5.55);
-            \node[font=\scriptsize, anchor=north] at (\x, -5.55) {$\x$};
-        }
-    \end{tikzpicture}%
-  }
-  \caption{單一小時時段內五大現場營運狀況與有效借車暴露時間識別範例。}
-  \label{fig:trough_exposure_example}
-\end{figure}
-
-\begin{enumerate}
-  \item \textbf{階段 I（$0\text{--}15$ 分）}：正常供車期間，第 $8$ 分鐘發生維運移車 $1$ 輛與使用者還車 $1$ 輛相互抵銷的狀況一。由於均不觸發借車刷卡，分子不受干擾，且庫存恆高於谷底線 $b_{i,s} = 2$，全段 $15$ 分鐘完整計入有效暴露。
-  \item \textbf{階段 II（$15\text{--}30$ 分）}：第 $15$ 分鐘所有健康車輛借空，帳面庫存觸及 $I_{i,\tau} = 2$ 並因兩輛故障車滯留而水平停滯至第 $30$ 分鐘，同時呈現狀況三與狀況五。谷底遮罩將這 $15$ 分鐘自有效暴露扣除。
-  \item \textbf{階段 III（$30\text{--}60$ 分）}：第 $30$ 分鐘貨車大批補車 $+10$ 輛、第 $48$ 分鐘移出 $-4$ 輛（狀況四），第 $43$ 分鐘補車與借車同窗抵銷（狀況二）。期間庫存恆維持在 $I_{i,\tau} > 2$，整段 $30$ 分鐘計入有效暴露。
-\end{enumerate}
-
-最終票證系統錄得該小時共發生 $Y^+_{i,s} = 18$ 次借車，而 TDX 通道給出有效暴露總時長 $E^{+,\text{trough}}_{i,s} = 15 + 30 = 45$ 分鐘（即 $0.75$ 小時）。若忽略截斷而直接以 $60$ 分鐘計算，表觀借車率為 $18 / 60 = 0.300$ 輛／分，系統性低估了 $25\%$；經有效暴露校正後的潛在借車率為 $18 / 45 = 0.400$ 輛／分（即 $24.0$ 輛／小時），方能還原真實需求強度。至於偶發的同站短時測試借還與小時內故障車數 $D_{i,s}$ 階躍變動，前者已於騎乘資料清理階段濾除異常短途紀錄，後者於單一小時尺度屬低頻事件，對全區小時級估計影響甚微。
-
-\end{comment}
+在還車端，故障車柱已由實測有效容量 $C^{\text{eff}}_{i,s}$ 預先扣除，可用空柱 $O_{i,\tau-}$ 不會出現與壞車類似的假性累積，故還車暴露時間直接以 $O_{i,\tau-} > 0$ 判定。
 
 \subsection{分段齊次抵達假設、可預測門檻無偏性與卡車不變性}
 \label{subsec:unbiased_proof}
 
-在建立計量估計式之前，我們先釐清一項核心假設的資訊依據：為何在單一小時 $s$ 內將潛在借車抵達過程設定為強度常數 $\lambda_{i,s}$ 之齊次 Poisson 過程？由於臺北市官方票證紀錄僅將交易時間記錄至整點，從 $(Y^+_{i,s}, E^+_{i,s})$ 的小時彙總資料中，小時內部的連續波形 $\lambda_i(t)$ 在統計上本即不可識別；在僅知小時總量與有效暴露時長的條件下，依據最大熵原理，假設小時內強度分段齊次、且給定總數下抵達時刻服從均勻分佈，是不引入額外主觀先驗的唯一基準設定，亦與第三章小時級生滅佇列的決策尺度一致。
+在建立估計式前，先說明為何我們在單一小時 $s$ 內將潛在借車抵達設定為強度常數 $\lambda_{i,s}$ 的齊次 Poisson 過程。由於公開票證紀錄只保留到整點，單從小時彙總資料 $(Y^+_{i,s}, E^+_{i,s})$ 本身無法辨識小時內部的逐分變化；在僅知小時總量與有效暴露時長的條件下，依最大熵原理假設小時內強度分段齊次、給定總數下抵達時刻均勻分佈，是不引入額外主觀假設的唯一基準，也與第三章小時級生滅佇列的決策尺度一致。
 
-在此分段齊次 Poisson 架構下，校正公式能無偏估計真實需求率且不受卡車調度干擾的直覺條件很單純：只要判斷「站內是否有健康車」的門檻 $k_{i,s}$ 是在該小時開始前就已決定的（不偷看當小時未來的庫存變化），且卡車補移車不會刷卡，那麼「實際借車次數除以有效有車時間」就能穩定收斂到真實借車率。以下給出此性質的精確數學條件：設 $\mathcal{F}_{t^-}$ 為截至時刻 $t^-$ 之前、由使用者借還與卡車調度共同生成的歷史資訊集合。考慮任一相對於 $\mathcal{F}_{t^-}$ 具備\textbf{事前可預測性}的庫存門檻 $k_{i,s}$，亦即 $k_{i,s}$ 僅依賴小時 $s$ 開始前已實現的歷史資訊，且滿足壞車下界條件 $k_{i,s} \ge D_{i,s}$。定義左連續暴露指示過程與有效暴露時間：
+在此架構下，暴露校正能夠無偏估計真實需求率、且不受卡車調度干擾的直覺條件很單純：只要判斷「站內是否有健康車」的門檻 $k_{i,s}$ 在該小時開始前就已固定，不事後偷看當小時未來的庫存變化，且卡車補移車不會刷卡，那麼「實際借車次數除以有效有車時間」就能穩定收斂到真實借車率。以下給出精確的數學條件：設 $\mathcal{F}_{t^-}$ 為截至時刻 $t^-$ 之前、由使用者借還與卡車調度共同生成的歷史資訊集合。考慮任一相對於 $\mathcal{F}_{t^-}$ 具備\textbf{事前可預測性}的庫存門檻 $k_{i,s}$，亦即 $k_{i,s}$ 僅依賴小時 $s$ 開始前已實現的歷史資訊，且滿足壞車下界條件 $k_{i,s} \ge D_{i,s}$。定義左連續暴露指示過程與有效暴露時間：
 \begin{align}
   H_{i,s}(t) &= \mathbb{I}\!\left(I_{i,t^-} > k_{i,s}\right), \qquad
   E^{+}_{i,s}(k_{i,s}) = \int_{0}^{\Delta t_s} H_{i,s}(t)\,\mathrm{d}t. \label{eq:pred_exposure}
 \end{align}
-由於 $I_{i,t^-}$ 僅取決於時刻 $t$ 之前的庫存狀態，且 $k_{i,s}$ 在小時開始前即已固定，指示過程 $H_{i,s}(t)$ 在每一瞬間皆屬事前已知（$\mathcal{F}_{t^-}$-可預測）。再者，凡 $H_{i,s}(t) = 1$ 時必有 $I_{i,t^-} - D_{i,s} \ge 1$，站點確實處於未截斷供車狀態，此時觀測借車計數過程 $Y^+_{i,s}(t)$ 的瞬時條件到達率恆等於真實潛在到達率 $\lambda_{i,s}$。依計數過程之鞅積分性質（杜布--邁耶分解），立得：
+由於 $I_{i,t^-}$ 僅取決於時刻 $t$ 之前的庫存狀態，且 $k_{i,s}$ 在小時開始前即已固定，指示過程 $H_{i,s}(t)$ 在每一瞬間皆屬事前已知的 $\mathcal{F}_{t^-}$-可預測過程。再者，凡 $H_{i,s}(t) = 1$ 時必有 $I_{i,t^-} - D_{i,s} \ge 1$，站點處於未截斷供車狀態，此時觀測借車計數過程 $Y^+_{i,s}(t)$ 的瞬時條件到達率恆等於真實潛在到達率 $\lambda_{i,s}$。依計數過程的杜布--邁耶分解與鞅積分性質，立得：
 \begin{equation}
 \begin{aligned}
   E\!\left[\int_{0}^{\Delta t_s} H_{i,s}(t)\,\mathrm{d}Y^+_{i,s}(t)\right]
@@ -363,153 +217,53 @@
 \end{aligned}
 \label{eq:doob_meyer}
 \end{equation}
-當觀測時段未於門檻 $k_{i,s}$ 處發生額外漏算交易時，式~\eqref{eq:doob_meyer} 導出兩項關鍵結構性質：
+當觀測時段未於門檻 $k_{i,s}$ 處漏算交易時，式~\eqref{eq:doob_meyer} 導出兩項核心性質：
 \begin{enumerate}[label = \textbullet]
-  \item \textbf{卡車調度不變性}：未知的卡車補移車流 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 僅透過影響可預測庫存軌跡 $I_{i,t^-}$ 而進入 $H_{i,s}(t)$，絕不向分子 $Y^+_{i,s}$ 注入任何虛擬刷卡，亦不改變有車狀態下的條件強度 $\lambda_{i,s}$。因此，在任何隨機或動態卡車調度策略下，估計式 $\hat{\lambda}_{i,s} = \sum Y^+_{i,s} / \sum E^+_{i,s}(k_{i,s})$ 均嚴格收斂至真實 $\lambda_{i,s}$，完全無需仰賴啟發式規則去反向偵測卡車補車事件。
-  \item \textbf{最小充分統計量}：對數條件概似函數對 $\lambda_{i,s}$ 的相依性僅透過 $\sum Y^+_{i,s} \ln \lambda_{i,s} - \lambda_{i,s} \sum E^+_{i,s}(k_{i,s})$ 進入。二元組 $(Y^+_{i,s}, E^+_{i,s})$ 與 $(Y^-_{i,s}, E^-_{i,s})$ 分別為潛在借車率 $\lambda_{i,s}$ 與潛在還車率 $\mu_{i,s}$ 之最小充分統計量，證實將微觀 TDX 軌跡壓縮為暴露偏移項 $\ln(E^+_{i,s})$ 並不會損失任何關於小時需求強度的統計資訊。
+  \item \textbf{卡車調度不變性}：未知的卡車補移車流 $(R^{\text{in}}_{i,\tau}, R^{\text{out}}_{i,\tau})$ 只透過改變可預測庫存軌跡 $I_{i,t^-}$ 進入 $H_{i,s}(t)$，不會在分子 $Y^+_{i,s}$ 中產生任何假性刷卡，也不改變有車狀態下的條件強度 $\lambda_{i,s}$。因此在任何卡車調度策略下，估計式 $\hat{\lambda}_{i,s} = \sum Y^+_{i,s} / \sum E^+_{i,s}(k_{i,s})$ 均收斂至真實 $\lambda_{i,s}$，無需依賴啟發式規則反向偵測卡車補車事件。
+  \item \textbf{最小充分統計量}：對數條件概似函數對 $\lambda_{i,s}$ 的相依性僅透過 $\sum Y^+_{i,s} \ln \lambda_{i,s} - \lambda_{i,s} \sum E^+_{i,s}(k_{i,s})$ 進入。二元組 $(Y^+_{i,s}, E^+_{i,s})$ 與 $(Y^-_{i,s}, E^-_{i,s})$ 分別為潛在借車率 $\lambda_{i,s}$ 與潛在還車率 $\mu_{i,s}$ 之最小充分統計量，代表將微觀庫存軌跡壓縮為暴露偏移項 $\ln(E^+_{i,s})$ 不會損失任何關於小時需求強度的統計資訊。
 \end{enumerate}
 
 \subsection{單小時事後谷底之等價條件、事後選擇偏誤與四條暴露基準線}
 \label{subsec:trough_boundary}
 
-上述可預測性定理同時劃出了單小時事後谷底 $b_{i,s} = \min_{\tau \in s} I_{i,\tau}$ 的適用邊界，並回答一個關鍵問題：當我們用當小時的最小值 $b_{i,s}$ 作為門檻時，是否仍能享有式~\eqref{eq:doob_meyer} 的無偏保證？答案取決於 $b_{i,s}$ 與真實壞車數 $D_{i,s}$ 的相對關係，須區分兩種情境：
+上述可預測性定理同時劃出了單小時事後谷底 $b_{i,s} = \min_{\tau \in s} I_{i,\tau}$ 的適用邊界：當我們直接拿當小時的最低庫存 $b_{i,s}$ 當門檻時，是否仍享有式~\eqref{eq:doob_meyer} 的無偏保證？答案取決於 $b_{i,s}$ 與真實壞車數 $D_{i,s}$ 的關係，須區分兩種情況：
 
-\paragraph{情境一：觸底歸零時的完全重合。}
+\paragraph{情況一：觸底歸零時的完全重合。}
 只要站點在小時 $s$ 內確實曾經跌至帳面歸零 $b_{i,s} = 0$，由式~\eqref{eq:exp_trough} 立即可得：
 \begin{equation}
 \begin{aligned}
   b_{i,s} = 0
-  &\quad\Longrightarrow\quad \mathbb{I}\!\left(I_{i,\tau-} > b_{i,s}\right) \equiv \mathbb{I}\!\left(I_{i,\tau-} > 0\right) \\
-  &\quad\Longrightarrow\quad E^{+,\text{trough}}_{i,s} = E^{+,\text{empty}}_{i,s}.
+  &\quad\Rightarrow\quad \mathbb{I}\!\left(I_{i,\tau-} > b_{i,s}\right) \equiv \mathbb{I}\!\left(I_{i,\tau-} > 0\right) \\
+  &\quad\Rightarrow\quad E^{+,\text{trough}}_{i,s} = E^{+,\text{empty}}_{i,s}.
 \end{aligned}
 \label{eq:trough_collapse}
 \end{equation}
-此時單小時谷底暴露時間與純空站暴露時間 $E^{+,\text{empty}}_{i,s} = \int_s \mathbb{I}(I_{i,\tau-} > 0)\,\mathrm{d}\tau$ 完全重合，與事前門檻 $k_{i,s} = 0$ 無異，不會對正常供車時間造成任何額外扣除。兩種定義的差異，\textbf{只發生在 $b_{i,s} \ge 1$ 的小時}。
+此時單小時谷底暴露時間與純空站暴露時間 $E^{+,\text{empty}}_{i,s} = \int_s \mathbb{I}(I_{i,\tau-} > 0)\,\mathrm{d}\tau$ 完全重合，與事前門檻 $k_{i,s} = 0$ 無異，不會多扣任何正常供車時間。兩種定義的差異，\textbf{只發生在 $b_{i,s} \ge 1$ 的小時}。
 
-\paragraph{情境二：非零谷底與違反事前可預測性所引發的事後選擇偏誤。}
-當某小時的帳面最低點為 $b_{i,s} \ge 1$ 時，存在兩種在沒有維修工單下無法單從單小時軌跡完全區分的物理狀態：若 $b_{i,s} = D_{i,s} \ge 1$，代表健康車輛確已借空並停滯於壞車下界，此時 $E^{+,\text{trough}}_{i,s}$ 能精準剝除無效停滯時間；然而若 $b_{i,s} > D_{i,s}$，代表該站原本全程皆有健康車可借，只是隨機波動使該小時最低庫存停在 $b_{i,s}$。此時 $b_{i,s}$ 是由整個小時結束後才揭曉的事後隨機變數，不再屬於 $\mathcal{F}_{t^-}$-可預測門檻。
+\paragraph{情況二：非零谷底與事後選擇偏誤。}
+當某小時的帳面最低點為 $b_{i,s} \ge 1$ 時，在缺乏即時維修紀錄下，單看這一小時的庫存軌跡無法直接區分兩種狀態：若 $b_{i,s} = D_{i,s} \ge 1$，代表健康車確已借空並停滯於壞車下界，此時 $E^{+,\text{trough}}_{i,s}$ 能精準扣除無效停滯時間；但若 $b_{i,s} > D_{i,s}$，代表該站原本全程都有健康車可借，只是隨機波動使該小時最低庫存停在 $b_{i,s}$。此時 $b_{i,s}$ 要到整小時結束後才會揭曉，不再屬於事前已知的 $\mathcal{F}_{t^-}$-可預測門檻。
 
-更重要的是，即便小時內真實抵達嚴格服從齊次 Poisson 過程且抵達時刻完全均勻分佈，排除事件 $\{I_{i,t^-} = b_{i,s}\}$ 仍會引入一個可被數學精確刻畫的\textbf{向上選擇偏誤}。原因在於：依據最小值的定義，庫存停留在 $b_{i,s}$ 的區間內必然「恰好沒有發生任何向下借車跳動」，排除這段時間等同於事後挑選並刪除了原本就沒人借車的靜止片段，從而系統性壓縮分母。我們可用一個純借車的極簡封閉形式模型驗證此現象：設某完全健康的單車站在單位小時 $[0,1]$ 內僅有強度為 $\lambda$ 的齊次 Poisson 借車抵達 $N(1) \sim \mathrm{Poisson}(\lambda)$，且期初庫存充足使站點永不歸零。給定 $N(1) = n \ge 1$ 次借車，這 $n$ 筆抵達時刻的條件分佈等同於 $n$ 個獨立 $\mathrm{Uniform}(0,1)$ 隨機變數的次序統計量 $U_{(1)} < \dots < U_{(n)}$。因為庫存單調遞減，帳面谷底 $b$ 必然在最後一筆借車時刻 $U_{(n)}$ 達成，使得單小時谷底暴露時間恰好等於最後一次借車時刻 $E^{+,\text{trough}} = U_{(n)}$，其條件期望嚴格小於 $1$：
+更重要的是，即便小時內抵達嚴格服從齊次 Poisson 過程，排除事件 $\{I_{i,t^-} = b_{i,s}\}$ 仍會引入一個\textbf{向上選擇偏誤}。原因很直觀：依據最小值的定義，庫存停在 $b_{i,s}$ 的那段期間必然剛好沒有發生任何借車事件，事後刪掉這段時間等於專門剔除了本來就沒人借車的靜止片段，從而系統性壓縮分母。
+
+我們可用一個純借車的簡單模型驗證這個偏誤：設某完全健康的單車站在單位小時 $[0,1]$ 內僅有強度為 $\lambda$ 的齊次 Poisson 借車抵達 $N(1) \sim \mathrm{Poisson}(\lambda)$，且期初車數充足、永不歸零。給定 $N(1) = n \ge 1$ 次借車，這 $n$ 筆抵達時刻的條件分佈等同於 $n$ 個獨立 $\mathrm{Uniform}(0,1)$ 隨機變數的次序統計量 $U_{(1)} < \dots < U_{(n)}$。因為庫存單調遞減，帳面谷底 $b$ 必然在最後一筆借車時刻 $U_{(n)}$ 出現，使單小時谷底暴露時間恰好等於最後一次借車時刻 $E^{+,\text{trough}} = U_{(n)}$，其條件期望嚴格小於 $1$：
 \begin{align}
   E\!\left[E^{+,\text{trough}} \mid N(1) = n\right] = E\!\left[U_{(n)}\right] = \frac{n}{n+1} < 1. \label{eq:uniform_bias_cond}
 \end{align}
-對 Poisson 分佈取無條件期望可得 $E[E^{+,\text{trough}}] = 1 - (1 - e^{-\lambda})/\lambda$，因此在大樣本下，單小時谷底彙總估計式會收斂至嚴格高於真實強度的極限：
+對 Poisson 分佈取無條件期望可得 $E[E^{+,\text{trough}}] = 1 - (1 - e^{-\lambda})/\lambda$，因此在大樣本下，單小時谷底估計式會收斂至嚴格高於真實強度的極限：
 \begin{align}
   \frac{E[N(1)]}{E\!\left[E^{+,\text{trough}}\right]}
   &= \frac{\lambda}{1 - \left(1 - e^{-\lambda}\right)/\lambda} \approx \lambda + 1 > \lambda. \label{eq:uniform_bias_limit}
 \end{align}
-此一純借車反例用以說明事後最小值導致向上偏誤的方向與機制（真實雙向借還下的實際偏誤量級將於第三章自然實驗一以實證資料驗證）：單小時谷底在「有滯留壞車且觸底」時能修正低估，但在「無壞車的充裕時段」則會將真實到達率向上推高，進而使調度模型配置偏高的車輛數，在尖峰還車波到來時增加滿站風險。圖~\ref{fig:ch2_exposure_bounds} 以左右對照示意上述兩種情境下，純空站暴露 $E^{+,\text{empty}}_{i,s}$ 與單小時谷底暴露 $E^{+,\text{trough}}_{i,s}$ 之判定差異。
+這個純借車反例說明了事後最小值導致向上偏誤的機制，而真實雙向借還下的實際偏誤幅度，將於第四章第~\ref{sec:ch4_natural_exp} 節自然實驗一以實證資料驗證。簡言之，單小時谷底在有壞車且觸底時能修正低估，但在無壞車的充裕時段卻會高估需求，進而促使調度模型在尖峰還車波到來前配置過多車輛、墊高滿站風險。圖~\ref{fig:ch2_exposure_bounds} 以左右對照示意上述兩種情境下，純空站暴露 $E^{+,\text{empty}}_{i,s}$ 與單小時谷底暴露 $E^{+,\text{trough}}_{i,s}$ 的判定差異。
 
 \begin{figure}[htbp]
   \centering
-  {
-    \linespread{1.0}\selectfont
-    \tikzexternalenable
-    \tikzsetnextfilename{fig_ch2_exposure_bounds}
-    \begin{tikzpicture}[
-      >=Stealth,
-      font=\scriptsize
-    ]
-      % ==================== Panel (a): Broken bikes present ====================
-      \begin{scope}[xshift=0cm]
-        \node[font=\footnotesize\bfseries, anchor=west] at (-0.15, 3.92) {(a) 有滯留壞車（$b_{i,s} = D_{i,s} = 2$）};
-
-        % Shaded regions (4.8cm = 60 min; 0.08cm/min)
-        \fill[gray!18] (0, 0) rectangle (4.8, 0.78);
-        \fill[teal!6] (0, 0.78) rectangle (4.8, 3.12);
-        \draw[gray!50, dashed, line width=0.45pt] (1.2, 0) -- (1.2, 3.12);
-        \draw[gray!50, dashed, line width=0.45pt] (2.4, 0) -- (2.4, 3.12);
-
-        % Axes
-        \draw[->, black!80, line width=0.65pt] (0, 0) -- (5.05, 0) node[anchor=west, font=\scriptsize] {$t$（分）};
-        \draw[->, black!80, line width=0.65pt] (0, 0) -- (0, 3.35) node[anchor=south, font=\scriptsize] {帳面車數 $I$};
-        \foreach \y/\lbl in {0/0, 0.78/2, 1.56/4, 2.34/6, 3.12/8} {
-          \draw[black!70, line width=0.45pt] (-0.07, \y) -- (0, \y);
-          \node[anchor=east, font=\scriptsize] at (-0.09, \y) {\lbl};
-        }
-        \foreach \x/\lbl in {0/0, 1.2/15, 2.4/30, 4.8/60} {
-          \draw[black!70, line width=0.45pt] (\x, -0.07) -- (\x, 0);
-          \node[anchor=north, font=\scriptsize] at (\x, -0.09) {\lbl};
-        }
-
-        % Trough line
-        \draw[red!70!black, dashed, line width=0.85pt] (0, 0.78) -- (4.8, 0.78);
-        \node[text=gray!45!black, font=\scriptsize] at (2.4, 0.38) {2 輛壞車滯留（不可借）};
-
-        % Step inventory trajectory
-        \draw[blue!75!black, line width=1.25pt]
-          (0,2.34) -- (0.4,2.34) -- (0.4,1.95) -- (0.8,1.95) -- (0.8,1.17) -- (1.2,1.17) -- (1.2,0.78)
-          -- (2.4,0.78)
-          -- (2.4,2.73) -- (3.2,2.73) -- (3.2,1.95) -- (4.0,1.95) -- (4.0,1.56) -- (4.8,1.56);
-
-        % Truck drop callout
-        \draw[->, purple!75!black, line width=1.1pt] (2.4, 0.88) -- (2.4, 2.63);
-        \node[text=purple!75!black, fill=teal!6, inner sep=1pt, anchor=west, font=\scriptsize] at (2.52, 2.92) {卡車補車 $+5$};
-        \node[text=red!70!black, fill=white, fill opacity=0.88, text opacity=1, inner sep=1pt, anchor=south, font=\scriptsize] at (1.8, 0.90) {觸底停滯};
-
-        % Exposure bars below
-        \node[anchor=east, font=\scriptsize] at (-0.09, -0.78) {$E^{+,\text{empty}}$};
-        \filldraw[fill=blue!18, draw=blue!65!black, line width=0.45pt] (0, -0.96) rectangle (4.8, -0.60);
-        \node[text=blue!80!black, font=\scriptsize] at (2.4, -0.78) {誤判全程 60 分有車 $\Rightarrow$ 低估需求};
-
-        \node[anchor=east, font=\scriptsize] at (-0.09, -1.32) {$E^{+,\text{trough}}$};
-        \filldraw[fill=teal!32, draw=teal!70!black, line width=0.45pt] (0, -1.50) rectangle (1.2, -1.14);
-        \filldraw[fill=gray!26, draw=gray!60!black, line width=0.45pt] (1.2, -1.50) rectangle (2.4, -1.14);
-        \filldraw[fill=teal!32, draw=teal!70!black, line width=0.45pt] (2.4, -1.50) rectangle (4.8, -1.14);
-        \node[text=teal!80!black, font=\scriptsize] at (0.6, -1.32) {15 分};
-        \node[text=gray!35!black, font=\scriptsize] at (1.8, -1.32) {扣除};
-        \node[text=teal!80!black, font=\scriptsize] at (3.6, -1.32) {30 分（還原真實率）};
-      \end{scope}
-
-      % ==================== Panel (b): No broken bikes (abundant) ====================
-      \begin{scope}[xshift=7.0cm]
-        \node[font=\footnotesize\bfseries, anchor=west] at (-0.15, 3.92) {(b) 無壞車充裕時段（$b_{i,s} = 3 > D_{i,s} = 0$）};
-
-        % Shaded regions
-        \fill[teal!6] (0, 0) rectangle (4.8, 3.12);
-        \fill[orange!12] (3.2, 0) rectangle (4.8, 1.17);
-        \draw[gray!50, dashed, line width=0.45pt] (3.2, 0) -- (3.2, 3.12);
-
-        % Axes
-        \draw[->, black!80, line width=0.65pt] (0, 0) -- (5.05, 0) node[anchor=west, font=\scriptsize] {$t$（分）};
-        \draw[->, black!80, line width=0.65pt] (0, 0) -- (0, 3.35) node[anchor=south, font=\scriptsize] {帳面車數 $I$};
-        \foreach \y/\lbl in {0/0, 0.78/2, 1.56/4, 2.34/6, 3.12/8} {
-          \draw[black!70, line width=0.45pt] (-0.07, \y) -- (0, \y);
-          \node[anchor=east, font=\scriptsize] at (-0.09, \y) {\lbl};
-        }
-        \foreach \x/\lbl in {0/0, 3.2/40, 4.8/60} {
-          \draw[black!70, line width=0.45pt] (\x, -0.07) -- (\x, 0);
-          \node[anchor=north, font=\scriptsize] at (\x, -0.09) {\lbl};
-        }
-
-        % Trough line
-        \draw[red!70!black, dashed, line width=0.85pt] (0, 1.17) -- (4.8, 1.17);
-        \node[text=red!70!black, fill=teal!6, inner sep=1pt, anchor=south west, font=\scriptsize] at (0.12, 1.24) {事後谷底 $b_{i,s} = 3$};
-
-        % Step inventory trajectory
-        \draw[blue!75!black, line width=1.25pt]
-          (0,2.73) -- (0.8,2.73) -- (0.8,2.34) -- (1.6,2.34) -- (1.6,1.95) -- (2.4,1.95) -- (2.4,1.56) -- (3.2,1.56) -- (3.2,1.17) -- (4.8,1.17);
-
-        \node[text=orange!75!black, align=center, font=\scriptsize] at (4.0, 0.56) {有健康車\\但剛好無人借};
-
-        % Exposure bars below
-        \node[anchor=east, font=\scriptsize] at (-0.09, -0.78) {$E^{+,\text{empty}}$};
-        \filldraw[fill=teal!32, draw=teal!70!black, line width=0.45pt] (0, -0.96) rectangle (4.8, -0.60);
-        \node[text=teal!80!black, font=\scriptsize] at (2.4, -0.78) {全程 60 分有車 $\Rightarrow$ 無偏估計};
-
-        \node[anchor=east, font=\scriptsize] at (-0.09, -1.32) {$E^{+,\text{trough}}$};
-        \filldraw[fill=teal!32, draw=teal!70!black, line width=0.45pt] (0, -1.50) rectangle (3.2, -1.14);
-        \filldraw[fill=orange!26, draw=orange!75!black, line width=0.45pt] (3.2, -1.50) rectangle (4.8, -1.14);
-        \node[text=teal!80!black, font=\scriptsize] at (1.6, -1.32) {僅計 40 分};
-        \node[text=orange!80!black, font=\scriptsize] at (4.0, -1.32) {誤扣（高估）};
-      \end{scope}
-    \end{tikzpicture}
-  }
-  \caption{雙通道暴露時間校正之兩種典型情境對照：(a) 站內有滯留壞車時，純空站暴露會低估需求，單小時谷底可扣除停滯區間；(b) 無壞車充裕時段下，單小時谷底會誤扣尾段自然靜止期而產生事後向上偏誤。}
+  \includegraphics[width=\linewidth]{contents/figures/charts/fig_ch2_exposure_bounds.pdf}
+  \caption{雙通道暴露時間校正之兩種典型情境對照：(a) 站內有滯留壞車且 $b_{i,s} = D_{i,s} = 2$ 時，帳面庫存觸底停滯於壞車下界，純空站暴露 $E^{+,\text{empty}}_{i,s}$ 誤判全程有車而低估需求，單小時谷底暴露 $E^{+,\text{trough}}_{i,s}$ 則可扣除無效停滯區間；(b) 無壞車充裕時段且 $b_{i,s} = 3 > D_{i,s} = 0$ 時，純空站暴露維持無偏，單小時谷底暴露卻因事後扣除尾段自然靜止期而產生向上選擇偏誤。}
   \label{fig:ch2_exposure_bounds}
 \end{figure}
 
-基於上述界定，本報告不以單一暴露定義作為唯一基準，而是將四條物理意義明確的暴露基準線並列為下界、因果中界與上界的識別區間：
+基於上述分析，本報告不以單一暴露定義作為唯一基準，而是將四條物理意義明確的暴露基準線並列為下界、因果中界與上界的識別區間：
 \begin{enumerate}[label = \textbullet]
   \item \textbf{無截斷校正基準 $E^{+,\text{const}}_{i,s} \equiv 1$}：直接以完整 $60$ 分鐘配適觀測借車數，代表忽略缺車截斷的下偏基準。
   \item \textbf{純空站暴露下界 $E^{+,\text{empty}}_{i,s}$}：採用事前可預測門檻 $k_{i,s} = 0$，僅扣除 $I_{i,\tau-} = 0$ 之時間，代表假設場域內無未通報壞車的無偏下界。
@@ -517,4 +271,4 @@
   \item \textbf{單小時谷底暴露上界 $E^{+,\text{trough}}_{i,s}$}：以當小時局部谷底 $b_{i,s}$ 捕捉即時壞車停滯效應，作為高水位防缺車的上限參照。
 \end{enumerate}
 
-我們將於第三章第~\ref{sec:eval_framework} 節利用卡車補車供給恢復衝擊、同格晴天富車與缺車配對，以及 TDX 原始逐分停滯軌跡三項非循環自然實驗，實證檢驗壞車滯留在臺大場域的強度，並於第四章的多情境反事實模擬中，同時在無壞車與含滯留壞車情境下以跨情境最大超額損失極小化評估各調度策略的穩健表現。
+我們將於第四章第~\ref{sec:ch4_natural_exp} 節利用卡車補車供給恢復衝擊、同格晴天富車與缺車配對、TDX 原始逐分停滯軌跡與跨方程下游還車流量守恆四項非循環實證檢驗，評估壞車滯留與暴露假設的外部效度；並續於\hyperref[ch:simulation]{第四章}建置營運商連續事件時間實體模擬與兩年盲測數位分身，在僅隱藏未通報翻座壞車的後台條件下，正面檢驗傳統單小時谷底與嚴格因果營運商事件流谷底法，以及各候選調度策略跨情境的穩健表現。
