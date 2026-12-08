@@ -1,0 +1,896 @@
+% !TEX TS-program = xelatex
+% !TEX encoding = UTF-8 Unicode
+\documentclass[11pt]{article}
+\usepackage[a4paper, margin=2cm, headheight=15pt]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{bm}
+\usepackage{graphicx}
+\usepackage{adjustbox}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage[most]{tcolorbox}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{longtable}
+\usepackage[colorlinks=true, linkcolor=black, urlcolor=blue]{hyperref}
+
+% --- 頁首與頁碼設定 (依作業格式：左上題目名、中間空白、右側頁號) ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\bfseries 臺大周邊YouBike2.0站點的車輛數最適化調度問題}
+\fancyhead[C]{}
+\fancyhead[R]{\small\sffamily\bfseries \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- 中文字體設定 (macOS STHeiti 確保跨環境穩定編譯) ---
+\usepackage{xeCJK}
+\setCJKmainfont{STHeiti Light.ttc}[
+  Path = /System/Library/Fonts/,
+  BoldFont = STHeiti Medium.ttc,
+  AutoFakeSlant = 0.15
+]
+\setCJKsansfont{STHeiti Light.ttc}[
+  Path = /System/Library/Fonts/,
+  BoldFont = STHeiti Medium.ttc,
+  AutoFakeSlant = 0.15
+]
+\XeTeXlinebreaklocale "zh"
+\XeTeXlinebreakskip = 0pt plus 1pt
+
+% --- 作業風格學術容器 ---
+\newtcolorbox{ModelBox}[1][]{
+  enhanced,
+  breakable,
+  colframe=cyan!75!black,
+  colback=cyan!5,
+  leftrule=0.8mm,
+  rightrule=0.3pt,
+  toprule=0.3pt,
+  bottomrule=0.3pt,
+  sharp corners,
+  top=4pt, bottom=4pt, left=6pt, right=6pt,
+  before upper=\noindent{\bfseries\sffamily #1}\par\vspace{2pt}
+}
+
+\newtcolorbox{TableGuideBox}[1][]{
+  enhanced,
+  colframe=black!65!white,
+  colback=gray!5,
+  leftrule=0.8mm,
+  rightrule=0.3pt,
+  toprule=0.3pt,
+  bottomrule=0.3pt,
+  sharp corners,
+  top=4pt, bottom=4pt, left=6pt, right=6pt,
+  before upper=\noindent{\bfseries\sffamily #1}\par\vspace{2pt}
+}
+
+\newcommand{\SecHeader}[1]{%
+  \noindent{\Large\sffamily\bfseries #1}\par\vspace{0.35em}\hrule\vspace{0.7em}%
+}
+
+\newcommand{\SubHeader}[1]{%
+  \vspace{0.55em}\noindent{\large\sffamily\bfseries #1}\par\vspace{0.25em}%
+}
+
+% --- 圖片三張一頁極限寬度排版巨集 ---
+\newcommand{\FigCard}[4][7.30cm]{%
+  \noindent\begin{minipage}{\linewidth}
+    \centering
+    \includegraphics[width=\linewidth, height=#1, keepaspectratio]{#2}\par\vspace{1.5pt}
+    {\footnotesize\sffamily\textbf{#3}：#4}
+  \end{minipage}\par%
+}
+
+\begin{document}
+
+% ==============================================================================
+% 第一部分：主要模型詳細設計敘述與所有變數意義（內容轉換時直接分頁）
+% ==============================================================================
+
+\SecHeader{一、研究問題界定、資料邊界與需求截斷還原模型}
+
+\begin{ModelBox}[1.1 純使用者損失整數規劃（受限次佳空間配置基準）]
+本報告不混入主觀假設的卡車油資與人工成本，專注於衡量「既有總車隊不變前提下，純粹由空間錯置所造成的使用者需求損失」，藉此求得不增購新車所能達成的福利改善上界。令研究場域集合 $S$ 包含臺大校內 $63$ 站與周邊 $60$ 站（共 $|S| = 123$ 站，含 2025 年新增之 3 座冷啟動站），外部吸收節點為 $0$，構成開放網絡 $S_0 = S \cup \{0\}$。在總車隊守恆與各站有效車柱上限 $C^{\text{eff}}_{i,t}$ 下，單期配置問題為：
+\begin{align*}
+  \min_{\mathbf{x}_t \in \mathbb{Z}^{|S|}} \quad & \sum_{i \in S} U_{i,t}(x_{i,t}) = \sum_{i \in S} \Bigl( w_R \, \tilde{F}_{i,t}(x_{i,t}) + w_D \, \tilde{G}_{i,t}(x_{i,t}) \Bigr), \\
+  \text{s.t.} \quad & \sum_{i \in S} x_{i,t} = N_{\text{emp}}(t) = \sum_{i \in S} I^{\text{start}}_{i,t}, \qquad 0 \le x_{i,t} \le C^{\text{eff}}_{i,t},\quad \forall i \in S.
+\end{align*}
+因目標函數對權重 $(w_R, w_D)$ 具一階齊次性，最適配置 $\mathbf{x}^*_t$ 僅取決於滿站相對於空站的邊際替代率 $w_D / w_R$。
+\end{ModelBox}
+
+\SubHeader{1.2 雙通道物理分解與右截斷暴露校正}
+在公開資料中，票證紀錄僅精確至整點（不受卡車調度刷卡干擾），而 TDX 快照雖記錄帳面車數 $I_{i,\tau}$ 與可用空柱 $O_{i,\tau}$，卻將使用者翻轉坐墊但未通報的壞車 $D_{i,s}$ 計入帳面可借數。我們將帳面可借車數分解為健康車與壞車下界：
+\begin{align*}
+  I_{i,\tau} = B^{\text{eff}}_{i,\tau} + D_{i,s}, \qquad b_{i,s} = \min_{\tau \in s} I_{i,\tau} \ge D_{i,s}.
+\end{align*}
+只要在小時開始前設定事前可預測門檻 $k_{i,s} \ge D_{i,s}$，定義指示過程 $H_{i,s}(t) = \mathbb{I}(I_{i,t^-} > k_{i,s})$ 與有效暴露時間 $E^+_{i,s}(k_{i,s}) = \int_s H_{i,s}(t)\,\mathrm{d}t$，依計數過程杜布--邁耶分解可得 $E[\int H_{i,s}(t)\,\mathrm{d}Y^+_{i,s}(t)] = \lambda_{i,s} E[E^+_{i,s}(k_{i,s})]$，因此 $\hat{\lambda}_{i,s} = \sum Y^+_{i,s} / \sum E^+_{i,s}(k_{i,s})$ 具備\textbf{卡車調度不變性}，且 $(Y^+_{i,s}, E^+_{i,s})$ 為最小充分統計量。
+
+\SubHeader{1.3 四條公開暴露基準與嚴格因果營運商事件流谷底法（EXP-Trough-Op）}
+\begin{enumerate}[label = \textbullet, itemsep=2pt]
+  \item \textbf{無截斷校正（CONST-60，$E^{+,\text{const}}_{i,s}\equiv 1$）}：忽略缺車截斷，低估前 20 大缺車站需求 $26.35\%$ 至 $30.71\%$。
+  \item \textbf{純空站暴露（EXP-Empty，$k_{i,s}=0$）}：僅扣除 $I_{i,\tau^-}=0$ 之時段，為無壞車假設下之無偏下界。
+  \item \textbf{72 小時因果滾動谷底（EXP-72h）}：以過去 72 小時歷史谷底 $\hat{k}_{i,s}=\min(3,\min_{u\in[s-72,s-1]} b_{i,u})$ 兼顧可預測性與長期滯留壞車。
+  \item \textbf{傳統單小時谷底（EXP-Trough-1H）}：事後取當小時最小值 $b_{i,s}$，在無壞車時段會誤刪尾段自然靜止期而產生向上選擇偏誤（純借車下極限約 $\lambda+1$）。
+  \item \textbf{嚴格因果營運商事件流谷底法（EXP-Trough-Op）}：在營運商連續事件流後台下，每次卡車清場重置 $\hat{b}_i\leftarrow 0$，每次於水位 $m$ 成功借出一般車即下修 $\hat{b}_i\leftarrow \min(\hat{b}_i, m-1)$；當帳面水位 $k\ge 1$ 持續零借車停滯時，累計存活風險積分
+  \[
+    \Lambda_{i,k} = \int \lambda^{(0)}_{i,h(t)}\,\mathrm{d}t \ge -\ln(0.05) \approx 2.996
+  \]
+  才認證 $\hat{b}_i=k$ 並排除 $I^{\text{gen}}_{i,\tau^-}\le\hat{b}_i(\tau^-)$ 之壞車停滯分鐘數，將無壞車偽陽性暴露流失由 $22.73\%$ 壓至 $2.80\%$，並免硬體偵測 $80.4\%$ 至 $86.2\%$ 隱藏壞車。
+\end{enumerate}
+
+\clearpage
+\SecHeader{二、站點借還需求率預測模型（低秩 Poisson QMLE + 線上貝氏濾波）}
+
+\begin{ModelBox}[2.1 離線結構主幹：近因加權低秩 Poisson QMLE（2024 年訓練，$K_{\text{off}}=282$）]
+觀測交易次數 $Y^{\pm}_{i,s}$ 的條件期望為有效暴露比例 $E^{\pm}_{i,s}$ 乘以完整 60 分鐘基準到達率 $\hat{\lambda}^{(0),\pm}_{i,s}$。我們由最小元件逐層組裝：
+\begin{align*}
+  \mathbf{z}_s^\top\boldsymbol{\beta}^{\pm} &= \sum_{c\in\mathcal{C}}\sum_{p=0}^{3}\beta^{\pm}_{c,p} D^{\text{cal}}_{c,s} D^{\text{per}}_{p,s} + \sum_{q\in\mathcal{H}_{\text{hol}}}\eta^{\pm}_q D^{\text{hol}}_{q,s} + \gamma^{\pm}_{\text{rain}} D^{\text{rain}}_s + \gamma^{\pm}_T \Delta T_s + \gamma^{\pm}_H H_s, \\
+  \mathbf{B}^{\pm} &= \mathbf{U}^{\pm}(\mathbf{V}^{\pm})^\top \in \mathbb{R}^{120\times 8},\qquad (\mathbf{V}^{\pm})^\top \mathbf{V}^{\pm} = \mathbf{I}_2, \qquad \text{站點異質項} = \sum_{k=1}^{2} u^{\pm}_{i,k}(\mathbf{m}_s^\top \mathbf{v}^{\pm}_k), \\
+  \hat{\lambda}^{(0),\pm}_{i,s} &= \exp\!\left(\alpha^{\pm}_{i,h(s),w(s)} + \mathbf{z}_s^\top\boldsymbol{\beta}^{\pm} + \sum_{k=1}^{2} u^{\pm}_{i,k}(\mathbf{m}_s^\top \mathbf{v}^{\pm}_k)\right) > 0.
+\end{align*}
+\end{ModelBox}
+
+\begin{enumerate}[label = \textbullet, itemsep=2.5pt]
+  \item \textbf{高維固定效果 $\alpha^{\pm}_{i,h,w}$ 與組內識別}：借車端 $5{,}751$ 組、還車端 $5{,}747$ 組，完全吸收各站不隨日期改變的地理條件與 24 小時平假日節律，使所有氣象與行事曆係數皆由「同站同小時跨日比較」識別，排除遺漏變數偏誤。
+  \item \textbf{行事曆、四時段與非線性氣象}：6 種行事曆（學期平日、週末、開學週、段考週、週五、週日）與 4 時段 $\{[0,6],[7,11],[12,16],[17,23]\}$ 交互項（24 參數）；3 項假期（暑假、國定假日、春節）；降雨指標 $D^{\text{rain}}_s=\mathbb{I}(R^{\text{mm}}_s>0)$、$24^\circ\text{C}$ 中心氣溫偏離 $\Delta T_s=1-\exp(-(|T_s-24|/12)^4)\in[0,1)$ 與相對濕度 $H_s\in[0,1]$。
+  \item \textbf{秩 2 低秩空間異質項}：將 120 站對 8 項宏觀衝擊 $\mathbf{m}_s$（學期平日 4 時段、週末、週五、暑假、$\ln(1+R^{\text{mm}}_s)$）的反應由 960 個參數濃縮為 252 個自由度（第 1 因子捕捉上課潮汐、第 2 因子主導降雨衝擊）；2025 年 3 座新站採 $320\text{ m}$ 高斯空間核因果插值賦予負荷量。
+  \item \textbf{為何不放入顯式免費政策項}：2024 年 2 月 28 日前 30 分鐘免費上路前的 58 天中有 49 天與寒假及春節重疊，單年資料存在嚴重共線混淆；若硬放政策虛擬變數，模擬取消免費時會造成 $-48.0\%$ 至 $-49.4\%$ 且逾 90 天無法恢復的偏誤。參數以半衰期 $h_\ell=60$ 天之近因加權 $L_2$ 正規化 Poisson QMLE 估計，確保到達率嚴格非負（相對地 OLS 會產出 $12.92\%$ 借車與 $19.10\%$ 還車負值預測）。
+\end{enumerate}
+
+\begin{ModelBox}[2.2 線上自適應階層貝氏狀態空間濾波器（2025 年嚴格因果推論，$+10$ 自由度，總 $K=292$）]
+單用 2024 年靜態模型預測 2025 年會因跨年成長造成 $-12.51\%$ 系統性低估，且 2025 年 Q2--Q4 TDX 輪詢頻率下降易混入雜訊。系統在基準率上疊加全區與單站兩層前一日更新的因果倍率：
+\begin{align*}
+  \hat{\lambda}^{\pm}_{i,s} &= \hat{\theta}^{\text{net},\pm}_{d-1} \cdot \hat{\theta}^{\pm}_{i,d-1} \cdot \hat{\lambda}^{(0),\pm}_{i,s}, \qquad
+  \hat{\theta}_{i,d} = \frac{A_{i,d} + \tau_{0,s}}{B_{i,d} + \tau_{0,s}}, \\
+  A_{i,d} &= \rho_{i,d} A_{i,d-1} + q_{i,d}\tilde{Y}_{i,d}, \qquad B_{i,d} = \rho_{i,d} B_{i,d-1} + q_{i,d}\hat{\theta}^{\text{net}}_d \hat{M}_{i,d}.
+\end{align*}
+每日結束後經三道防護更新：(1) \textbf{Huber 對數殘差截斷}將單日對數比 $r_{i,d}$ 限縮在 $[-0.25, 0.25]$ 內還原有效計數 $\tilde{Y}_{i,d}$，防範單日異常暴增或漏報；(2) \textbf{TDX 採樣品質閘門} $q_{i,d}=\mathrm{clip}(\frac{\bar{u}_{i,d}-0.4}{1.1},0,1)\cdot\mathrm{clip}(\frac{h_{i,d}-6}{10},0,1)$ 在快照過疏時跳過更新；(3) \textbf{Page--CUSUM 變點偵測}平時採高記憶 $\rho_s=0.94$（全區 $0.92$），連續同向誤差突破門檻 $(h_{\text{net}}=3.0, h_s=3.4)$ 時切換快速遺忘 $\rho_{\text{fast}}=0.60$，8 至 9 天內追上新趨勢，將 2025 年全年偏差壓縮至 $-0.25\%$（借）與 $+0.33\%$（還）。
+\end{ModelBox}
+
+\clearpage
+\SecHeader{三、開放網絡時變 OD 轉移矩陣與旅行時間延遲權重}
+
+\begin{ModelBox}[3.1 為何需要時變 OD 轉移矩陣（避免盧卡斯批判與滿站轉嫁）]
+當出發站補好車後，原本因缺車放棄的使用者得以順利出發，並在 5 至 15 分鐘內集中騎往目的地站。若直接沿用歷史還車率（在過去出發站缺車時估得）來規劃水位，將系統性低估這波新增還車潮、反而把空站問題轉嫁成目的地站滿站。我們按 $24\text{ 小時}\times 8\text{ 日型}$ 切分 $192$ 個時空狀態 $r(t)$，建構 $123\times 124$ 列隨機轉移矩陣 $P_t(i,j)$（第 124 欄 $j=0$ 為騎出區外吸收態，滿足 $\sum_{j\in S_0} P_t(i,j)=1$）。
+\end{ModelBox}
+
+\SubHeader{3.2 四項依序銜接的建構元件}
+\begin{enumerate}[label = \arabic*., itemsep=4pt]
+  \item \textbf{單車路網最短路徑與分層 Huff 重力先驗}：以開放街圖單車路網 Dijkstra 實際騎乘最短距離 $d^{\text{bike}}_{ij}$（避開校園圍牆穿牆失真）與目標站容量 $C_j$ 建立先驗，補足 2025 年 3 座冷啟動新站與冷門站對缺口：
+  \[
+    P^{\text{prior}}_r(i,j) = \frac{C_j \exp\!\bigl(-d^{\text{bike}}_{ij}/\ell_{z(i)}\bigr)}{\sum_{k\in S} C_k \exp\!\bigl(-d^{\text{bike}}_{ik}/\ell_{z(i)}\bigr)}, \qquad \ell_{\text{校內}} = 320\text{ m},\quad \ell_{\text{校外}} = 150\text{ m}.
+  \]
+  \item \textbf{降雨對數勝算比偏移與區內重新正規化}：下雨提高長途騎乘不便，使用者傾向縮短騎距、留在場域內就近還車；出界機率下降量按比例分回場域內各站 $j\in S$：
+  \begin{align*}
+    \mathrm{logit}\bigl(P^{\text{rain}}_t(i,0)\bigr) &= \mathrm{logit}\bigl(P^{(0)}_{r(t)}(i,0)\bigr) - 0.2005 D^{\text{rain}}_t - 0.0379 \ln(1 + R^{\text{mm}}_t), \\
+    P^{\text{rain}}_t(i,j) &= P^{(0)}_{r(t)}(i,j) \cdot \frac{1 - P^{\text{rain}}_t(i,0)}{1 - P^{(0)}_{r(t)}(i,0)}, \qquad \forall j \in S.
+  \end{align*}
+  \item \textbf{每日因果線上更新與 4 輪阻尼 IPF 行列比例對齊}：以遺忘因子 $\rho_{\text{od}}=0.85$ 累計前一日 $d-1$ 以前之實際旅次 $N^{\text{od}}_d(i,j)=0.85 N^{\text{od}}_{d-1}(i,j)+Y^{\text{od}}_d(i,j)$，經 Dirichlet 平滑（$\tau_{\text{dest}}=80, \tau_{\text{out}}=60$）得初步矩陣 $P^{\text{tr}}_t(i,j)$，再執行 4 輪阻尼迭代比例配適（$\kappa=0.7, \tau_{\text{ipf}}=5$），同時對齊每列機率總和為 1 與各站預期還車總量：
+  \[
+    P^{\text{tr}}_t(i,j) = \frac{N^{\text{od}}_{d-1}(i,j) + \tau_j P^{\text{rain}}_t(i,j)}{\sum_{k\in S_0}\bigl[N^{\text{od}}_{d-1}(i,k) + \tau_k P^{\text{rain}}_t(i,k)\bigr]} \xrightarrow{\text{4 輪阻尼 IPF}} P_t(i,j).
+  \]
+  \item \textbf{旅行時間延遲權重與完整 60 分鐘流量守恆還車率}：依實測平移對數常態騎乘時長 $T_{ij}>0$ 與小時內均勻出發 $U\sim\mathrm{Uniform}(0,1)$，計算當小時抵達比例 $w_0(i,j)=P(U+T_{ij}<1)$ 與跨小時抵達比例 $w_1(i,j)=P(1\le U+T_{ij}<2)$，結合區外流入預測 $\hat{\Lambda}^{\text{out}}_{j,t}$ 得出滿足完整 60 分鐘流量守恆之反事實還車率：
+  \[
+    \tilde{\mu}^{\text{L60}}_{j,t} = \sum_{i\in S}\Bigl(w_0(i,j)\hat{\lambda}_{i,t}P_t(i,j) + w_1(i,j)\hat{\lambda}_{i,t-1}P_{t-1}(i,j)\Bigr) + \hat{\Lambda}^{\text{out}}_{j,t}.
+  \]
+\end{enumerate}
+
+\clearpage
+\SecHeader{四、有限容量雙向生滅佇列、離散凸配置與四階段逐秒模擬架構}
+
+\begin{ModelBox}[4.1 有限容量雙向生滅佇列與 3 點 NB2 過度離散風險積分]
+將單站於時段 $[0,T]$ 之即時庫存建模為 $M_t/M_t/1/C^{\text{eff}}_{i,t}$ 雙向生滅馬可夫鏈，以 Uniformization（容忍度 $10^{-9}$）精確求解暫態機率 $p_i(x,\sigma,\tau)$，並引入 5 種營運情境的 Gamma 混合乘數 $\xi_r\sim\mathrm{Gamma}(\alpha_r^{-1},\alpha_r^{-1})$ 以 3 點 Gauss--Laguerre 積分捕捉下課鐘響等集中波動：
+\begin{align*}
+  \tilde{F}_{i,t}(x) &\approx \sum_{m=1}^{3}\omega^{(r)}_m \int_0^T \xi^{(r)}_m \hat{\lambda}_{i,t}\, p_i(x,0,\tau)\,\mathrm{d}\tau, \qquad
+  \tilde{G}_{i,t}(x) \approx \sum_{m=1}^{3}\omega^{(r)}_m \int_0^T \xi^{(r)}_m \tilde{\mu}^{\text{L60}}_{i,t}\, p_i(x,C^{\text{eff}}_{i,t},\tau)\,\mathrm{d}\tau.
+\end{align*}
+因空站借車者可直接步行鄰站（$\bar{d}_{\text{walk}}\approx 180\text{ m}$）改搭他途，滿站還車者卻因持續計費無法棄車、須先多繞道 $\bar{d}_{\text{detour}}\approx 75\text{ m}$ 找空柱還車再折返，一階空間近似得滿站相對於空站權重比：
+\[
+  U_{i,t}(x) = w_R \tilde{F}_{i,t}(x) + w_D \tilde{G}_{i,t}(x), \qquad \frac{w_D}{w_R} = 1 + \frac{75\text{ m}}{180\text{ m}} = 1.4167.
+\]
+\end{ModelBox}
+
+\SubHeader{4.2 離散凸性、等邊際貪婪配置與 98\% 可達服務水準安全區間}
+\begin{enumerate}[label = \textbullet, itemsep=2.5pt]
+  \item \textbf{離散凸性與全域最適保證}：單站損失嚴格滿足 $\Delta^2 U_{i,t}(x) = U_{i,t}(x+1) - 2U_{i,t}(x) + U_{i,t}(x-1) \ge 0$（單車庫存邊際報酬遞減）。從全區空站出發，連續 $N_{\text{emp}}(t)$ 步將下一輛車分給邊際減損最大之站點 $i^* = \arg\max_{i:x_i<C^{\text{eff}}_{i,t}}(U_{i,t}(x_i)-U_{i,t}(x_i+1))$，即於 $O(N_{\text{emp}}\log|S|)$ 時間精確求得全域最適解 $\mathbf{x}^*_t$，體現微觀經濟學的\textbf{等邊際原則}。
+  \item \textbf{相對 98\% 安全庫存區間（恆非空）}：固定 $5\%$ 失敗率門檻在早晚 3 小時單向潮汐分別有 $47.98\%$ 與 $58.26\%$ 時段無解。改以該站物理可達最高服務水準 $SL^*_{i,t}=\max_x\bigl(1-\frac{\tilde{F}_{i,t}(x)+\tilde{G}_{i,t}(x)}{\hat{\lambda}_{i,t}+\tilde{\mu}^{\text{L60}}_{i,t}}\bigr)$ 為基準，定義 $[\underline{\ell}_{i,t},\bar{\ell}_{i,t}]=\{x\mid SL_{i,t}(x)\ge 0.98\,SL^*_{i,t}\}$ 保證不可行率為 $0.00\%$。
+\end{enumerate}
+
+\SubHeader{4.3 四階段非循環驗證與連續事件時間模擬架構（共 $106{,}800$ 次 CRN）}
+為避免單一暴露假設造成的循環驗證，第四章設計四階段評估並確保全數模擬整數車輛質量守恆誤差恆為 $0$ 輛：
+\begin{enumerate}[label = \arabic*., itemsep=2pt]
+  \item \textbf{階段 A（真實自然實驗與跨方程守恆）}：於 2025 年真實資料執行卡車補車（$N=7{,}528$）、同格富缺車配對（$N=53{,}227$）、原始逐分停滯（$N=378{,}143$）與全年 $917{,}846$ 筆跨方程下游還車流量守恆檢定。
+  \item \textbf{階段 B（兩年度盲測數位分身，$10{,}800$ 次）}：建置雙精度秒級模擬器（納次分鐘下課鐘聲波、$6.35\%$ 電輔車與 $80\%$ 價格敏感拒借、雙類壞車、$300\text{ m}$ App 可見步行外溢與滿站繞道），盲測比較五組暴露估計量。
+  \item \textbf{階段 C（五情境八策略極小化最大超額損失，$48{,}000$ 次）}：於純實證未截斷之五組情境（$\mathcal{W}_0$ 重播、$\mathcal{W}_1$ 平滑、$\mathcal{W}_2$ 壞車電輔、$\mathcal{W}_3$ 鐘聲波$\times$壞車、$\mathcal{W}_4$ 取消免費衝擊）比較 P1 至 P6 八套策略。
+  \item \textbf{階段 D（營運條件與參數穩健性掃描，$48{,}000$ 次）}：於主情境 $\mathcal{W}_3$ 掃描調度頻率（3-Peak、2h、1h、Safe-Interval Trigger）、跨站步行外溢消融、車隊規模 $30\%$ 至 $70\%$ 之 U 型轉折點，以及壞車率與繞道權重敏感度。
+\end{enumerate}
+
+\clearpage
+\SecHeader{五、全模型核心符號、定義域與經濟意義總表}
+
+\vspace{0.2em}
+{\footnotesize
+\begin{longtable}{@{}p{2.6cm}p{2.8cm}p{10.4cm}@{}}
+  \toprule
+  \textbf{符號} & \textbf{值域／單位} & \textbf{定義與實務／經濟意義} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{符號} & \textbf{值域／單位} & \textbf{定義與實務／經濟意義} \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+  $S,\, S_0$ & $|S|=123,\, S\cup\{0\}$ & 臺大校內 63 站與周邊 60 站實體站點集合；$0$ 為區外吸收節點。 \\
+  $C^{\text{eff}}_{i,t}$ & $\mathbb{Z}_{>0}$（柱） & 扣除故障鎖死車柱後的站點有效可用車柱上限（2025 總中位數 3,845 柱）。 \\
+  $I_{i,\tau},\, B^{\text{eff}}_{i,\tau},\, D_{i,s}$ & $\mathbb{Z}_{\ge 0}$（輛） & 帳面可借車數、真實健康可借車數、滯留站內之未通報壞車下界。 \\
+  $Y^{\pm}_{i,s},\, E^{\pm}_{i,s}$ & 趟$/$時；$(0,1]$ & 站點 $i$ 於小時 $s$ 實測借($+$)還($-$)次數與未截斷有效暴露時間比例。 \\
+  $b_{i,s},\, \Lambda_{i,k}$ & $\mathbb{Z}_{\ge 0}$；$\mathbb{R}_{\ge 0}$ & 單小時帳面庫存谷底；營運商事件流零借車存活風險積分（門檻 $2.996$）。 \\
+  $\alpha^{\pm}_{i,h,w}$ & $\mathbb{R}$（$5{,}751 / 5{,}747$ 格） & 站點$\times$小時$h\in\{0,\dots,23\}\times$平假日$w\in\{0,1\}$固定效果，確保組內識別。 \\
+  $D^{\text{cal}}_{c,s}, D^{\text{per}}_{p,s}, D^{\text{hol}}_{q,s}$ & $\{0,1\}$ & 6 種行事曆、4 時段$\{[0,6],[7,11],[12,16],[17,23]\}$與 3 項假期虛擬變數。 \\
+  $D^{\text{rain}}_s, \Delta T_s, H_s$ & $\{0,1\};[0,1);[0,1]$ & 降雨指標($R^{\text{mm}}_s>0$，mm)、$24^\circ\text{C}$中心氣溫偏離($^\circ\text{C}$)與相對濕度。 \\
+  $\mathbf{m}_s, \mathbf{V}^{\pm}, \mathbf{U}^{\pm}$ & $\mathbb{R}^8, \mathbb{R}^{8\times 2}, \mathbb{R}^{120\times 2}$ & 8 項宏觀衝擊、單邊正交共通因子（潮汐與降雨）與各站負荷量（960$\to$252 自由度）。 \\
+  $\hat{\lambda}^{(0),\pm}_{i,s},\, \hat{\lambda}^{\pm}_{i,s}$ & $\mathbb{R}_{>0}$（趟$/$時） & 2024 離線基準到達率與經線上貝氏濾波器修正後之 2025 因果預測到達率。 \\
+  $\hat{\theta}^{\text{net}}_{d-1},\, \hat{\theta}_{i,d-1}$ & $\mathbb{R}_{>0}$ & 前一日 $d-1$ 更新之全區與單站修正倍數，消除跨年 $-12.51\%$ 系統低估。 \\
+  $\tilde{Y}_{i,d},\, q_{i,d},\, \rho_{i,d}$ & 趟$/$日；$[0,1]$；$\{0.94,0.60\}$ & Huber 截斷($\pm 0.25$)有效計數、TDX 品質閘門權重與 CUSUM 記憶保留率。 \\
+  $d^{\text{bike}}_{ij},\, \ell_{z(i)}$ & $\text{m}$；$320 / 150\text{ m}$ & 開放街圖單車路網實際騎乘最短距離與校內外空間重力衰減尺度。 \\
+  $P^{\text{rain}}_t(i,j),\, P_t(i,j)$ & $[0,1]^{123\times 124}$ & 降雨修正後之基準轉移機率與經每日 Dirichlet + 4 輪阻尼 IPF 校正之轉移矩陣。 \\
+  $w_0(i,j),\, w_1(i,j)$ & $[0,1]$ & 依騎乘時長 $T_{ij}$（時）推算之當小時內與跨至下小時抵達比例。 \\
+  $\hat{\Lambda}^{\text{out}}_{j,t},\, \tilde{\mu}^{\text{L60}}_{j,t}$ & $\mathbb{R}_{\ge 0}$（趟$/$時） & 區外流入預測率與滿足完整 60 分鐘流量守恆之反事實還車抵達率。 \\
+  $\tilde{F}_{i,t}(x),\, \tilde{G}_{i,t}(x)$ & $\mathbb{R}_{\ge 0}$（趟$/$時） & 期初放 $x$ 輛車並納入 3 點 NB2 過度離散積分後之預期空站借車與滿站還車失敗次數。 \\
+  $w_R,\, w_D,\, U_{i,t}(x)$ & $w_D/w_R=1.4167$ & 空滿站不對稱繞道權重（$1+75/180$）與單站預期加權使用者損失函數。 \\
+  $N_{\text{emp}}(t),\, \mathbf{x}^*_t$ & $\mathbb{Z}_{\ge 0}$（輛） & 時段 $t$ 全區在場總車隊（均值 $1{,}242.8$ 輛）與等邊際貪婪配置全域最適解。 \\
+  $[\underline{\ell}_{i,t},\, \bar{\ell}_{i,t}]$ & $\subseteq\{0,\dots,C^{\text{eff}}_{i,t}\}$ & 以可達最高服務水準 $98\%$（$\beta^*=0.98$）界定之恆非空安全庫存區間。 \\
+  $\mathcal{L}_d,\, \mathrm{Regret}(\pi;w)$ & 加權趟$/$日 & 連續事件模擬之每日加權總損失與策略於情境 $w$ 相對最優策略之超額損失。 \\
+\end{longtable}
+}
+
+% ==============================================================================
+% 第二部分：所有表格、標題與導讀（表格置中於整頁；短表兩張合頁）
+% ==============================================================================
+
+% --- Table Page 1: 表 1 + 表 2（兩張短表合頁置中） ---
+\clearpage
+\vspace*{\fill}
+\begin{TableGuideBox}[表 1 導讀：2024--2025 年多源資料稽核與 TDX 採樣品質]
+\textbf{在看什麼}：彙整 123 站兩年原始快照、有效估計樣本與系統品質指標。\quad
+\textbf{關注數據}：2025 年 Q2--Q4 輪詢率由 $11.71$ 驟降至 $5.01$ 次$/$時（中位數 $2.0$），可用車柱低於公告容量比例由 $13.7\%$ 升至 $22.3\%$。\quad
+\textbf{實務意義}：直接說明為何必須用有效車柱 $C^{\text{eff}}_{i,s}$ 作為佇列邊界，並在線上濾波器設置 TDX 品質閘門防範採樣稀疏雜訊。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 1：2024 至 2025 年臺大 123 站多源資料稽核與 TDX 採樣品質彙整表}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrr}
+      \toprule
+      Audit Metric & 2024 (Train) & 2025 (OOS Test) & Combined \\
+      \midrule
+      \multicolumn{4}{l}{\textit{Panel A: Network Scope and Estimation Sample}} \\
+      Active Stations (Campus / Perimeter) & 120 (62 / 58) & 123 (63 / 60) & --- \\
+      Total Dock Capacity (docks) & 3{,}824 & 3{,}845 & --- \\
+      TDX Raw Snapshots & 11{,}195{,}715 & 6{,}549{,}366 & 17{,}745{,}081 \\
+      Valid Rental / Return Sample (station-hrs) & 767{,}217 / 928{,}643 & 764{,}531 / 1{,}016{,}537 & 1{,}531{,}748 / 1{,}945{,}180 \\
+      \midrule
+      \multicolumn{4}{l}{\textit{Panel B: Data Cleaning and TDX Polling Quality}} \\
+      Mean Polling Rate (snapshots/hr) & 11.71 & 9.64 / 5.01 & --- \\
+      Effective Docks $<$ Posted Capacity (\%) & 13.7 & 22.3 & --- \\
+      Flat Positive-Inventory Hours (\%) & 13.8 & 20.8 & --- \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+
+\vspace{1.6em}
+
+\begin{TableGuideBox}[表 2 導讀：學期平日三尖峰 123 站淨流量與空滿站截斷風險]
+\textbf{在看什麼}：321 個學期上課日早、午、晚三尖峰的校內外潮汐與空滿比例。\quad
+\textbf{關注數據}：09:00 校外空站達 $27.4\%$、校內淨流入 $+341.4$ 輛$/$時（滿站 $12.8\%$）；17:00 校內反轉淨流出 $-304.3$ 輛$/$時，91 站以空站為主。\quad
+\textbf{經濟意義}：證實臺大為極端單向潮汐市場，靜態放半滿必定同時浪費流出端運力與流入端空柱。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 2：學期平日（$N = 321$ 日）三尖峰時段 123 站淨流量與空滿站截斷風險彙整}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrrrr}
+      \toprule
+      \multirow{2}{*}{Peak Hour} & \multicolumn{2}{c}{Dominant Risk (Stn.)} & \multicolumn{2}{c}{Net Flow (trips/hr)} & \multicolumn{2}{c}{Campus 63 (\%)} & \multicolumn{2}{c}{Perimeter 60 (\%)} \\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+      & Empty & Full & Campus & Perimeter & Empty & Full & Empty & Full \\
+      \midrule
+      09:00 AM Peak & 79 & 44 & $+341.4$ & $-112.9$ & 14.9 & 12.8 & 27.4 & 2.6 \\
+      12:00 Midday Peak & 86 & 37 & $-43.7$ & $-6.3$ & 7.5 & 4.9 & 12.9 & 3.4 \\
+      17:00 PM Peak & 91 & 32 & $-304.3$ & $-68.4$ & 18.7 & 2.7 & 11.4 & 8.2 \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 2: 表 3 + 表 4（濾波器超參數 + OD 超參數，兩張短表合頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 3 導讀：線上自適應階層貝氏濾波器控制參數（2024 Q4 滾動驗證鎖定）]
+\textbf{在看什麼}：彙整線上濾波器三道防護的校準常數。\quad
+\textbf{關注數據}：Huber 截斷 $c_H=0.25$、常態記憶 $(0.92, 0.94)$ vs. 變點重置 $0.60$、品質閘門 $(0.4, 1.5)$ 次$/$時。\quad
+\textbf{實務意義}：所有參數嚴格鎖定於 2024 年第四季、零 2025 年洩漏，兼顧日常抗噪與趨勢轉折快速追趕。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 3：線上自適應階層貝氏濾波器控制參數與品質閘門設定}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llrl}
+      \toprule
+      Module & Symbol & Value & Operational Role \\
+      \midrule
+      Huber Clip / CUSUM Drift & $c_H,\ k_{\text{cu}}$ & $0.25,\ 0.35$ & Bounds daily glitches / min. drift for alarm \\
+      CUSUM Thresholds & $(h_{\text{net}},\, h_s)$ & $(3.0,\, 3.4)$ & Network-wide and station-level triggers \\
+      Normal / Reset Discounts & $(\rho_{\text{net}}, \rho_s) / \rho_{\text{fast}}$ & $(0.92, 0.94) / 0.60$ & High-memory smoothing vs. fast regime reset \\
+      Prior Strengths & $(c_{0,\text{net}},\, \tau_{0,s})$ & $(2.0,\, 250)$ & Shrinks low-volume \& cold-start multipliers \\
+      TDX Quality Gates & $(u_{\text{hard}}, u_{\text{full}});\ (h_{\min}, h_{\text{full}})$ & $(0.4, 1.5);\ (6, 16)$ & Polling (snap/hr) and valid-hours (hr/day) gates \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+
+\vspace{1.6em}
+
+\begin{TableGuideBox}[表 4 導讀：開放網絡時變 OD 馬可夫鏈離線校準參數與五情境 NB2 離散度]
+\textbf{在看什麼}：OD 轉移矩陣校準超參數與五種營運情境之 NB2 過度離散參數 $\alpha_r$。\quad
+\textbf{關注數據}：降雨出界彈性 $\delta_{\text{out,rain}}=-0.2005$；大雨情境 NB2 離散度達常態平日之 $4.7\times$（借）與 $6.8\times$（還）。\quad
+\textbf{經濟意義}：大雨大幅縮短騎距並放大抵達波動，佇列模型必須在極端情境保留更寬裕的預防性緩衝庫存。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 4：時變 OD 校準參數與五種營運情境 NB2 過度離散參數（2024 年鎖定）}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llrr}
+      \toprule
+      \multicolumn{4}{l}{\textit{Panel A: Time-Varying OD Hyperparameters (2024 Train)}} \\
+      \midrule
+      Component & Symbol & Calibrated Value & Operational Role \\
+      \midrule
+      Gravity Decay Scales & $(\ell_{\text{in}},\, \ell_{\text{out}})$ & $(320\text{ m},\, 150\text{ m})$ & Bike-network decay (campus / perimeter) \\
+      Rain Exit Elasticities & $(\delta_{\text{out,rain}},\, \delta_{\text{out,log1p}})$ & $(-0.2005,\, -0.0379)$ & Log-odds shift for exiting 123-station zone \\
+      Online Tracker / Priors & $\rho_{\text{od}};\ (\tau_{\text{dest}}, \tau_{\text{out}})$ & $0.85;\ (80, 60)$ & Daily forgetting and Dirichlet prior strengths \\
+      Dynamic IPF & $\kappa,\, \tau_{\text{ipf}}$ & $0.7,\, 5$ & Damping coefficient and prior (4 iterations) \\
+      \midrule
+      \multicolumn{4}{l}{\textit{Panel B: Five-Regime NB2 Overdispersion Parameters ($\alpha_r$, $s_{\text{nb2}}=0.5$)}} \\
+      \midrule
+      Operating Regime & Volatility Mechanism & Rent $\alpha^+_r$ & Return $\alpha^-_r$ \\
+      \midrule
+      Normal Weekday & Baseline semester weekday & 0.0415 & 0.0327 \\
+      Heavy Rain ($\ge 5\text{ mm/hr}$) & Acute weather volatility ($4.7\times / 6.8\times$) & 0.1966 & 0.2234 \\
+      Exam Week & Shifted study schedule & 0.0516 & 0.0414 \\
+      Tier-1 Mega Event & Venue demand surges ($1.9\times / 2.5\times$) & 0.0799 & 0.0802 \\
+      Cold-Start First 14d & New-station ramp-up ($2.8\times / 2.2\times$) & 0.1171 & 0.0725 \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 3: 表 5（低秩 Poisson QMLE 估計結果與 2025 診斷，單頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 5 導讀：低秩 Poisson QMLE 核心結構係數與 2025 年樣本外診斷]
+\textbf{在看什麼}：報告 2024 年離線估計之核心行為半彈性 $\exp(\hat{\beta})$ 與 2025 年全年樣本外擬合度。\quad
+\textbf{關注數據}：降雨使借還降 $-32.5\% / -30.3\%$；學期平日上午推升借車 $+54.0\%$、午間推升還車 $+59.3\%$；全年偏差僅 $-0.25\% / +0.33\%$；完全空站 ($E^+=0$) 需求由 $2.29$ 還原至 $5.36$ 趟$/$時。\quad
+\textbf{經濟意義}：係數符號完全符合校園短程通勤直覺，且截斷還原檢定全數通過無低估檢驗。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 5：低秩 Poisson QMLE 估計結果與 2025 年樣本外診斷檢定}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llrrrr}
+      \toprule
+      & & \multicolumn{2}{c}{(1) Rent $Y^+$} & \multicolumn{2}{c}{(2) Return $Y^-$} \\
+      \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+      Variable / Diagnostic & Description & Coef. $\hat{\beta}$ & $\exp(\hat{\beta})$ & Coef. $\hat{\beta}$ & $\exp(\hat{\beta})$ \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel A: Core Structural Estimates (2024 Full-Year Train)}} \\
+      $D^{\text{rain}}_s$ & Hourly rain indicator & $-0.3935$ & $0.675$ & $-0.3612$ & $0.697$ \\
+      $\Delta T_s$ & Super-Gaussian temp. deviation & $-0.2463$ & $0.782$ & $-0.2455$ & $0.782$ \\
+      $H_s$ & Relative humidity & $-0.6875$ & $0.503$ & $-0.5328$ & $0.587$ \\
+      $D^{\text{cny}}_s$ & Lunar New Year & $-1.3228$ & $0.266$ & $-1.5839$ & $0.205$ \\
+      $D^{\text{hol}}_s$ & National holiday & $-0.1977$ & $0.821$ & $-0.2223$ & $0.801$ \\
+      $D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{1,s}$ & Semester weekday AM & $+0.4320$ & $1.540$ & $+0.2176$ & $1.243$ \\
+      $D^{\text{cal}}_{\text{SemWD},s} D^{\text{per}}_{2,s}$ & Semester weekday midday & $+0.3924$ & $1.481$ & $+0.4653$ & $1.593$ \\
+      $D^{\text{cal}}_{\text{Open},s} D^{\text{per}}_{1,s}$ & Opening week AM & $+0.2810$ & $1.325$ & $+0.1601$ & $1.174$ \\
+      $D^{\text{cal}}_{\text{Exam},s} D^{\text{per}}_{2,s}$ & Exam week midday & $-0.1340$ & $0.875$ & $-0.1674$ & $0.846$ \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel B: 2025 Out-of-Sample Fit \& Uncensored Recovery (120 Common / 123 All)}} \\
+      Parameters ($K_{\text{off}}$ / Total $K$) & Offline backbone + online filter & \multicolumn{2}{r}{$282$ / $292$} & \multicolumn{2}{r}{$282$ / $292$} \\
+      OOS $wR^2$ / wRMSE & Weighted fit (rate scale) & \multicolumn{2}{r}{$0.6822$ / $0.22413$} & \multicolumn{2}{r}{$0.8787$ / $0.09723$} \\
+      OOS Total Volume Bias (\%) & Predicted vs. observed total & \multicolumn{2}{r}{$-0.25\%$} & \multicolumn{2}{r}{$+0.33\%$} \\
+      Zero-Exposure Pred. vs. Obs. & $E = 0$ hours (trips/hr) & \multicolumn{2}{r}{$5.36$ vs. $2.29$} & \multicolumn{2}{r}{$1.91$ vs. $0.16$} \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 4: 表 6（12 組需求模型比較，單頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 6 導讀：2025 年樣本外 12 組需求預測模型規格比較與 DM HAC 檢定]
+\textbf{在看什麼}：在同一套 2025 年資料上比較計量模型與機器學習（RF、GBDT、MLP）的樣本外誤差；正值 DM $z$ 代表對照組誤差顯著大於本基準模型。\quad
+\textbf{關注數據}：所有獨立 ML 與 OLS（產出 $12.92\% / 19.10\%$ 負值）均顯著劣於基準模型；靜態無濾波器亦顯著退化（DM $z=+5.90$）；高維雙圖拉普拉斯（$K=1{,}659$）反不如簡約低秩（$K=292$）。\quad
+\textbf{方法意義}：正確的乘法暴露結構與簡約低秩因子，比盲目堆疊機器學習複雜度更決定跨年外推精度。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 6：2025 年樣本外需求預測模型規格比較與 Diebold--Mariano HAC 檢定}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrrrrr}
+      \toprule
+      \multirow{2}{*}{Model Specification} & \multirow{2}{*}{$K$} & \multicolumn{4}{c}{Rent $Y^+$ ($N = 756{,}334$)} & \multicolumn{4}{c}{Return $Y^-$ ($N = 1{,}004{,}932$)} \\
+      \cmidrule(lr){3-6}\cmidrule(lr){7-10}
+      & & wRMSE & $wR^2$ & MSE & DM $z$ & wRMSE & $wR^2$ & MSE & DM $z$ \\
+      \midrule
+      \textbf{Low-Rank QMLE + Adaptive Filter} & \textbf{292} & \textbf{0.22413} & \textbf{0.6822} & \textbf{49.515} & --- & \textbf{0.09723} & \textbf{0.8787} & \textbf{28.308} & --- \\
+      Low-Rank QMLE + Residual RF & 316 & 0.22367 & 0.6835 & 49.092 & $-2.50^{*}$ & 0.09652 & 0.8805 & 27.837 & $-3.89^{***}$ \\
+      \midrule
+      Low-Rank QMLE (Static, No Filter) & 282 & 0.23404 & 0.6535 & 53.506 & $+5.90^{***}$ & 0.10172 & 0.8673 & 30.819 & $+5.90^{***}$ \\
+      Basic FE (No Filter) & 76 & 0.25699 & 0.5822 & 72.653 & $+7.99^{***}$ & 0.12306 & 0.8057 & 45.577 & $+8.89^{***}$ \\
+      Basic FE + Adaptive Filter & 86 & 0.22951 & 0.6668 & 54.258 & $+5.34^{***}$ & 0.10530 & 0.8578 & 33.713 & $+5.63^{***}$ \\
+      Dual-Graph Laplacian QMLE (C14) & 1{,}659 & 0.22829 & 0.6703 & 52.308 & --- & 0.09997 & 0.8718 & 30.028 & --- \\
+      \midrule
+      OLS + Adaptive Filter & --- & 0.23984 & 0.6361 & 62.337 & $+8.12^{***}$ & 0.11762 & 0.8225 & 42.275 & $+8.33^{***}$ \\
+      CART + Adaptive Filter & --- & 0.24428 & 0.6225 & 67.366 & $+13.60^{***}$ & 0.12038 & 0.8141 & 44.841 & $+14.79^{***}$ \\
+      Random Forest + Adaptive Filter & --- & 0.23886 & 0.6391 & 61.828 & $+13.76^{***}$ & 0.12078 & 0.8129 & 44.537 & $+13.15^{***}$ \\
+      PCA--Ridge + Adaptive Filter & --- & 0.22555 & 0.6782 & 50.830 & $+2.40^{*}$ & 0.09911 & 0.8740 & 29.395 & $+2.79^{**}$ \\
+      GBDT + Adaptive Filter & --- & 0.22621 & 0.6763 & 51.311 & $+2.78^{**}$ & 0.09997 & 0.8718 & 29.976 & $+3.71^{***}$ \\
+      MLP + Adaptive Filter & --- & 0.23057 & 0.6637 & 54.718 & $+8.91^{***}$ & 0.10120 & 0.8686 & 30.868 & $+5.63^{***}$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 5: 表 7（費率反轉與感測器污染壓力測試，單頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 7 導讀：費率政策反轉與感測器異常污染壓力測試]
+\textbf{在看什麼}：檢驗模擬「突然取消免費補貼」與「站點資料遭 0 倍漏報／3 倍暴衝污染」時線上濾波器的韌性。\quad
+\textbf{關注數據}：硬放顯式政策項在取消免費後產生 $-48.0\%$ 至 $-49.4\%$ 偏誤且逾 90 天不恢復，本模型僅需 8 至 9 天追回（偏差 $\pm 0.07\%$）；20 樞紐站 3 倍異常污染時，無閘門濾波器隔日偏差達 $+193.52\%$，本模型壓制在 $+10.35\%$。\quad
+\textbf{實務意義}：證實不硬塞政策虛擬變數、改用三道防護線上濾波器，才經得起真實營運衝擊與感測器異常。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 7：2025 年樣本外需求預測之費率政策反轉與感測器異常污染壓力測試}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrr}
+      \toprule
+      \multicolumn{5}{l}{\textit{Panel A: Acute Policy Reversal Stress Test (Rent $Y^+$)}} \\
+      \midrule
+      Model Specification & During wRMSE & Bias (\%) & 80\% Rec. (d) & 90\% Rec. (d) \\
+      \midrule
+      2025-07-01 Explicit Policy Ramp (Toggle to 0) & 0.24442 & $-48.03$ & $>90$ & $>90$ \\
+      2025-07-01 \textbf{Baseline + Adaptive Filter} & \textbf{0.18901} & $\mathbf{-0.07}$ & \textbf{9} & \textbf{11} \\
+      2025-09-15 Explicit Policy Ramp (Toggle to 0) & 0.26662 & $-49.39$ & $>90$ & $>90$ \\
+      2025-09-15 \textbf{Baseline + Adaptive Filter} & \textbf{0.20703} & $\mathbf{+0.07}$ & \textbf{8} & \textbf{19} \\
+      \midrule
+      \multicolumn{5}{l}{\textit{Panel B: Synthetic Telemetry Poisoning Stress Test (Rent $Y^+$; Volume Bias \%)}} \\
+      \midrule
+      \multirow{2}{*}{Scope \& Corruption Mode} & \multicolumn{2}{c}{Fast Filter (No Gate)} & \multicolumn{2}{c}{Baseline (Huber + Gate)} \\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+      & Next-Day (\%) & Next-7d (\%) & Next-Day (\%) & Next-7d (\%) \\
+      \midrule
+      Single Hub: Zero-Count ($0\times$) / Glitch ($3.0\times$) & $-49.79$ / $+108.02$ & $-13.47$ / $+27.95$ & $+0.64$ / $+3.21$ & $+0.47$ / $+2.44$ \\
+      20 Hubs: Zero-Count ($0\times$) / Glitch ($3.0\times$) & $-63.12$ / $+193.52$ & $-14.44$ / $+38.93$ & $+1.20$ / $+10.35$ & $+0.77$ / $+5.84$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 6: 表 8（OD 遞進消融檢驗，單頁置中） ---
+\clearpage
+\vspace*{\fill}
+\begin{TableGuideBox}[表 8 導讀：2025 年 913 萬筆旅次時變 OD 馬可夫鏈遞進消融檢驗]
+\textbf{在看什麼}：逐層疊加單車路網先驗、降雨偏移、區外流入、跨小時延遲權重、阻尼 IPF 與每日線上追蹤的邊際貢獻。\quad
+\textbf{關注數據}：未平滑經驗矩陣有 $8.88\%$ 零機率失誤；完整因果模型將零機率降至 $0.00\%$、目的地 NLL 降至 $3.5174$、還車 $wR^2$ 達 $0.8746$（DM $z=-10.13$）。\quad
+\textbf{方法意義}：證明四項元件缺一不可——單加平滑先驗未對齊邊界與延遲前還車 MSE 會暫升，接入區外流入與延遲權重後誤差立即大幅下降。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 8：2025 年樣本外時變 OD 馬可夫鏈遞進消融檢驗（$N = 9{,}136{,}259$ 旅次）}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrr}
+      \toprule
+      Model Specification & Dest. NLL & Zero-Prob. (\%) & Return wRMSE & Return MSE & Return $wR^2$ & DM $z$ \\
+      \midrule
+      Uniform Transition & 4.8203 & 0.00 & 0.22638 & 166.42 & 0.3366 & $+16.03^{***}$ \\
+      Euclidean Gravity ($\gamma = 0.637/\text{km}$) & 3.9216 & 0.00 & 0.14531 & 64.67 & 0.7267 & $+14.01^{***}$ \\
+      Unsmoothed Empirical Matrix & 4.1921 & 8.88 & 0.10796 & 34.62 & 0.8491 & $+12.69^{***}$ \\
+      192-Regime Static Baseline & 3.6776 & 0.53 & 0.10532 & 32.74 & 0.8564 & --- \\
+      \midrule
+      + Bike-Network Cold-Start Prior & 3.5308 & 0.00 & 0.10806 & 34.34 & 0.8488 & $+9.42^{***}$ \\
+      + Rain Log-Odds Shift & 3.5307 & 0.00 & 0.10811 & 34.38 & 0.8487 & $+9.81^{***}$ \\
+      + External Inflow $\hat{\Lambda}^{\text{out}}_{j,t}$ & 3.5307 & 0.00 & 0.10286 & 31.23 & 0.8630 & $-5.38^{***}$ \\
+      + Two-Speed Travel Kernel \& Dynamic IPF & 3.5204 & 0.00 & 0.09886 & 28.82 & 0.8735 & $-9.97^{***}$ \\
+      \textbf{+ Causal Online Tracker (Full Model)} & \textbf{3.5174} & \textbf{0.00} & \textbf{0.09844} & \textbf{28.56} & \textbf{0.8746} & $\mathbf{-10.13^{***}}$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 7: 表 9（OD 跨衝擊壓力測試與跨季漂移，單頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 9 導讀：時變 OD 模型跨衝擊壓力測試與四季結構漂移檢驗]
+\textbf{在看什麼}：在大雨、考試週、大型活動、3 座冷啟動新站及 2025 年 Q1--Q4 上對照「靜態歷史表」與「完整因果模型」。\quad
+\textbf{關注數據}：大雨校外流入高估由 $+166.66\%$ 壓至 $-12.66\%$（出界誤差 $+3.94\to +0.52$ pp）；3 新站出站偏差由 $-66.59\%$ 收斂至 $+0.11\%$；靜態基線 Q4 還車 MSE 膨脹至 $42.42$，本模型守在 $34.89$。\quad
+\textbf{經濟意義}：反映雨天騎乘距離成本上升與跨學期課表動線漂移，動態追蹤是維持精準去向預測的關鍵。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 9：2025 年樣本外時變 OD 模型跨衝擊壓力測試與跨季結構漂移檢驗}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrrrr}
+      \toprule
+      \multicolumn{9}{l}{\textit{Panel A: Multi-Shock and Cold-Start Stress Regimes (2025 OOS)}} \\
+      \midrule
+      \multirow{2}{*}{Stress Regime (Trips)} & \multicolumn{4}{c}{192-Regime Static Baseline} & \multicolumn{4}{c}{Full Causal Model} \\
+      \cmidrule(lr){2-5}\cmidrule(lr){6-9}
+      & Dest. NLL & wRMSE & Ret. Bias (\%) & Inflow (\%) & Dest. NLL & wRMSE & Ret. Bias (\%) & Inflow (\%) \\
+      \midrule
+      Heavy Rain ($\ge 5\text{ mm/hr}$; $38{,}311$) & 3.9399 & 0.09905 & $+24.50$ & $+166.66$ & \textbf{3.7744} & \textbf{0.09339} & $\mathbf{-3.78}$ & $\mathbf{-12.66}$ \\
+      Exam Weeks ($515{,}770$) & 3.7031 & 0.11317 & $-9.65$ & $-10.26$ & \textbf{3.5667} & \textbf{0.10459} & $\mathbf{-8.85}$ & $\mathbf{-4.74}$ \\
+      Tier-1 Mega Events ($396{,}576$) & 3.6101 & 0.10431 & $-13.95$ & $-22.77$ & \textbf{3.4139} & \textbf{0.09699} & $\mathbf{-8.15}$ & $\mathbf{-1.60}$ \\
+      Cold-Start 3 Stn. Outbound ($92{,}394$) & 3.6430 & 0.11904 & $-66.59$ & $+57.90$ & \textbf{3.6120} & \textbf{0.07698} & $\mathbf{+0.11}$ & $\mathbf{+2.47}$ \\
+      \midrule
+      \multicolumn{9}{l}{\textit{Panel B: 2025 Quarterly Structural Drift Across All 123 Stations}} \\
+      \midrule
+      \multirow{2}{*}{Quarter (Trips)} & \multicolumn{4}{c}{192-Regime Static Baseline} & \multicolumn{4}{c}{Full Causal Model} \\
+      \cmidrule(lr){2-5}\cmidrule(lr){6-9}
+      & Dest. NLL & Out Err. (pp) & wRMSE & Ret. MSE & Dest. NLL & Out Err. (pp) & wRMSE & Ret. MSE \\
+      \midrule
+      2025 Q1 ($1{,}912{,}064$) & 3.5725 & $-0.94$ & 0.08607 & 23.00 & \textbf{3.4462} & $\mathbf{-0.18}$ & \textbf{0.08382} & \textbf{21.96} \\
+      2025 Q2 ($2{,}314{,}079$) & 3.6275 & $-0.10$ & 0.10083 & 31.16 & \textbf{3.5001} & $\mathbf{-0.05}$ & \textbf{0.09374} & \textbf{27.00} \\
+      2025 Q3 ($2{,}391{,}040$) & 3.7371 & $+0.87$ & 0.11059 & 34.14 & \textbf{3.5536} & $\mathbf{+0.13}$ & \textbf{0.10412} & \textbf{30.21} \\
+      2025 Q4 ($2{,}519{,}076$) & 3.7470 & $-0.03$ & 0.12039 & 42.42 & \textbf{3.5529} & $\mathbf{-0.13}$ & \textbf{0.10979} & \textbf{34.89} \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 8: 表 10（佇列配置策略實證比較，單頁置中） ---
+\clearpage
+\vspace*{\fill}
+\begin{TableGuideBox}[表 10 導讀：2025 年樣本外佇列配置策略實證比較（全年、觸發時段與三小時連段）]
+\textbf{在看什麼}：比較現況、半滿、確定性淨流量、安全區間與流量守恆貪婪配置在不同時段尺度下的表現。\quad
+\textbf{關注數據}：等車隊貪婪配置在 07/12/16 觸發時段降損 $-35.72\%$（服務水準升至 $95.93\%$）；確定性淨流量單期反惡化 $+15.24\%$；半滿規則於早晚 3 小時單向潮汐反惡化 $+20.35\%$ 與 $+3.04\%$。\quad
+\textbf{經濟意義}：直接打破「缺多少補多少」與「每站放一半」兩大實務迷思。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 10：2025 年樣本外佇列配置策略實證比較}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrr}
+      \toprule
+      Policy Specification & Lost Trips & $\Delta$ vs. SQ (\%) & Service Level (\%) & 0-Fail Rate (\%) & DM $z$ \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel A: Full-Year Normal Operations ($N = 1{,}021{,}072$; trips/station-hr)}} \\
+      Status Quo $I^{\text{start}}_{i,t}$ & 1.3021 & --- & 92.42 & 59.35 & --- \\
+      Half-Full $\lfloor C^{\text{eff}}_{i,t}/2 \rfloor$ & 0.7737 & $-40.58$ & 95.49 & 87.02 & $-24.05^{***}$ \\
+      Deterministic Net-Flow & 1.3237 & $+1.65$ & 92.29 & 50.07 & $+0.56$ \\
+      Minimax SL Interval ($\beta^*=0.98$) & 0.6623 & $-49.14$ & 96.14 & 82.46 & $-28.51^{***}$ \\
+      \textbf{Flow-Conserving Coupled (Baseline)} & \textbf{0.5825} & $\mathbf{-55.27}$ & \textbf{96.61} & \textbf{84.36} & $\mathbf{-27.02^{***}}$ \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel B: Dispatch Trigger Hours 07:00, 12:00, 16:00 ($N = 128{,}615$; $N_{\text{emp}} = 1{,}242.8$)}} \\
+      Status Quo $I^{\text{start}}_{i,t}$ & 1.6613 & --- & 93.66 & 60.00 & --- \\
+      Deterministic Net-Flow & 1.9144 & $+15.24$ & 92.70 & 41.81 & $+3.54^{***}$ \\
+      \textbf{Flow-Conserving Greedy ($N_{\text{emp}}$)} & \textbf{1.0687} & $\mathbf{-35.72}$ & \textbf{95.93} & \textbf{74.74} & $\mathbf{-25.55^{***}}$ \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel C \& D: 3-Hour AM (07--10) and PM (16--19) Peak Blocks (cumulative trips/station-3hr)}} \\
+      AM 3h: Status Quo / Half-Full / \textbf{Coupled} & 7.523 / 9.054 / \textbf{5.453} & --- / $+20.35$ / $\mathbf{-27.52}$ & 87.21 / 84.61 / \textbf{90.73} & --- & $+19.59$ / $\mathbf{-26.89}$ \\
+      PM 3h: Status Quo / Half-Full / \textbf{Coupled} & 11.640 / 11.994 / \textbf{9.159} & --- / $+3.04$ / $\mathbf{-21.31}$ & 88.72 / 88.38 / \textbf{91.13} & --- & $+4.29$ / $\mathbf{-23.81}$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 9: 表 11（佇列五情境、預測雜訊與權重敏感度，單頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 11 導讀：佇列配置之五情境異質性、預測誤差壓力測試與權重比敏感度]
+\textbf{在看什麼}：檢驗本佇列配置在五種極端情境、預測偏誤高達 $\pm 40\%$ 與繞道權重比 $w_D/w_R \in [0.5, 3.0]$ 下的穩健性。\quad
+\textbf{關注數據}：五情境服務水準全數達 $96.67\%$ 至 $99.09\%$；對稱誤差 $\pm 40\%$ 下退化僅 $+0.23\%$ 至 $+4.73\%$；權重比由 $0.5$ 掃至 $3.0$ 總流失平緩落於 $0.693$ 至 $0.598$ 趟。\quad
+\textbf{方法意義}：確認主要結論不依賴 $w_D/w_R=1.4167$ 的單點假設，且須防範借還反向誤判（故線上濾波器至關重要）。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 11：2025 年樣本外五情境異質性、預測誤差壓力測試與權重比敏感度檢驗}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrr}
+      \toprule
+      \multicolumn{7}{l}{\textit{Panel A: Five-Regime Heterogeneity (Lost Trips in trips/station-hr)}} \\
+      \midrule
+      Regime ($N$) & Status Quo & Det. Net-Flow & Minimax SL & Markov-Coupled & SL (\%) & DM $z$ \\
+      \midrule
+      Sunny Sem. Weekday ($365{,}244$) & 1.9467 & 1.5902 & 1.0704 & \textbf{0.7701} & 96.67 & $-27.58^{***}$ \\
+      Heavy Rain $\ge 5\text{ mm}$ ($11{,}705$) & 0.4082 & 0.7398 & 0.1284 & \textbf{0.1021} & 98.50 & $-7.67^{***}$ \\
+      Exam Week ($53{,}292$) & 1.4335 & 1.5174 & 0.7099 & \textbf{0.5596} & 96.93 & $-6.83^{***}$ \\
+      Tier-1 Mega Event ($57{,}675$) & 0.8605 & 1.2214 & 0.3849 & \textbf{0.3094} & 97.71 & $-12.87^{***}$ \\
+      Cold-Start First 14d ($926$) & 0.5396 & 0.7966 & 0.1821 & \textbf{0.0953} & 99.09 & $-3.01^{**}$ \\
+      \midrule
+      \multicolumn{7}{l}{\textit{Panel B: Forecast-Error Stress Tests ($N = 76{,}773$ Peak Station-Hours)}} \\
+      \midrule
+      Noise Perturbation & Det. Net-Flow & Minimax SL & Markov-Coupled & Coupled $\Delta$ (\%) & Minimax $\Delta$ (\%) & Coupled SL (\%) \\
+      \midrule
+      Clean ($0\%$) / Sym. $\pm 40\%$ & 2.13 / 1.95--2.70 & 1.32 / 1.19--1.49 & \textbf{1.03 / 1.05--1.08} & $+1.19\sim+4.73$ & $-10.1\sim+12.6$ & 96.19--96.36 \\
+      Asym. Rent $-20\%$ / Ret $+40\%$ & 3.6349 & \textbf{1.5128} & 1.7965 & $+73.78$ & $+14.70$ & 93.68 \\
+      \midrule
+      \multicolumn{7}{l}{\textit{Panel C: Penalty-Ratio Sensitivity $w_D / w_R$ ($N = 1{,}021{,}072$ Station-Hours)}} \\
+      \midrule
+      Penalty Ratio $w_D / w_R$ & Lost Rent & Lost Return & Total Lost & Empty Hit (\%) & Full Hit (\%) & SL (\%) \\
+      \midrule
+      $0.50$ / $1.00$ / $1.50$ / $3.00$ & 0.17--0.26 & 0.52--0.34 & 0.693--0.598 & 4.15--6.62 & 16.62--10.45 & 95.96--96.52 \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 10: 表 12（2025 真實資料自然實驗，單頁置中） ---
+\clearpage
+\vspace*{\fill}
+\begin{TableGuideBox}[表 12 導讀：2025 年真實資料三項非循環自然實驗與雙邊未截斷檢驗]
+\textbf{在看什麼}：完全不依賴模擬器，直接拿 2025 年真實卡車補車、同格富缺車配對與原始停滯軌跡檢驗暴露假設。\quad
+\textbf{關注數據}：卡車補車次小時（實測 $34.47$ 趟）下傳統谷底高估 $+32.44\%$；同格富車日多釋放 $+5.73$ 趟（$1.45\times$）；$b_{i,s}=1$ 停滯均值 $19.04$ 分鐘為歸零時段 $3.96$ 分鐘之 $4.81\times$。\quad
+\textbf{實務意義}：獨立證實缺車截斷與隱藏壞車停滯皆為真實物理現象，同時驗證傳統單小時事後谷底確有向上高估偏誤。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 12：2025 年真實資料非循環自然實驗、暴露假設比較與佇列策略檢驗結果}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrr}
+      \toprule
+      \multicolumn{6}{l}{\textit{Panel A: Natural Experiments in Raw 2025 Data}} \\
+      \midrule
+      Experiment \& Specification & Obs. $N$ & Benchmark & Comparison & Bias / Diff. & Ratio / DM $z$ \\
+      \midrule
+      Exp. 1 Truck Drop ($E^{\text{const}}$ / $E^{\text{empty}}$ / $E^{\text{trough}}$) & 7{,}528 & 34.47 & 31.52 / 36.45 / 45.65 & $-8.56\%$ / $+5.75\%$ / $+32.44\%$ & --- \\
+      Exp. 2 Matched Rich vs. Starved (trips/hr) & 53{,}227 & 12.76 & 18.49 & $+5.73$ & $1.45\times$ \\
+      Exp. 2 Rich-Day MSE ($E^{\text{const}}$ vs. $E^{\text{empty}}$) & 22{,}736 & 90.51 & 86.66 & $-0.29\%$ & $-3.80^{***}$ \\
+      Exp. 3 Raw TDX Dwell at $I=1$ (min.) & 378{,}143 & 3.96 & 19.04 & $+15.08$ & $4.81\times$ \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel B: Two-Sided Uncensored Peak Exposure Comparison ($N = 15{,}845$; $b_{i,s}\ge 5$, Full $=0$)}} \\
+      \midrule
+      Exposure Specification & Obs. $N$ & Lost (/hr) & $\Delta$ vs. Base (\%) & Service Level (\%) & DM $z$ \\
+      \midrule
+      No Correction $E^{+,\text{const}}$ / \textbf{Separated $(E^{+,\text{empty}}, E^{-,\text{const}})$} & 15{,}845 & 1.3990 / \textbf{1.3715} & --- / $\mathbf{-1.97}$ & 96.16 / \textbf{96.24} & $\mathbf{-5.50^{***}}$ \\
+      Two-Sided Empty / 72h Floor / Trough-1H & 15{,}845 & 1.4324 / 1.4329 / 1.5248 & $+2.38$ / $+2.42$ / $+8.99$ & 96.07 / 96.07 / 95.81 & $+3.64\sim+4.71^{***}$ \\
+      \midrule
+      \multicolumn{6}{l}{\textit{Panel C: Non-Circular Real-Slice Queue Verification (Unconstrained Flow-Conserving Coupled vs. SQ)}} \\
+      \midrule
+      Matched Rich Peak ($22{,}736$) / Truck Next-Hr ($7{,}933$) & 61\% / 72\% & 1.7772 / 3.0894 & $\mathbf{-27.75}$ / $\mathbf{-44.14}$ & 95.34 / 94.41 & $-17.87$ / $-15.18^{***}$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 11: 表 13（階段 A 跨方程流量守恆檢定，單頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 13 導讀：階段 A 跨方程下游還車流量守恆過度識別檢定]
+\textbf{在看什麼}：於 2025 年全年 $917{,}846$ 筆未滿站還車上，檢驗上游各暴露規格經 OD 推進至下游是否吻合實測還車量。\quad
+\textbf{關注數據}：EXP-Empty 偏差僅 $+0.05\%$（精確守恆），傳統單小時谷底 EXP-Trough-1H 則出現 $-7.09\%$ 顯著守恆違背（DM $z=+5.75$），且在高開放尖峰大舉高估 $+57.97\%$。\quad
+\textbf{方法意義}：從真實物理守恆排除傳統單小時事後谷底，確立設計「嚴格因果事件流谷底法」的必要性。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 13：階段 A 2025 年真實資料跨方程下游還車流量守恆過度識別檢定}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llrrrrr}
+      \toprule
+      Slice \& OD Matrix & Exposure Regime & Obs. $N$ & Pred. Mean & Bias (\%) & MSE & DM $z$ \\
+      \midrule
+      \multicolumn{7}{l}{\textit{Panel A: Model-Consistent Full-Year Flow Conservation ($U_{0\text{b}}$, Obs. Mean $= 5.916$)}} \\
+      OD9 (Causal Online) & CONST-60 ($E^{+,\text{const}}$) & 917{,}846 & 5.916 & $-0.00$ & 16.72 & --- \\
+      & \textbf{EXP-Empty ($E^{+,\text{empty}}$)} & 917{,}846 & \textbf{5.919} & $\mathbf{+0.05}$ & \textbf{17.27} & $+4.27^{***}$ \\
+      & EXP-72h ($E^{+,\text{72h}}$) & 917{,}846 & 5.920 & $+0.06$ & 17.29 & $+4.16^{***}$ \\
+      & EXP-Trough-1H ($E^{+,\text{trough}}$) & 917{,}846 & 5.497 & $-7.09$ & 21.00 & $+5.75^{***}$ \\
+      \cmidrule(lr){2-7}
+      OD6 (Static 2024) & CONST-60 / \textbf{EXP-Empty} / EXP-Trough-1H & 917{,}846 & 5.973 / \textbf{5.976} / 5.550 & $+0.96$ / $\mathbf{+1.01}$ / $-6.19$ & 19.11 / \textbf{19.60} / 23.13 & $+4.21$ / $+5.90^{***}$ \\
+      \midrule
+      \multicolumn{7}{l}{\textit{Panel B: Strictest Open-Mass Peak Check ($U_{0\text{a}}$, $\theta_{\text{open}} = 0.99$; Obs. Mean $= 5.355$)}} \\
+      OD9 (Causal Online) & CONST-60 / \textbf{EXP-Empty} / EXP-Trough-1H & 6{,}045 & 6.509 / \textbf{6.610} / 8.459 & $+21.57$ / $\mathbf{+23.45}$ / $+57.97$ & 29.06 / \textbf{34.44} / 74.12 & $+0.94$ / $+2.64^{**}$ \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 12: 表 14（階段 B 兩年度盲測數位分身，單頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 14 導讀：階段 B 兩年度連續事件時間盲測數位分身（五暴露估計量對決）]
+\textbf{在看什麼}：在已知真實潛在需求真值的秒級模擬環境中盲測五種暴露校正的還原誤差與受控調度損失。\quad
+\textbf{關注數據}：無壞車時 EXP-Trough-1H 誤刪 $22.73\%$ 暴露，EXP-Trough-Op 僅 $2.80\%$；高壞車率（$1.5\%$）下 EXP-Trough-Op 取得全場最低 wRMSE $4.65$（勝過 EXP-Empty 之 $7.25$，DM $z=-11.23$）。\quad
+\textbf{實務意義}：證實嚴格因果事件流谷底法成功消除事後誤刪偏誤，同時保住高壞車環境下的精準偵測能力。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 14：階段 B 兩年度連續事件時間盲測數位分身之需求還原精度與受控調度表現}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llrrrrrrrr}
+      \toprule
+      \multirow{2}{*}{Broken Rate} & \multirow{2}{*}{Exposure Model} & \multicolumn{4}{c}{Year-2 Full Recovery ($N = 1{,}036{,}152$)} & \multicolumn{4}{c}{Year-2 Controlled Showdown ($30\text{d}\times 20$)} \\
+      \cmidrule(lr){3-6}\cmidrule(lr){7-10}
+      & & Exp. (min) & Bias (\%) & wRMSE & DM $z$ & Loss ($\mathcal{L}_d$) & $\Delta$ (\%) & Paired $t$ & SL (1st / Comp.) \\
+      \midrule
+      $0.5\%$ / trip & CONST-60 & 60.00 & $-16.53$ & 9.16 & --- & 12{,}237.9 & --- & --- & 82.43 / 92.48 \\
+      \textit{(Baseline)} & \textbf{EXP-Empty} & 46.60 & $\mathbf{+5.65}$ & \textbf{5.13} & $\mathbf{-24.66^{***}}$ & \textbf{12{,}209.4} & $\mathbf{-0.23}$ & $-2.04$ & \textbf{82.67 / 92.80} \\
+      & \textbf{EXP-Trough-Op} & \textbf{44.48} & $+14.58$ & 5.82 & $-15.11^{***}$ & 12{,}266.4 & $+0.23$ & $+1.72$ & 82.64 / 92.81 \\
+      & EXP-Trough-1H & 35.10 & $+23.16$ & 5.87 & $-9.15^{***}$ & 12{,}269.0 & $+0.25$ & $+1.63$ & 82.55 / 92.74 \\
+      & Oracle-True-Exp / Lam & 45.43 / --- & $+15.43$ / 0 & 6.02 / 0 & $-14.14^{***}$ & 12{,}266 / 12{,}193 & $+0.23$ / $-0.37$ & $+1.68$ / $-3.44^{**}$ & 82.86 / 92.89 \\
+      \midrule
+      $1.5\%$ / trip & CONST-60 & 60.00 & $-17.79$ & 9.48 & --- & 12{,}245.4 & --- & --- & 82.60 / 91.86 \\
+      \textit{(High Broken)} & \textbf{EXP-Empty} & 48.87 & $-4.16$ & 7.25 & $-27.28^{***}$ & \textbf{12{,}159.9} & $\mathbf{-0.70}$ & $\mathbf{-11.07^{***}}$ & \textbf{82.85 / 92.15} \\
+      & \textbf{EXP-Trough-Op} & \textbf{45.51} & $\mathbf{+8.82}$ & \textbf{4.65} & $\mathbf{-22.95^{***}}$ & 12{,}244.5 & $-0.01$ & $-0.06$ & 82.82 / 92.23 \\
+      & EXP-Trough-1H & 35.52 & $+17.49$ & 4.77 & $-19.14^{***}$ & 12{,}242.1 & $-0.03$ & $-0.20$ & 82.72 / 92.14 \\
+      \midrule
+      $0.0\%$ / trip & CONST-60 / EXP-Empty & 60.00 / 44.98 & $-15.53$ / $+19.83$ & 9.04 / 7.07 & $+4.43^{***}$ & 12{,}149 / 12{,}204 & --- / $+0.46$ & $+3.46^{**}$ & 82.29 / 93.29 \\
+      \textit{(No Broken)} & \textbf{EXP-Trough-Op} / 1H & \textbf{43.72} / 34.75 & $+20.31$ / $+29.19$ & 7.34 / 7.91 & $+7.90$ / $+15.50$ & 12{,}206 / 12{,}214 & $+0.47$ / $+0.53$ & $+3.58^{**}$ & 82.28 / 93.28 \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 13: 表 15（階段 C 八策略五情境矩陣，單頁置中） ---
+\clearpage
+\vspace*{\fill}
+\begin{TableGuideBox}[表 15 導讀：階段 C 八組調度策略於五組非循環情境之損失與最大超額損失矩陣]
+\textbf{在看什麼}：於 48,000 次模擬中，在五種由簡入繁的營運情境下比拚八套策略。\quad
+\textbf{關注數據}：P2 半滿規則在全部五情境均顯著惡化（$+0.98\%$ 至 $+5.46\%$）；所有 NB2 佇列策略穩定降損 $-6.20\%$ 至 $-9.67\%$；三套 P6 在全部五情境呈現嚴格順序 $\text{P6-Empty} < \text{P6-TroughOp} < \text{P6-Trough1H}$。\quad
+\textbf{營運意義}：在每日僅調度三次（間隔 4 至 5 小時）下，單小時規劃視窗會出現視窗錯位，引出表 16 的安全區間觸發檢驗。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 15：階段 C 八組調度策略於五組非循環反事實情境之每日損失與最大超額損失矩陣}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrrrr}
+      \toprule
+      \multirow{2}{*}{Policy ($\pi$)} & \multicolumn{5}{c}{Mean Daily Weighted User Loss $\mathcal{L}(\pi; w)$ ($\Delta$ vs. P1 \%)} & \multicolumn{2}{c}{Max Excess Loss} & \multirow{2}{*}{$\mathcal{W}_3$ SL (1st / Comp.)} \\
+      \cmidrule(lr){2-6}\cmidrule(lr){7-8}
+      & $\mathcal{W}_0$ Replay & $\mathcal{W}_1$ Smooth & $\mathcal{W}_2$ Broken & $\mathcal{W}_3$ Bell$\times$Brk & $\mathcal{W}_4$ Shock & $\mathcal{W}_1$--$\mathcal{W}_4$ & All 5 & \\
+      \midrule
+      P1 Status Quo & 7{,}604.2 & 15{,}020.6 & 15{,}259.1 & 15{,}152.3 & 10{,}226.8 & 1{,}075.4 (7.71\%) & 1{,}075.4 & 78.17 / 88.99 \\
+      P2 Half-Full & 8{,}019.7 ($+5.5\%$) & 15{,}167.2 ($+1.0\%$) & 15{,}429.4 ($+1.1\%$) & 15{,}318.2 ($+1.1\%$) & 10{,}334.4 ($+1.1\%$) & 1{,}245.0 (8.78\%) & 1{,}245.0 & 77.86 / 88.62 \\
+      P3 Det. Net-Flow & 7{,}190.5 ($-5.4\%$) & 14{,}112.1 ($-6.1\%$) & 14{,}345.3 ($-6.0\%$) & 14{,}329.7 ($-5.4\%$) & 9{,}437.5 ($-7.7\%$) & 212.7 (1.51\%) & 322.0 & 79.63 / 89.91 \\
+      P4 Indep. Minimax & 7{,}040.6 ($-7.4\%$) & \textbf{13{,}945.3} & \textbf{14{,}184.4} & 14{,}158.2 ($-6.6\%$) & 9{,}304.0 ($-9.0\%$) & 60.7 (0.66\%) & 172.1 & 79.81 / 89.97 \\
+      \textbf{P5 Uncoupled Ctrl.} & \textbf{6{,}868.5} & 13{,}957.0 & 14{,}189.9 & \textbf{14{,}117.0} & \textbf{9{,}243.2} & \textbf{11.7 (0.08\%)} & \textbf{11.7} & \textbf{80.01 / 90.08} \\
+      \textbf{P6-Empty Coupled} & 7{,}051.8 ($-7.3\%$) & 13{,}946.5 ($-7.2\%$) & 14{,}186.0 ($-7.0\%$) & 14{,}179.4 ($-6.4\%$) & 9{,}300.9 ($-9.1\%$) & 62.4 (0.44\%) & 183.4 & 79.81 / 89.98 \\
+      \textbf{P6-TroughOp Coupled} & 7{,}067.1 ($-7.1\%$) & 13{,}949.2 ($-7.1\%$) & 14{,}188.2 ($-7.0\%$) & 14{,}183.9 ($-6.4\%$) & 9{,}307.6 ($-9.0\%$) & 66.9 (0.47\%) & 198.6 & 79.80 / 89.98 \\
+      P6-Trough1H Coupled & 7{,}080.2 ($-6.9\%$) & 13{,}957.8 ($-7.1\%$) & 14{,}199.0 ($-7.0\%$) & 14{,}213.5 ($-6.2\%$) & 9{,}335.0 ($-8.7\%$) & 96.5 (0.68\%) & 211.7 & 79.61 / 89.84 \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 14: 表 16（階段 D 調度頻率效率前緣與跨站外溢消融，單頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 16 導讀：階段 D 調度頻率效率前緣、安全區間觸發與跨站外溢消融]
+\textbf{在看什麼}：比較三尖峰、2 小時滾動、1 小時滾動與安全區間觸發的損失與每日搬運量，並消融 $300\text{ m}$ 步行外溢。\quad
+\textbf{關注數據}：安全區間觸發下 \textbf{P6-TroughOp} 奪全場最低損失 $7{,}948.2$（較三尖峰現況大降 $-48.92\%$、行程完成率 $93.19\%$），且比 1 小時固定派車少搬運 $-20.40\%$ 車輛；視窗對齊後 P6-Empty 與 P6-TroughOp 全數勝過 P5。\quad
+\textbf{經濟意義}：證明安全區間觸發位在 Pareto 效率前緣，兼顧最低使用者損失與低實體搬運成本。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 16：階段 D 主情境 $\mathcal{W}_3$ 之調度頻率效率前緣、安全區間觸發與跨站外溢消融}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{llrrrrrr}
+      \toprule
+      Setting & Policy & Loss ($\mathcal{L}_d$) & $\Delta$ vs. Ref. (\%) & Paired $t$ & SL (1st / Comp.) & Bikes Moved & vs. 1h (\%) \\
+      \midrule
+      \multicolumn{8}{l}{\textit{Panel A: Operator Rebalancing Cadence and Safe-Interval Trigger (W3)}} \\
+      3-Peak (07/12/16) & P1 / P2 Half-Full & 15{,}559.1 / 15{,}733.8 & --- / $+1.12$ & $+2.83^{*}$ & 77.82 / 88.62 & 1{,}755.5 / 2{,}211.2 & $-64.9$ \\
+      & P5 / P6-Empty / P6-TroughOp & 14{,}587.9 / 14{,}643.7 / 14{,}650.4 & $-6.24$ / $-5.88$ / $-5.84$ & $-10.2\sim-12.1^{***}$ & 79.49 / 89.71 & 2{,}222--2{,}412 & $-65.3$ \\
+      \cmidrule(lr){2-8}
+      2h-Rolling & P1 / P5 / \textbf{P6-Empty} / \textbf{P6-TroughOp} & 12{,}849.6 / 10{,}181.1 / \textbf{10{,}071.3} / 10{,}079.7 & --- / $-20.77$ / $\mathbf{-21.62}$ / $-21.56$ & $-9.50^{***}$ & 84.58 / 92.35 & 4{,}480--4{,}960 & $-28.8$ \\
+      \cmidrule(lr){2-8}
+      Safe-Interval & P4 Indep. / P5 Uncoupled & 8{,}212.5 / 8{,}239.0 & $-47.22$ / $-47.05$ & $-7.69^{***}$ & 86.27 / 92.85 & 5{,}242.5 / 4{,}958.0 & $-23.20$ \\
+      \textit{(Ref: 3-Peak P1)} & \textbf{P6-TroughOp Coupled} & \textbf{7{,}948.2} & $\mathbf{-48.92}$ & $\mathbf{-7.81^{***}}$ & \textbf{86.65 / 93.19} & \textbf{5{,}535.5} & $\mathbf{-20.40}$ \\
+      & \textbf{P6-Empty} / P6-Trough1H & 7{,}967.4 / 7{,}964.9 & $-48.79$ / $-48.81$ & $-7.80^{***}$ & 86.62 / 93.16 & 5{,}480.2 / 5{,}747.2 & $-20.68$ / $-18.30$ \\
+      \cmidrule(lr){2-8}
+      1h-Rolling & P1 / P5 / \textbf{P6-Empty} / \textbf{P6-TroughOp} & 11{,}279.7 / 7{,}573.6 / \textbf{7{,}424.1} / 7{,}429.4 & --- / $-32.86$ / $\mathbf{-34.18}$ / $-34.14$ & $-9.29^{***}$ & 88.01 / 94.08 & 6{,}455--6{,}954 & 0.00 \\
+      \midrule
+      \multicolumn{8}{l}{\textit{Panel B: App-Visible 300m Walking Spillover Ablation (3-Peak in W3)}} \\
+      With Spillover & P1 / P6-Empty / P6-TroughOp & 15{,}554.3 / 14{,}645.3 / 14{,}650.2 & --- / $-5.84$ / $-5.81$ & $-9.98^{***}$ & 79.53 / 89.75 & 2{,}396--2{,}410 & --- \\
+      No Spillover & P1 / P2 / P6-Empty / P6-TroughOp & 10{,}870.9 / 10{,}964.5 / 10{,}362.0 / 10{,}368.3 & $+0.86$ / $-4.68$ / $-4.62$ & $-9.91^{***}$ & 82.97 / 82.97 & 1{,}957--1{,}972 & --- \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% --- Table Page 15: 表 17（階段 D 車隊規模與參數敏感度，單頁置中） ---
+\vspace*{\fill}
+\begin{TableGuideBox}[表 17 導讀：階段 D 車隊規模 U 型轉折點（30\%--70\%）與壞車率、權重敏感度]
+\textbf{在看什麼}：掃描全區車隊佔柱容比例，以及將壞車率放大 3 倍、繞道權重比改為 $1.0$ 至 $2.0$ 時的策略穩健性。\quad
+\textbf{關注數據}：車隊 $40\%$--$50\%$ 達全域最優（$14{,}611.3$，$-10.03\%$）；盲目增至 $70\%$ 時滿站溢流 $6{,}767.7$ 趟暴增至空站流失 $2{,}839.6$ 趟之 $2.38\times$，總損失反彈至 $21{,}086.1$；跨壞車率與權重比降幅始終穩居 $-5.6\%$ 至 $-6.4\%$。\quad
+\textbf{經濟意義}：具體量化雙邊擁擠外部性——優先擴充車柱比盲目增車更具社會福利效益。
+\end{TableGuideBox}
+\begin{center}
+  \textbf{表 17：階段 D 主情境 $\mathcal{W}_3$ 之車隊規模掃描與壞車率、繞道權重敏感度檢驗}\par\vspace{4pt}
+  \adjustbox{max width=\linewidth,center}{%
+    \begin{tabular}{lrrrrrrrr}
+      \toprule
+      \multicolumn{9}{l}{\textit{Panel A: Fleet Scale Sweep (\% of Effective Docks; 3-Peak in W3)}} \\
+      \midrule
+      Fleet Scale & P1 Loss & P4 Loss & P6-Empty & \textbf{P6-TroughOp} & $\Delta$ vs. P1 (\%) & Paired $t$ & Lost Rent / Ret & SL (1st / Comp.) \\
+      \midrule
+      $30\%$ Docks & 15{,}425.6 & 14{,}563.7 & 14{,}601.7 & 14{,}605.5 & $-5.32$ & $-15.10^{***}$ & 6{,}381.8 / 2{,}487.8 & 79.32 / 89.42 \\
+      $33.5\%$ ($N_{\text{emp}}$) & 15{,}540.1 & 14{,}561.1 & 14{,}619.2 & 14{,}624.5 & $-5.89$ & $-9.79^{***}$ & 6{,}287.7 / 2{,}574.4 & 79.52 / 89.73 \\
+      \textbf{$40\%$ (Optimum)} & 16{,}239.5 & 14{,}705.0 & \textbf{14{,}611.3} & \textbf{14{,}611.3} & $\mathbf{-10.03}$ & $\mathbf{-15.35^{***}}$ & 5{,}056.7 / 3{,}352.0 & \textbf{81.45 / 91.85} \\
+      $50\%$ Docks & 18{,}213.7 & 15{,}646.7 & 15{,}347.8 & \textbf{15{,}344.6} & $\mathbf{-15.75}$ & $\mathbf{-14.47^{***}}$ & 4{,}144.7 / 4{,}198.5 & 82.45 / 93.40 \\
+      $60\%$ Docks & 21{,}485.6 & 17{,}425.4 & 17{,}204.6 & \textbf{17{,}199.9} & $\mathbf{-19.95}$ & $\mathbf{-15.42^{***}}$ & 3{,}420.7 / 5{,}266.3 & 82.65 / 94.56 \\
+      $70\%$ Docks & 26{,}442.6 & 21{,}312.2 & 21{,}089.7 & \textbf{21{,}086.1} & $\mathbf{-20.26}$ & $\mathbf{-18.46^{***}}$ & 2{,}839.6 / 6{,}767.7 & 81.82 / 95.50 \\
+      \midrule
+      \multicolumn{9}{l}{\textit{Panel B \& C: Broken-Bike Rate ($0.0\%$--$1.5\%$) \& Detour Weight Ratio ($w_D/w_R \in \{1.00, 1.42, 2.00\}$) Sensitivity}} \\
+      \midrule
+      Setting & P1 Loss & P4 ($\Delta\%$) & P5 ($\Delta\%$) & P6-Empty ($\Delta\%$) & \textbf{P6-TroughOp} & P6-Trough1H & TroughOp $t$ & TroughOp SL \\
+      \midrule
+      $a_{\text{broken}}=0.0\% / 0.5\% / 1.5\%$ & 15.2k--15.7k & $-6.23\sim-6.24$ & $-6.22\sim-6.32$ & $-5.83\sim-5.96$ & $\mathbf{-5.78\sim-5.93}$ & $-5.62\sim-5.71$ & $\le -9.39^{***}$ & 88.95--90.44 \\
+      $w_D/w_R = 1.00 / 1.42 / 2.00$ & 13.9k--17.9k & $-6.08\sim-6.41$ & $-6.25\sim-6.39$ & $-5.88\sim-5.96$ & $\mathbf{-5.84\sim-5.95}$ & $-5.51\sim-5.89$ & $\le -9.10^{***}$ & 89.69--89.80 \\
+      \bottomrule
+    \end{tabular}%
+  }
+\end{center}
+\vspace*{\fill}
+
+% ==============================================================================
+% 第三部分：所有圖片（三張圖片放一頁，根據類別分頁放）
+% ==============================================================================
+
+% --- Figure Page 1: 類別一｜三尖峰空間淨流量潮汐地圖（3 張） ---
+\clearpage
+\FigCard{../contents/figures/map/map5_netflow_09.pdf}{圖 1｜09:00 早尖峰淨流量分佈}{校外 60 站合計淨流出 $-112.9$ 輛$/$時，校內 63 站淨流入 $+341.4$ 輛$/$時，呈現強烈由外向內單向潮汐。}
+\vspace{0.8em}
+\FigCard{../contents/figures/map/map5_netflow_12.pdf}{圖 2｜12:00 午間尖峰淨流量分佈}{校外淨流出緩和至 $-6.3$ 輛$/$時，校內呈現教學館往餐廳與公館商圈的短距局部移動（$-43.7$ 輛$/$時）。}
+\vspace{0.8em}
+\FigCard{../contents/figures/map/map5_netflow_17.pdf}{圖 3｜17:00 晚尖峰淨流量分佈}{下課潮全面逆轉，校內 54 站淨流出（合計 $-304.3$ 輛$/$時），校外亦同步淨流出 $-68.4$ 輛$/$時。}
+
+% --- Figure Page 2: 類別二｜三尖峰空滿站截斷風險地圖（3 張） ---
+\clearpage
+\FigCard{../contents/figures/map/map7_truncation_09.pdf}{圖 4｜09:00 早尖峰空滿截斷風險}{全區 79 站空站主導（校外空站率 $27.4\%$）、44 站滿站主導（校內教學館滿站率 $12.8\%$）。}
+\vspace{0.8em}
+\FigCard{../contents/figures/map/map7_truncation_12.pdf}{圖 5｜12:00 午間尖峰空滿截斷風險}{全區 86 站空站主導、37 站滿站主導，局部缺車集中於校內主要教學區與周邊商圈。}
+\vspace{0.8em}
+\FigCard{../contents/figures/map/map7_truncation_17.pdf}{圖 6｜17:00 晚尖峰空滿截斷風險}{空站主導擴大至 91 站（校內空站率 $18.7\%$），校外捷運轉乘站周邊滿站率則升至 $8.2\%$。}
+
+% --- Figure Page 3: 類別三｜研究場域與空間核／地理鄰近圖（3 張） ---
+\clearpage
+\FigCard{../contents/figures/map/map_field_topology_capacity.pdf}{圖 7｜臺大 123 站空間分佈與車柱容量}{涵蓋校內 63 站與周邊 60 站（總中位數 3,845 柱），灰點為場域外 51 個參考站點。}
+\vspace{0.8em}
+\FigCard{../contents/figures/map/map8_spatial_kernel_heatmap.pdf}{圖 8｜連續空間高斯核流量高度場}{呈現 $\sigma=165\text{ m}$ 流量密度、綜合體育館地標核與單站地理平滑核（$\sigma=320\text{ m}$）衰減圈。}
+\vspace{0.8em}
+\FigCard{../contents/figures/map/map9a_dual_graph_Lgeo.pdf}{圖 9｜地理鄰近圖拉普拉斯 $L_{\text{geo}}$ 連結}{以 $\sigma=320\text{ m}$ 連結相鄰站點（如跨校界距 $174\text{ m}$ 之辛亥新生路口與凝態館南側，權重 $0.86$）。}
+
+% --- Figure Page 4: 類別四｜功能潮汐圖與單車路網最短路徑／新站可達場（3 張） ---
+\clearpage
+\FigCard{../contents/figures/map/map9b_dual_graph_Lfunc.pdf}{圖 10｜功能潮汐相似圖 $L_{\text{func}}$}{早尖峰淨借出（紅）與淨還入（藍）分群；距 $174\text{ m}$ 但方向相反的站對權重降至 $0.04$ 並自動切斷。}
+\vspace{0.8em}
+\FigCard{../contents/figures/map/map10a_bike_network_dijkstra.pdf}{圖 11｜開放街圖單車最短路徑 vs. 直線距離}{呈現校界圍牆迫使騎乘繞經校門（實線）與歐氏直線（虛線）的實際距離差異。}
+\vspace{0.8em}
+\FigCard{../contents/figures/map/map10b_bike_network_reachability.pdf}{圖 12｜綜合體育館路網可達場與 3 座冷啟動新站}{呈現 $\exp(-d_{\text{bike}}/350\text{ m})$ 等距場及 2025 年 3 座新設站點（紅色菱形）空間位置。}
+
+% --- Figure Page 5: 類別五｜研究方法總架構與暴露／濾波機制圖（3 張） ---
+\clearpage
+\FigCard{../contents/figures/charts/fig_ch2_exposure_bounds.pdf}{圖 13｜雙通道暴露時間校正兩種情境對照}{(a) 有滯留壞車時單小時谷底扣除無效停滯；(b) 無壞車時單小時谷底反因事後扣除靜止期而高估。}
+\vspace{0.8em}
+\FigCard{../contents/figures/charts/fig_ch3_pipeline.pdf}{圖 14｜第三章四階段研究方法總架構圖}{清楚劃分 2024 年離線訓練與 2025 年嚴格因果推論（需求預測 $\to$ 時變 OD $\to$ 生滅佇列與貪婪配置）。}
+\vspace{0.8em}
+\FigCard{../contents/figures/charts/fig_ch3_online_filter.pdf}{圖 15｜線上階層貝氏濾波器運作與抗雜訊追蹤}{面對單日 $3\times$ 異常飆升穩住不偏，面對持續結構轉折則於 8 至 9 天內完成重校準。}
+
+% --- Figure Page 6: 類別六｜佇列幾何、解析車隊掃描與模擬總架構圖（3 張） ---
+\clearpage
+\FigCard{../contents/figures/charts/fig_ch3_queue_convex.pdf}{圖 16｜雙向生滅佇列與單站離散凸損失曲線}{展示加權損失曲線 $U_{i,t}(x)$ 的嚴格離散凸性、邊際減損遞減、全域最適水位 $x^*$ 與 $98\%$ 安全區間。}
+\vspace{0.8em}
+\FigCard{../contents/figures/charts/fig_ch3_fleet_sweep.pdf}{圖 17｜解析佇列全區車隊規模掃描曲線}{於 1,061 個觸發快照上呈現 $50\%$ 柱容轉折點與過度投放引發之滿站擁擠外部性。}
+\vspace{0.8em}
+\FigCard{../contents/figures/charts/fig_ch4_sim_arch.pdf}{圖 18｜第四章四階段非循環驗證與模擬總架構}{串聯階段 A 真實自然實驗、階段 B 盲測數位分身、階段 C 五情境比較與階段 D 穩健性掃描。}
+
+% --- Figure Page 7: 類別七｜第四章四階段反事實模擬結果圖（前 3 張） ---
+\clearpage
+\FigCard{../contents/figures/charts/fig_ch4_stage_ab_exposure.pdf}{圖 19｜階段 B 兩年度盲測數位分身五暴露比較}{呈現全年度需求還原誤差（wRMSE）與第二年受控調度損失變化百分比及 95\% 信賴區間。}
+\vspace{0.8em}
+\FigCard{../contents/figures/charts/fig_ch4_stage_c_contexts.pdf}{圖 20｜階段 C 八策略五情境損失與最大超額損失}{顯示 NB2 佇列全面優於現況與半滿（半滿五情境全惡化），以及三套 P6 之嚴格單調排序。}
+\vspace{0.8em}
+\FigCard{../contents/figures/charts/fig_ch4_stage_d_cadence_pareto.pdf}{圖 21｜階段 D 調度頻率效率前緣與視窗對齊效應}{安全區間觸發位居 Pareto 效率前緣（少搬運 $20.4\%$ 卻降損 $-48.92\%$），視窗對齊後 P6 全面反超 P5。}
+
+% --- Figure Page 8: 類別七｜第四章四階段反事實模擬結果圖（第 4 張） ---
+\clearpage
+\FigCard[\textheight]{../contents/figures/charts/fig_ch4_stage_d_fleet_robustness.pdf}{圖 22｜階段 D 車隊規模 U 型轉折與參數穩健性掃描}{左圖呈現 $40\%$--$50\%$ 柱容最優與 $70\%$ 滿站溢流 $2.38\times$ 惡化；右圖證實跨壞車率與繞道權重結論皆穩健。}
+
+\end{document}
