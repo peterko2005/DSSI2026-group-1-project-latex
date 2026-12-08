@@ -1,0 +1,587 @@
+% !TEX TS-program = xelatex
+% !TEX encoding = UTF-8 Unicode
+\documentclass[12pt]{article}
+
+% ===================================================================
+% Page Geometry: Portrait A0 (841 mm x 1189 mm)
+% ===================================================================
+\usepackage[
+  paperwidth=841mm,
+  paperheight=1189mm,
+  left=10mm,
+  right=10mm,
+  top=10mm,
+  bottom=10mm
+]{geometry}
+
+\pagestyle{empty}
+
+% ===================================================================
+% Typography: Modern Sans-Serif (PingFang TC + Helvetica Neue + STIX Two Math)
+% ===================================================================
+\usepackage{amsmath, amssymb}
+\usepackage{unicode-math}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+
+\setmainfont{Helvetica Neue}[
+  UprightFont = *,
+  BoldFont = * Bold,
+  ItalicFont = * Italic,
+  BoldItalicFont = * Bold Italic
+]
+\setsansfont{Helvetica Neue}[
+  UprightFont = *,
+  BoldFont = * Bold,
+  ItalicFont = * Italic,
+  BoldItalicFont = * Bold Italic
+]
+\renewcommand{\familydefault}{\sfdefault}
+
+\setCJKmainfont{PingFang TC}[
+  UprightFont = * Regular,
+  BoldFont = * Semibold,
+  AutoFakeSlant = 0.15
+]
+\setCJKsansfont{PingFang TC}[
+  UprightFont = * Regular,
+  BoldFont = * Semibold,
+  AutoFakeSlant = 0.15
+]
+\xeCJKsetup{CJKecglue = \hspace{0.18em plus 0.08em minus 0.04em}}
+
+\setmathfont{STIX Two Math}
+
+% ===================================================================
+% Graphics, Colors (Okabe-Ito Academic Palette), Tables & Lists
+% ===================================================================
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\tcbuselibrary{poster, skins}
+
+% Unified Okabe-Ito & Deep Academic Palette
+\definecolor{CanvasBg}{HTML}{F3F6FA}
+\definecolor{PosterNavy}{HTML}{0B3C5D}
+\definecolor{OICoreBlue}{HTML}{0072B2}
+\definecolor{OISky}{HTML}{56B4E9}
+\definecolor{OITeal}{HTML}{009E73}
+\definecolor{OIWine}{HTML}{882255}
+\definecolor{OIVermilion}{HTML}{D55E00}
+\definecolor{OIAmber}{HTML}{E69F00}
+\definecolor{OISlate}{HTML}{1E293B}
+\definecolor{MutedGray}{HTML}{475569}
+\definecolor{CardBorder}{HTML}{CBD5E1}
+\definecolor{EqFillBlue}{HTML}{F0F6FB}
+\definecolor{EqFillTeal}{HTML}{EFF9F5}
+\definecolor{EqFillWine}{HTML}{FAF1F5}
+\definecolor{PillBg}{HTML}{E8F1F8}
+
+\pagecolor{CanvasBg}
+\color{OISlate}
+
+% ===================================================================
+% Poster Typography & Reusable Styling Macros
+% ===================================================================
+\newcommand{\bodyfont}{\fontsize{21.2pt}{26.8pt}\selectfont}
+\newcommand{\bodyfontCol}{\fontsize{22.5pt}{28.8pt}\selectfont}
+\newcommand{\smallbody}{\fontsize{19.5pt}{25pt}\selectfont}
+\newcommand{\capfont}{\fontsize{16.8pt}{21.2pt}\selectfont\color{MutedGray}}
+\newcommand{\tblfont}{\fontsize{17.2pt}{21.8pt}\selectfont}
+\newcommand{\headfont}{\fontsize{26.5pt}{31pt}\selectfont\bfseries}
+
+% Inline KPI highlight badge
+\newcommand{\kpi}[2][OICoreBlue]{\textcolor{#1}{\textbf{#2}}}
+
+% Sharp rectangular equation strip with crisp straight vertical left bar
+\newtcolorbox{eqstrip}[2][OICoreBlue]{
+  enhanced,
+  sharp corners,
+  arc=0pt,
+  outer arc=0pt,
+  colback=#2,
+  colframe=#1,
+  boxrule=0pt,
+  toprule=0pt,
+  rightrule=0pt,
+  bottomrule=0pt,
+  leftrule=4.5pt,
+  left=4.5mm,
+  right=4.5mm,
+  top=2mm,
+  bottom=2mm,
+  before skip=2.8mm,
+  after skip=2.8mm,
+  fontupper=\fontsize{19.8pt}{24.8pt}\selectfont
+}
+
+% Compact KPI summary bar inside a box (sharp academic rectangle)
+\newtcolorbox{kpipill}[2][OICoreBlue]{
+  enhanced,
+  sharp corners,
+  arc=0pt,
+  outer arc=0pt,
+  colback=#2,
+  colframe=#1,
+  boxrule=0.8pt,
+  left=3.5mm,
+  right=3.5mm,
+  top=2.2mm,
+  bottom=2.2mm,
+  before skip=2.5mm,
+  after skip=1.5mm,
+  fontupper=\fontsize{18.5pt}{23.5pt}\selectfont
+}
+
+% Base poster card style: ZERO top hairline above title bar!
+\tcbset{
+  posterboxbase/.style 2 args={
+    enhanced,
+    sharp corners,
+    arc=0pt,
+    outer arc=0pt,
+    frame hidden,
+    colback=white,
+    colframe=#1,
+    boxrule=0pt,
+    toprule=0pt,
+    titlerule=0pt,
+    colbacktitle=#1,
+    coltitle=white,
+    fonttitle=\headfont,
+    toptitle=3.2mm,
+    bottomtitle=3.2mm,
+    lefttitle=5.5mm,
+    righttitle=5.5mm,
+    left=4.5mm,
+    right=4.5mm,
+    top=3.5mm,
+    bottom=3.5mm,
+    fontupper=\bodyfont,
+    overlay={
+      \draw[CardBorder, line width=0.85pt]
+        (interior.north west) -- (interior.south west)
+        -- (interior.south east) -- (interior.north east);
+    }
+  },
+  col1box/.style={posterboxbase={OICoreBlue}{PosterNavy}, fontupper=\bodyfontCol, top=4.2mm, bottom=4.2mm},
+  col2box/.style={posterboxbase={OITeal}{PosterNavy}, fontupper=\bodyfontCol, top=3.2mm, bottom=3.2mm},
+  col3box/.style={posterboxbase={OIWine}{PosterNavy}},
+  recbox/.style={posterboxbase={PosterNavy}{OIVermilion}}
+}
+
+% Compact list style (STRICTLY enumerate, ZERO itemize)
+\newlist{pbullets}{enumerate}{1}
+\setlist[pbullets]{
+  label=\textcolor{OICoreBlue}{\textbullet},
+  leftmargin=1.1em,
+  labelsep=0.45em,
+  itemsep=3.2mm,
+  topsep=2mm,
+  parsep=0pt
+}
+\newlist{pbulletsTeal}{enumerate}{1}
+\setlist[pbulletsTeal]{
+  label=\textcolor{OITeal}{\textbullet},
+  leftmargin=1.1em,
+  labelsep=0.45em,
+  itemsep=2.0mm,
+  topsep=1.5mm,
+  parsep=0pt
+}
+\newlist{pbulletsWine}{enumerate}{1}
+\setlist[pbulletsWine]{
+  label=\textcolor{OIWine}{\textbullet},
+  leftmargin=1.1em,
+  labelsep=0.45em,
+  itemsep=2.2mm,
+  topsep=1.8mm,
+  parsep=0pt
+}
+\newlist{pbulletsRec}{enumerate}{1}
+\setlist[pbulletsRec]{
+  label=\textcolor{OIVermilion}{\textbf{\arabic*.}},
+  leftmargin=1.35em,
+  labelsep=0.45em,
+  itemsep=2mm,
+  topsep=1.5mm,
+  parsep=0pt
+}
+
+% Tight display-math spacing inside align* & crisp booktabs spacing
+\setlength{\abovedisplayskip}{2pt}
+\setlength{\belowdisplayskip}{2pt}
+\setlength{\abovedisplayshortskip}{1pt}
+\setlength{\belowdisplayshortskip}{1pt}
+\renewcommand{\arraystretch}{1.16}
+
+\begin{document}
+\noindent
+\begin{tcbposter}[
+  coverage = {
+    spread,
+    interior style={fill=CanvasBg},
+  },
+  poster = {
+    showframe=false,
+    columns=3,
+    rows=1,
+    colspacing=5.5mm,
+    rowspacing=4.5mm,
+  },
+]
+
+% ===================================================================
+% TOP HEADER BANNER (Full 3-Column Width, Crisp Deep Academic Blue)
+% ===================================================================
+\posterbox[
+  enhanced,
+  sharp corners,
+  arc=0pt,
+  outer arc=0pt,
+  frame hidden,
+  colback=PosterNavy,
+  colframe=PosterNavy,
+  boxrule=0pt,
+  left=10mm,
+  right=10mm,
+  top=5.5mm,
+  bottom=6.5mm,
+  borderline south={3.2mm}{0pt}{OICoreBlue},
+]{name=header, column=1, span=3, below=top}{
+  \begin{minipage}[c]{0.78\linewidth}
+    {\fontsize{52pt}{60pt}\selectfont\bfseries\color{white}%
+      臺大周邊 YouBike 2.0 站點的車輛數最適化調度問題}\\[3mm]
+    {\fontsize{24pt}{28.5pt}\selectfont\itshape\color{OISky!35!white}%
+      Optimal Bike Inventory Rebalancing Problem for YouBike 2.0 Stations around NTU}\\[4mm]
+    {\fontsize{21pt}{25.5pt}\selectfont\color{white}%
+      \textbf{柯典辰、蔡睿燊、李芸榛、馮芳英} \quad\textcolor{OISky}{|}\quad
+      \textbf{指導教授：陳由常} \quad\textcolor{OISky}{|}\quad
+      國立臺灣大學 社會科學院・資料科學與社會探究}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.205\linewidth}
+    \raggedleft
+    \begin{tcolorbox}[
+      enhanced,
+      sharp corners,
+      arc=0pt,
+      colback=OICoreBlue!35!PosterNavy,
+      colframe=OISky,
+      boxrule=1pt,
+      left=4mm,
+      right=4mm,
+      top=2.8mm,
+      bottom=2.8mm,
+      fontupper=\fontsize{17pt}{22.5pt}\selectfont\color{white}
+    ]
+      \textbf{研究場域與模擬規模}\\[1.2mm]
+      \textbullet\ \textbf{123} 站（校內 63／周邊 60）\\
+      \textbullet\ \textbf{2024--2025} 兩年跨期驗證\\
+      \textbullet\ \textbf{106{,}800} 次 CRN 連續模擬\\
+      \textbullet\ 流量守恆誤差 $= \mathbf{0}$
+    \end{tcolorbox}
+  \end{minipage}
+}
+
+% ===================================================================
+% COLUMN 1: 問題診斷與需求還原
+% ===================================================================
+
+% --- Box 1.1: 問題設定與營運商資訊集 (Ultra-Compact) ---
+\posterbox[col1box, title={1.1 問題設定與營運商資訊集}]{name=c1b1, column=1, below=header}{
+  \vspace{-1.5mm}
+  \begin{pbullets}
+    \item \textbf{潮汐失衡與截斷偏誤}：臺大場域涵蓋 \kpi{123} 站（校內 63 站、周邊捷運節點 60 站），上下課與通勤尖峰單向流嚴重；空站無車與滿站無柱會壓縮實際借還量，直接用觀測流當需求將嚴重低估尖峰缺口。
+    \item \textbf{營運商後台資訊集}：營運商可即時掌握一般車與電輔車數量、\textbf{A 類鎖柱壞車}及卡車清運紀錄；實務中唯一無法即時獲知的隱藏狀態僅剩 \kpi[OIVermilion]{\textbf{B 類翻座壞車}（$n_{\text{mech}}$）}。
+  \end{pbullets}
+  \vspace{3.5mm}
+  \noindent
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/map_field_topology_capacity.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/map7_truncation_17.pdf}
+  \end{minipage}\\[2mm]
+  {\capfont\textbf{圖 1.1}：左圖為臺大 123 站空間分布與車柱容量配置；右圖為 17 時晚尖峰各站空站與滿站截斷強度熱區，顯示缺車與滿柱高度集中於校門與捷運轉乘節點。}
+}
+
+% --- Box 1.2: 截斷暴露修正與低秩線上需求預測 (between=c1b1 and bottom) ---
+\posterbox[col1box, title={1.2 截斷暴露修正與低秩線上需求預測}]{name=c1b2, column=1, between=c1b1 and bottom}{
+  \textbf{一、有效暴露時間與事後選擇偏誤}：僅於站點具可借車輛時累計有效暴露時間 $E^+_{i,s}$。由杜布--邁耶分解與鞅積分可知，只要底線門檻 $k_{i,s}$ 屬事前可預測過程，真實借車率即可不偏還原：
+  \begin{eqstrip}[OICoreBlue]{EqFillBlue}
+    \begin{align*}
+      E\!\left[\int_{0}^{\Delta t_s} H_{i,s}(t)\,\mathrm{d}Y^+_{i,s}(t)\right] = \lambda_{i,s} \cdot E\!\left[E^+_{i,s}(k_{i,s})\right], \qquad
+      E^{+,\text{trough}}_{i,s} = \int_s \mathbb{I}\!\left(I_{i,\tau^-} > b_{i,s}\right)\mathrm{d}\tau
+    \end{align*}
+  \end{eqstrip}
+  反之，傳統\textbf{單小時谷底法（EXP-Trough-1H）}以該小時事後最小值 $b_{i,s}$ 當壞車數，會將隨機低水位誤判為零暴露，導入事後選擇偏誤並系統性高估潛在需求。
+  \vspace{4mm}
+
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_ch2_exposure_bounds.pdf}\\[0.5mm]
+  \raggedright
+  {\capfont\textbf{圖 1.2}：左圖為存在滯留壞車時之暴露識別；右圖為無壞車充裕時段下，事後單小時谷底口徑因內生截尾而向上偏移。}
+  \vspace{4.5mm}
+
+  {\centering\tblfont
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{自然實驗一：卡車補車後一小時對照（$N=7{,}528$）} & \textbf{基準率} & \textbf{估計率} & \textbf{偏誤幅度} & \textbf{診斷結論} \\
+    \midrule
+    未修正固定暴露 $E^{+,\text{const}}_{i,s}$ & 34.47 & 31.52 & $-8.56\%$ & 低估尖峰需求 \\
+    \textbf{空站暴露修正 $E^{+,\text{empty}}_{i,s}$} & \textbf{34.47} & \textbf{36.45} & $\mathbf{+5.75\%}$ & \textbf{最貼近真實率} \\
+    單小時谷底暴露 $E^{+,\text{trough}}_{i,s}$ & 34.47 & 45.65 & $+32.44\%$ & 系統性高估 \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{3mm}
+  {\smallbody\textbullet\ \textbf{自然實驗三（TDX 滯留檢定，$N=378{,}143$）}：庫存停滯於 $I=1$ 的平均停留時間達 \kpi{$19.04$ 分鐘}，為正常歸零時段（$3.96$ 分鐘）的 \kpi{$4.81$ 倍}，證實翻座壞車滯留確實存在。}
+  \vspace{5.5mm}
+
+  \textbf{二、低秩 Poisson QMLE 與雙層線上適應濾波}：以離線低秩因子模型（$K_{\text{off}}=282$）搭配 10 個線上濾波控制自由度（總參數 \kpi{$K=292$}），僅須條件期望設定正確即具一致性，避免 OLS 負值（借車 $12.92\%$／還車 $19.10\%$）與 NB2-MLE 變異數錯配風險：
+  \begin{eqstrip}[OICoreBlue]{EqFillBlue}
+    \begin{align*}
+      \ln \nu^{\pm}_{i,s} &= \ln E^{\pm}_{i,s} + \alpha^{\pm}_{i,h(s)} + \mathbf{z}_{i,s}^{\top}\boldsymbol{\beta}^{\pm} + \mathbf{u}_{i}^{\top}\mathbf{m}_s, \\
+      S^{+}_{d} &= \max\!\left(0,\; S^{+}_{d-1} + r_d - k_{\text{cu}}\right), \qquad S^{-}_{d} = \max\!\left(0,\; S^{-}_{d-1} - r_d - k_{\text{cu}}\right)
+    \end{align*}
+  \end{eqstrip}
+  \vspace{3.5mm}
+
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_ch3_online_filter.pdf}\\[0.5mm]
+  \raggedright
+  {\capfont\textbf{圖 1.3}：每日結束後依序執行 Huber 殘差截斷、TDX 品質閘門與 Page--CUSUM 變點偵測，並以 Gamma 共軛更新全區與單站乘數；單日 $3\times$ 異常雜訊被有效濾除，持續轉折於 8--9 天內完成追蹤。}
+  \vspace{4.5mm}
+
+  {\centering\tblfont
+  \begin{tabular}{@{}lrrrrr@{}}
+    \toprule
+    \textbf{2025 樣本外預測比較（$N^+=756{,}334$）} & \textbf{$K$} & \textbf{借車 wRMSE} & \textbf{借車 $wR^2$} & \textbf{還車 wRMSE} & \textbf{DM $z$} \\
+    \midrule
+    基礎固定效果（無濾波） & 76 & 0.25699 & 0.5822 & 0.12306 & $+7.99^{***}$ \\
+    OLS + 線上適應濾波 & --- & 0.23984 & 0.6361 & 0.11762 & $+8.12^{***}$ \\
+    靜態低秩 QMLE（無濾波） & 282 & 0.23404 & 0.6535 & 0.10172 & $+5.90^{***}$ \\
+    GBDT + 線上適應濾波 & --- & 0.22621 & 0.6763 & 0.09997 & $+2.78^{**}$ \\
+    \textbf{基準低秩 QMLE + 線上濾波} & \textbf{292} & \textbf{0.22413} & \textbf{0.6822} & \textbf{0.09723} & \textbf{基準} \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{4.5mm}
+
+  \begin{pbullets}
+    \item \textbf{精簡低秩優於機器學習基準}：僅以 $K=292$ 參數即在 2025 樣本外顯著優於 OLS、CART、Random Forest、GBDT 與 MLP（正向 DM $z$ 代表基準誤差較低）；還車 $wR^2$ 達 \kpi{$0.8787$}，全時段無截斷需求還原率達 $+47.54\%$。
+    \item \textbf{免除政策虛擬項共線失真}：2024 年免費政策前 58 天有 49 天與寒假春節重疊，硬放政策項於反轉壓力測試將造成 $-48\%$ 至 $-49\%$ 偏誤且 90 天無法復原；改由 Page--CUSUM 濾波可降誤 \kpi{$-15.6\%$} 並於 \kpi{8--9 天}內完成水準追蹤。
+    \item \textbf{跨季節與極端事件韌性}：Huber 殘差截斷（$c_H=0.25$）與 TDX 採樣品質閘門可阻隔單日缺漏與雜訊，確保冷啟動新站、豪雨日與考試週皆維持穩定預測。
+  \end{pbullets}
+  \vspace{3.5mm}
+  \begin{kpipill}[OICoreBlue]{EqFillBlue}
+    \centering\tblfont
+    \begin{tabular}{@{}lrrr@{}}
+      \toprule
+      \textbf{2024--2025 樣本外需求模型總體診斷} & \textbf{借車 $Y^+$} & \textbf{還車 $Y^-$} & \textbf{檢驗結果} \\
+      \midrule
+      訓練／測試有效站時數 & $767{,}217$ / $756{,}334$ & $928{,}643$ / $1{,}004{,}932$ & 跨年外推 \\
+      樣本外總量偏誤（預測對照實際） & $-0.25\%$ & $+0.33\%$ & 近似不偏 \\
+      學期尖峰／降雨時段 wRMSE & $0.32401$ / $0.14999$ & $0.13150$ / $0.08241$ & 穩健收斂 \\
+      零暴露時段還原（預測 vs. 觀測趟／時） & $5.36$ vs. $2.29$ & $1.91$ vs. $0.16$ & 通過無低估 \\
+      \bottomrule
+    \end{tabular}
+  \end{kpipill}
+  \vspace{2mm}
+  {\smallbody
+  \begin{pbullets}[itemsep=1.8mm, topsep=1mm]
+    \item \textbf{線上濾波鎖定參數（2024 Q4 滾動鎖定，零 2025 洩漏）}：Huber $c_H=0.25$、Page--CUSUM 漂移與門檻 $k_{\text{cu}}=0.35$、$(h_{\text{net}}, h_s)=(3.0, 3.4)$、Gamma 折減 $(\rho_{\text{net}}, \rho_s)=(0.92, 0.94)$（變點重置 $\rho_{\text{fast}}=0.60$）、TDX 品質閘門 $(0.4, 1.5)$ 次／時與 $(6, 16)$ 小時／日。
+    \item \textbf{自然實驗二（同格富車 vs. 缺車配對，$1{,}331$ 格、$N=53{,}227$）}：富車日實測借車達 $18.49$ 趟／時，為缺車日（$12.76$）的 \kpi{$1.45$ 倍}；空站暴露修正將富車日預測 MSE 由 $90.51$ 降至 $86.66$（DM $z=-3.80^{***}$）。
+  \end{pbullets}}
+}
+
+% ===================================================================
+% COLUMN 2: 時變轉移、生滅佇列與連續時間模擬
+% ===================================================================
+
+% --- Box 2.1: 時變開放路網 OD 轉移矩陣 ---
+\posterbox[col2box, title={2.1 時變開放路網 OD 轉移矩陣與上下游回饋}]{name=c2b1, column=2, below=header}{
+  為處理盧卡斯批判效應（上游補車會釋放借車流並湧入下游造成滿站），建構 $123\times 124$ \textbf{列隨機}開放路網轉移矩陣 $\mathbf{P}_t$（第 124 欄為離開研究區之外部吸收態，其退出機率隨降雨量作 logit 調整），並以 60 分鐘延遲權重 \textbf{L60} 串接全區還車流：
+  \begin{eqstrip}[OITeal]{EqFillTeal}
+    \begin{align*}
+      \tilde{\mu}^{\text{L60}}_{j,t} &= \sum_{i \in S}\Bigl(w_0(i,j)\hat{\lambda}_{i,t}P_t(i,j) + w_1(i,j)\hat{\lambda}_{i,t-1}P_{t-1}(i,j)\Bigr) + \hat{\Lambda}^{\text{out}}_{j,t}, \quad \forall\ j \in S \\
+      \mathrm{logit}\!\left(P^{\text{rain}}_t(i, 0)\right) &= \mathrm{logit}\!\left(P^{(0)}_{r(t)}(i, 0)\right) + \delta_{\text{out,rain}}\, D^{\text{rain}}_t + \delta_{\text{out,log1p}}\, \ln\!\bigl(1 + R^{\text{mm}}_t\bigr)
+    \end{align*}
+  \end{eqstrip}
+  \vspace{2.5mm}
+  \noindent
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/map10a_bike_network_dijkstra.pdf}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/map9b_dual_graph_Lfunc.pdf}
+  \end{minipage}\\[2mm]
+  {\capfont\textbf{圖 2.1}：左圖為自行車道真實騎乘網路 Dijkstra 最短路徑骨架與轉乘走廊；右圖為雙圖空間平滑中的功能相似圖（$L_{\text{func}}$）結構，連結借還行為相近的校內外站群。}
+  \vspace{2.5mm}
+  \begin{pbulletsTeal}
+    \item \textbf{雙圖空間平滑與冷啟動遷移}：結合自行車道真實路網距離圖（$L_{\text{geo}}$）與借還型態相似圖（$L_{\text{func}}$），避免將高架橋或河道阻隔的相鄰站誤連，並穩健支援冷啟動新站。
+    \item \textbf{開放邊界與上游釋放回饋}：相較未考量回饋之對照組（P5），串接 $\mathbf{P}_t$ 與 L60 延遲還車可提前於下游捷運與校門站保留空柱，避免調度引發次生滿站溢流。
+  \end{pbulletsTeal}
+}
+
+% --- Box 2.2: 有限容量生滅佇列與離散凸配置 ---
+\posterbox[col2box, title={2.2 有限容量生滅佇列與離散凸資源配置}]{name=c2b2, column=2, below=c2b1}{
+  將各站有效車柱 $C^{\text{eff}}_{i,t}$ 建模為暫態有限容量生滅佇列（以 \textbf{Uniformization} 精確求解轉移機率），並透過 \textbf{NB2 三點 Gauss--Laguerre 積分}捕捉過度離散，最小化使用者加權流失總損失（依鄰站步行距離估算非對稱繞道權重比 $w_D / w_R = 1.4167$）：
+  \begin{eqstrip}[OITeal]{EqFillTeal}
+    \begin{align*}
+      F_{i,t}(x \mid \lambda, \mu) &= \int_0^T \lambda\, p_i(x, 0, \tau)\,\mathrm{d}\tau, \qquad
+      G_{i,t}(x \mid \lambda, \mu) = \int_0^T \mu\, p_i(x, C^{\text{eff}}_{i,t}, \tau)\,\mathrm{d}\tau, \\
+      U_{i,t}(x) &= w_R \tilde{F}_{i,t}(x) + w_D \tilde{G}_{i,t}(x), \qquad
+      \tilde{F}_{i,t}(x) \approx \sum_{m=1}^{3}\omega_m^{(r)} F_{i,t}\!\left(x \,\middle|\, \xi_m \hat{\lambda}_{i,t},\, \xi_m \tilde{\mu}^{\text{L60}}_{i,t}\right), \\
+      i^* &= \arg\max_{i \in S:\, x_i < C^{\text{eff}}_{i,t}} \Bigl(U_{i,t}(x_i) - U_{i,t}(x_i+1)\Bigr)
+    \end{align*}
+  \end{eqstrip}
+  \vspace{2mm}
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_ch3_queue_convex.pdf}\\[0.5mm]
+  \raggedright
+  {\capfont\textbf{圖 2.2}：生滅佇列期望損失函數具嚴格離散凸性，貪婪邊際效益注水法必達全域最佳解；接近谷底的平坦區間（$\mathrm{SL} \ge 0.98\,\mathrm{SL}^*$）直接界定\textbf{安全庫存區間} $[\underline{\ell}_{i,t}, \bar{\ell}_{i,t}]$。}
+  \vspace{2.5mm}
+  \begin{pbulletsTeal}
+    \item \textbf{離散凸性與全域最佳性}：每增配 1 輛車的邊際借車減損遞減、滿站溢流邊際成本遞增，貪婪注水演算法在秒級內收斂至全區等車隊全域最佳配置。
+    \item \textbf{安全庫存區間減免冗餘調度}：水位落於容忍帶 $[\underline{\ell}_{i,t}, \bar{\ell}_{i,t}]$ 內即維持不干預，僅在觸發上下界時派車，減少非必要搬運並緩衝預測誤差。
+    \item \textbf{跨情境單期驗證}：於 2025 晴天學期日、豪雨日、考試週、大型活動與冷啟動新站皆顯著降低流失，服務水準達 \kpi[OITeal]{$96.67\%$--$99.09\%$}（DM $z \le -3.01^{**}$）。
+  \end{pbulletsTeal}
+}
+
+% --- Box 2.3: v3.0 秒級連續事件模擬器與事件流波谷法 (between=c2b2 and bottom) ---
+\posterbox[col2box, title={2.3 v3.0 秒級連續事件模擬器與事件流波谷法}]{name=c2b3, column=2, between=c2b2 and bottom}{
+  \centering
+  \includegraphics[width=0.96\linewidth]{figures/fig_ch4_sim_arch.pdf}\par\vspace{0.5mm}
+  \raggedright
+  {\capfont\textbf{圖 2.3}：v3.0 秒級連續時間模擬器架構：整合下課鐘聲脈衝、300 公尺鄰站步行轉移、一般車／電輔車雙車隊、翻座壞車滯留與在途車輛質量守恆檢核。}
+  \vspace{2mm}
+
+  針對營運商唯一看不見的 B 類翻座壞車，我們提出完全因果的\textbf{事件流存活風險波谷法（EXP-Trough-Op）}：僅依即時後台事件流累積基準風險積分，一旦零借車持續期間跨越門檻即更新壞車下界估計 $\hat{b}_i(\tau^-)$：
+  \begin{eqstrip}[OITeal]{EqFillTeal}
+    \begin{align*}
+      \Lambda_{i,k} = \int_{t_{k-1}}^{t_k} \hat{\lambda}^{(0)}_{i,h(t)}\,\mathrm{d}t \ge \tau_{\text{crit}} = -\ln(0.05) \approx 2.996, \qquad
+      H^{\text{op}}_i(\tau) = \mathbb{I}\!\left(I^{\text{gen}}_{i,\tau^-} > \hat{b}_i(\tau^-)\right)
+    \end{align*}
+  \end{eqstrip}
+  \vspace{1mm}
+  \begin{pbulletsTeal}[itemsep=1.5mm, topsep=1mm]
+    \item \textbf{嚴格因果且零偷看隱藏狀態}：只使用營運商即時後台可觀測事件流，絕不讀取模擬器隱藏的 $n_{\text{mech}}$；在 $I^{\text{gen}}$ 跌破或回升時即時重置，排除事後選擇偏誤。
+    \item \textbf{雙車隊與步行轉移微觀機制}：區分一般車與電輔車、A 類鎖柱與 B 類翻座壞車，並於空站／滿站時模擬 300 公尺內鄰站步行轉移與整點下課鐘聲脈衝。
+    \item \textbf{高規格統計驗證}：於 2025 年分層代表日執行 \kpi[OITeal]{$106{,}800$} 次共同隨機數（CRN）模擬重複，全數零失敗且全區車輛守恆誤差恆等於 \kpi[OITeal]{$0$}。
+  \end{pbulletsTeal}
+  \vspace{1.2mm}
+  \begin{kpipill}[OITeal]{EqFillTeal}
+    \centering\fontsize{16.2pt}{20pt}\selectfont\renewcommand{\arraystretch}{1.08}
+    \begin{tabular}{@{}llrr@{}}
+      \toprule
+      \textbf{v3.0 實驗階段} & \textbf{核心實驗設計與檢定目標} & \textbf{驗證規模} & \textbf{守恆誤差} \\
+      \midrule
+      階段 A（真實資料） & 跨方程下游還車流量守恆檢定 & $917{,}846$ 站時 & $0$ \\
+      階段 B（sim\_01--02） & 壞車率掃描與雙版波谷法精度比較 & $10{,}800$ 次 CRN & $0$ \\
+      階段 C（sim\_03--04） & 五組反事實情境（$\mathcal{W}_0$--$\mathcal{W}_4$）策略對照 & $48{,}000$ 次 CRN & $0$ \\
+      階段 D（sim\_05--06） & 調度節奏前緣、車隊規模與參數穩健性 & $48{,}000$ 次 CRN & $0$ \\
+      \bottomrule
+    \end{tabular}
+  \end{kpipill}
+  \vspace{1.5mm}
+  {\centering\fontsize{15pt}{18.8pt}\selectfont\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{v3.0 微觀物理參數與推論規格} & \textbf{校準值與實作機制} \\
+    \midrule
+    雙車隊與電輔車行為 & 電輔車佔比 $6.35\%$；僅剩電輔車 $80\%$ 拒借，有一般車時 $12\%$ 偏好 \\
+    雙類壞車與夜間清運 & B 類基準 $a_{\text{broken}}=0.5\%/\text{trip}$（掃描 $0$--$1.5\%$）；A 類 $0.0004/\text{h}$；00:00/06:00 清零 \\
+    跨站步行轉移與繞道 & 空站 $300\text{ m}$ 內可視步行轉移（計白跑與耗時）；滿站強制騎車繞道還車 \\
+    統計推論雙軌分流 & 連續日面板採 Newey--West HAC；分層代表日採配對 Student-$t$ 與 Wilcoxon \\
+    \bottomrule
+  \end{tabular}\par}
+}
+
+% ===================================================================
+% COLUMN 3: v3.0 實證結果與營運建議
+% ===================================================================
+
+% --- Box 3.1: 雙年度數位分身：雙版本波谷法對決 ---
+\posterbox[col3box, title={3.1 雙年度數位分身：雙版本波谷法對照}]{name=c3b1, column=3, below=header}{
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/fig_ch4_stage_ab_exposure.pdf}\par\vspace{0.5mm}
+  \raggedright
+  {\capfont\textbf{圖 3.1}：階段 A/B 暴露口徑識別與預測精度對照：事件流波谷法（EXP-Trough-Op）在無壞車與高壞車情境下皆維持低誤判與高精度。}
+  \vspace{1.2mm}
+  {\centering\fontsize{15.2pt}{18.8pt}\selectfont\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.08}
+  \begin{tabular}{@{}lrrrr@{}}
+    \toprule
+    \textbf{階段 B 暴露法（$N=1{,}036{,}152$）} & \textbf{$a=0\%$ 暴露} & \textbf{$a=0.5\%$ wRMSE} & \textbf{$a=1.5\%$ wRMSE} & \textbf{關鍵診斷} \\
+    \midrule
+    CONST-60（未修正） & 60.00 分 & 9.16 & 9.48 & 低估 $-16.5\%$ \\
+    EXP-Empty（空站） & 44.98 分 & \textbf{5.13} & 7.25 & sim\_02 最佳 \\
+    EXP-Trough-1H（舊版谷底） & 34.75 分 & 5.87 & 4.77 & 誤判 $22.73\%$ \\
+    \textbf{EXP-Trough-Op（事件流）} & \textbf{43.72 分} & 5.82 & \textbf{4.65} & 誤判 $2.80\%$ \\
+    Oracle-True-Exp（理想暴露） & 44.98 分 & 6.02 & 5.20 & 與新版差 $0.003\%$ \\
+    \bottomrule
+  \end{tabular}\par}
+  \vspace{1.2mm}
+  \begin{pbulletsWine}[itemsep=1.5mm, topsep=1mm]
+    \item \textbf{誤判率由 $22.73\%$ 壓至 $2.80\%$}：無壞車對照（$a=0\%$）下，舊版 EXP-Trough-1H 每小時誤刪 \kpi[OIVermilion]{$10.23$} 分鐘；新版 \kpi[OIWine]{EXP-Trough-Op} 壓低誤判至 \kpi[OIWine]{$2.80\%$}，並於高壞車場景偵測 \kpi[OIWine]{$80.4\%$--$86.2\%$} 隱藏壞車阻塞分鐘。
+    \item \textbf{高壞車場景取得預測第一}：於 $a=1.5\%$ 下取得全場最低 \kpi[OIWine]{$\text{wRMSE}=4.65$}，優於 EXP-Empty 的 $7.25$（DM $z=-11.23$）；第二年受控調度與理想暴露基準差距僅 \kpi[OIWine]{$0.003\%$}，並重現下課鐘聲尖峰與 $300\text{ m}$ 步行轉移。
+  \end{pbulletsWine}
+}
+
+% --- Box 3.2: 反事實情境與安全區間調度前緣 ---
+\posterbox[col3box, title={3.2 反事實情境與安全區間調度前緣}]{name=c3b2, column=3, below=c3b1}{
+  \centering
+  \includegraphics[width=0.975\linewidth]{figures/fig_ch4_stage_c_contexts.pdf}\\[0.8mm]
+  \includegraphics[width=0.975\linewidth]{figures/fig_ch4_stage_d_cadence_pareto.pdf}\\[-0.5mm]
+  \raggedright
+  {\capfont\textbf{圖 3.2}：上圖為五組反事實情境（$\mathcal{W}_0$--$\mathcal{W}_4$）策略表現；下圖為不同調度節奏下每日總損失與卡車實體搬運量之效率前緣。}
+  \vspace{1mm}
+  \begin{kpipill}[OIWine]{EqFillWine}
+    \centering\tblfont
+    \begin{tabular}{@{}lrrrr@{}}
+      \toprule
+      \textbf{安全區間觸發（對照 3-Peak P1）} & \textbf{每日損失} & \textbf{降幅} & \textbf{搬運量} & \textbf{較 1h 省} \\
+      \midrule
+      P2 半滿法則（跨情境） & 惡化 & $+0.98\%$--$+5.46\%$ & --- & --- \\
+      P5 未考量回饋對照 & $8{,}239.0$ & $-47.05\%$ & $4{,}958.0$ 輛 & $-23.20\%$ \\
+      P6-Trough1H（單小時谷底） & $7{,}964.9$ & $-48.81\%$ & $5{,}747.2$ 輛 & $-18.30\%$ \\
+      \textbf{P6-TroughOp（事件流第一）} & \textbf{7{,}948.2} & $\mathbf{-48.92\%}$ & \textbf{5{,}535.5 輛} & $\mathbf{-20.40\%}$ \\
+      \bottomrule
+    \end{tabular}
+  \end{kpipill}
+  \vspace{0.3mm}
+  {\smallbody\textbullet\ \textbf{跨 5 情境穩定優於舊版}：P2 半滿法則在所有情境皆惡化 $+0.98\%$ 至 $+5.46\%$；\kpi[OIWine]{P6-TroughOp} 在全部 5 組反事實情境皆優於 P6-Trough1H，且搭配安全區間觸發即以較 1 小時滾動少 \kpi[OIWine]{$-20.40\%$} 搬運量取得全場最低損失（配對 $t=-7.81$，行程完成率達 $93.19\%$）。}
+}
+
+% --- Box 3.3: 車隊規模 U 型最適與穩健性 ---
+\posterbox[col3box, title={3.3 車隊規模 U 型轉折點與參數穩健性}]{name=c3b3, column=3, below=c3b2}{
+  \centering
+  \includegraphics[width=0.98\linewidth]{figures/fig_ch4_stage_d_fleet_robustness.pdf}\\[-0.5mm]
+  \raggedright
+  {\capfont\textbf{圖 3.3}：左圖為全區投放車隊比例掃描（$30\%$--$70\%$ 車柱容量）之雙邊擁擠 U 型曲線；右圖為壞車率 $a_{\text{broken}}$ 與繞道權重比 $w_D/w_R$ 穩健性檢驗。}
+  \vspace{1mm}
+  \begin{pbulletsWine}[itemsep=1.4mm, topsep=1mm]
+    \item \textbf{$40\%$ 至 $50\%$ 最適投放區間}：由現況 $33.5\%$ 擴充至 \kpi[OIWine]{$40\%$} 可達全域最低損失 \kpi[OIWine]{$14{,}611.3$}，較現況降低 $10.03\%$；超過 $50\%$ 盲目增車至 $70\%$ 時，滿站溢流增為借車流失的 $2.38$ 倍，P6-TroughOp 於 $50\%$ 至 $70\%$ 皆居全場第一，於 $70\%$ 下較 P1 省 \kpi[OIWine]{$-20.26\%$}。
+    \item \textbf{跨參數高度穩健}：將 $a_{\text{broken}}$ 掃描至 $1.5\%$ 與 $w_D/w_R \in [1.0, 2.0]$，NB2 佇列策略相對 P1 降幅穩定維持於 \kpi[OIWine]{$-5.51\%$ 至 $-6.41\%$}（全數 $p < 3.5\times 10^{-8}$）。
+  \end{pbulletsWine}
+}
+
+% --- Box 3.4: 結論、營運建議與未來展望 (Complete Closing, between=c3b3 and bottom) ---
+\posterbox[recbox, title={3.4 結論、營運建議與未來展望}]{name=c3b4, column=3, between=c3b3 and bottom}{
+  \vspace{-1.2mm}
+  \begin{pbulletsRec}[itemsep=1.2mm, topsep=0.6mm]
+    \item \textbf{即時事件流識別翻座壞車}：後台直接部署 EXP-Trough-Op，無須額外硬體即可抓出 $80.4\%$ 至 $86.2\%$ 隱藏阻塞並將誤判壓至 $2.80\%$。
+    \item \textbf{以安全區間觸發取代半滿規則}：僅在水位越界時依邊際效益派車，可兼顧 $-48.92\%$ 損失降幅與 $-20.40\%$ 搬運節省。
+    \item \textbf{控管 $40\%$ 至 $50\%$ 柱容與雙車隊分流}：避開超投滿站擁擠成本，並獨立監控電輔車，避免 $79{,}183$ 筆區間掩蓋一般車缺口。
+    \item \textbf{研究限制與未來展望}：後續可將安全區間觸發與動態卡車路徑規劃及班表約束結合，並建構空間步行外溢之聯立需求估計，推廣至混合商住生活圈驗證外部效度。
+  \end{pbulletsRec}
+}
+
+\end{tcbposter}
+\end{document}
