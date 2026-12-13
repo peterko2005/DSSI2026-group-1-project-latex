@@ -6,7 +6,7 @@
 % Single-Variable ISO A-Series Scale (Strictly Maintains 1 : sqrt(2))
 %   1.000 = A1 (594 x 841 mm) | 1.414 = A0 (841 x 1189 mm) | 1.582 = Current 1-page fit
 % ===================================================================
-\newcommand{\posterScale}{1.476}
+\newcommand{\posterScale}{1.545}
 \newcommand{\marginLR}{10}
 \newcommand{\marginTB}{9}
 \newcommand{\colGap}{8}
@@ -312,12 +312,12 @@
     \item \textbf{需求數據的截斷問題}：
     受限於上述資料粒度，我們無法直接透過資料比對推算各站真實需求；缺車時放棄借還的使用者亦不在紀錄中，直接拿原始次數估算將低估前20大缺車站需求\kpi{$26.35\%$}至\kpi{$30.71\%$}。
     \item \textbf{定義真實借車需求率}：
-    為還原被缺車壓縮的潛在需求，我們將各站每小時實際借還次數$Y^{\pm}_{i,s}$，除以該小時站點非最低車數的時間$E^{\pm}_{i,s}$，定義真實借車需求率$\hat{\lambda}^{\pm}_{i,s}=\frac{Y^{\pm}_{i,s}}{E^{\pm}_{i,s}}$。
+    為還原被缺車壓縮的潛在需求，我們將各站每小時實際借還次數$Y^{\pm}_{i,s}$，除以該小時站點尚有可借車輛或空柱的有效時間$E^{\pm}_{i,s}$，定義真實需求率$\hat{\lambda}^{\pm}_{i,s}=\frac{Y^{\pm}_{i,s}}{E^{\pm}_{i,s}}$；未通報的翻座壞車與僅剩電輔車造成的虛庫存，將於第3節以事件流機制進一步辨識。
   \end{pbullets}
 \end{tcolorbox}
 
-% --- Box 2.1: 需求率模型 ---
-\begin{tcolorbox}[col2box, title={2.1站點借車需求率預測模型}]
+% --- Box 2.1: 需求率影響因素與預測模型 ---
+\begin{tcolorbox}[col2box, title={2.1影響需求率的因素與預測模型}]
   \vspace{-0.8mm}
   \begin{pbulletsTeal}
     \item \textbf{為何需要預測模型}：
@@ -353,19 +353,24 @@
     \begin{pbulletsTeal}
       \item $\hat{\theta}^{\text{net},\pm}_{d-1},\hat{\theta}^{\pm}_{i,d-1}>0$：只用前一天$d-1$以前資料算出的全區與單站修正倍數，彌補單用2024年模型預測2025年時低估\kpi[OITeal]{$12.51\%$}的落差。
     \end{pbulletsTeal}
+    \item \textbf{實際影響與數據特色}：
+    \begin{pbulletsTeal}
+      \item 控制各站固定地理與平假日水準後，真正左右需求的是「學期課表」與「降雨悶濕」兩大力量；氣溫因臺北多數落在$19$至$29^\circ\text{C}$短程可忍受區而影響偏溫和，大型活動僅集中場館$300\text{ m}$內(放全域反稀釋失真)，純季節與颱風假效果也多已被雨量、氣溫與校曆吸收。
+      \item 同樣衝擊在不同站點落差很大，校內教學區高度吃課表與雨天，校外捷運站則偏剛性通勤；另因2024年前30分鐘免費上路前$58$天有$49$天與寒假春節重疊，直接放靜態政策項會混雜失真，故改靠每日修正倍數動態追蹤跨年水準成長。
+    \end{pbulletsTeal}
   \end{pbulletsTeal}
   \vspace{0.8mm}
-  {\tblfont\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.04}
+  {\tblfont\setlength{\tabcolsep}{5pt}\renewcommand{\arraystretch}{1.04}
   \adjustbox{max width=\linewidth,center}{%
   \begin{tabular}{@{}lrrl@{}}
     \toprule
-    \textbf{關鍵經濟與環境衝擊} & \textbf{借車效果} & \textbf{還車效果} & \textbf{經濟與行為意涵} \\
+    \textbf{需求影響因素(依影響力分層)} & \textbf{借車效果} & \textbf{還車效果} & \textbf{經濟與行為意涵} \\
     \midrule
-    每小時降雨、大雨波動倍數 & \kpi[OIVermilion]{$-32.5\%$}、$4.7\times$ & \kpi[OIVermilion]{$-30.3\%$}、$6.8\times$ & 騎乘不便提高、抵達波動劇增 \\
-    極端氣溫($24^\circ\text{C}$)、高濕度 & $-21.8\%$、$-49.7\%$ & $-21.8\%$、$-41.3\%$ & 體感惡化抑制戶外短程騎乘 \\
-    學期平日上午、午間尖峰 & \kpi[OITeal]{$+54.0\%$}、$+48.1\%$ & $+24.3\%$、\kpi[OITeal]{$+59.3\%$} & 課表驅動早借午還單向潮汐 \\
-    開學週上午、段考週午間 & $+32.5\%$、$-12.5\%$ & $+17.4\%$、$-15.4\%$ & 跨館移動激增與停留自習分化 \\
-    農曆春節假期 & \kpi[OIVermilion]{$-73.4\%$} & \kpi[OIVermilion]{$-79.5\%$} & 校區人潮清空、基準需求驟降 \\
+    課表主導：學期平日上午、午間尖峰 & \kpi[OITeal]{$+54.0\%$}、$+48.1\%$ & $+24.3\%$、\kpi[OITeal]{$+59.3\%$} & 課表派生需求驅動早借午還潮汐 \\
+    課表主導：開學週上午、段考週午間 & $+32.5\%$、$-12.5\%$ & $+17.4\%$、$-15.4\%$ & 跨館跑課激增；考試留館自習減騎 \\
+    氣象主導：小時降雨、濕度每$+10\%$ & \kpi[OIVermilion]{$-32.5\%$}、$-6.6\%$ & \kpi[OIVermilion]{$-30.3\%$}、$-5.2\%$ & 無遮蔽不便成本高；大雨波動$4.7$至$6.8\times$ \\
+    假期極端：春節、國定假日 & \kpi[OIVermilion]{$-73.4\%$}、$-17.9\%$ & \kpi[OIVermilion]{$-79.5\%$}、$-19.9\%$ & 單日清空校區幅度最大但天數佔比低 \\
+    溫差局部：偏離$24^\circ\text{C}$極端溫差 & $-21.8\%$ & $-21.8\%$ & 常溫彈性低；活動限$300\text{ m}$、颱風已被雨量吸收 \\
     \bottomrule
   \end{tabular}}}
 \end{tcolorbox}
@@ -394,14 +399,13 @@
     \begin{eqstrip}[OITeal, before skip=0.6mm, after skip=0.6mm, top=0.9mm, bottom=0.9mm]{TintTeal}
       \adjustbox{max width=\linewidth,center}{$\begin{gathered}\tilde{\mu}^{\text{L60}}_{j,t}=\sum_{i\in S}\Bigl(w_0(i,j)\hat{\lambda}_{i,t}\kpi[OITeal]{P_t(i,j)}+w_1(i,j)\hat{\lambda}_{i,t-1}\kpi[OITeal]{P_{t-1}(i,j)}\Bigr)+\hat{\Lambda}^{\text{out}}_{j,t}\\ w_0(i,j)=P(U+T_{ij}<1),\quad w_1(i,j)=P(1\le U+T_{ij}<2),\quad U\sim\mathrm{Uniform}(0,1)\end{gathered}$}
     \end{eqstrip}
-    \newpage
     \begin{pbulletsTeal}
       \item $w_0(i,j),w_1(i,j)\in[0,1]$：依騎乘時長$T_{ij}$(時)推算，分別代表由$i$借出後於當小時內抵達$j$，以及跨至下個小時才抵達$j$的比例；加上區外流入$\hat{\Lambda}^{\text{out}}_{j,t}$，即為真實還車率。
     \end{pbulletsTeal}
     \item \textbf{實際影響與數據特色}：
     \begin{pbulletsTeal}
       \item 若直接照抄歷史比例會有$8.88\%$實際騎乘被判成「不可能發生」，加入本模型後降至\kpi[OITeal]{$0.00\%$}；3座新站還車量少估幅度也從$-66.59\%$縮小至\kpi[OITeal]{$+0.11\%$}。
-      \item 且發現一下大雨大家就不願騎遠出校區，照抄過去比例會把校外流入高估$+166.66\%$，修正後大雨離校比例誤差僅\kpi[OITeal]{$+0.52$}個百分點；新學期換課表也會讓舊比例表到年底誤差放大近一倍，必須靠每日更新才追得上。
+      \item 且發現一下大雨大家就不願長途進出校區，照抄過去比例會把校外流入高估$+166.66\%$、離校比例偏誤達$+3.94$個百分點，修正後分別收斂至\kpi[OITeal]{$-12.66\%$}與\kpi[OITeal]{$+0.52$}個百分點；新學期換課表也會讓舊比例表到年底誤差放大近一倍，必須靠每日更新才追得上。
     \end{pbulletsTeal}
   \end{pbulletsTeal}
   \vspace{0.8mm}
@@ -440,7 +444,7 @@
       \adjustbox{max width=\linewidth,center}{$\begin{gathered}U_{i,t}(x)=w_R\tilde{F}_{i,t}(x)+w_D\tilde{G}_{i,t}(x),\quad \frac{w_D}{w_R}=\frac{180\text{ m}+75\text{ m}}{180\text{ m}}=1.4167\\ \tilde{F}_{i,t}(x)\approx\sum_{m=1}^{3}\omega^{(r)}_m\int_0^T\!\xi^{(r)}_m\hat{\lambda}_{i,t}\,p_i(x,0,\tau)\,\mathrm{d}\tau,\quad \tilde{G}_{i,t}(x)\text{同理於滿站}C^{\text{eff}}_{i,t}\end{gathered}$}
     \end{eqstrip}
     \begin{pbulletsTeal}
-      \item $\tilde{F}_{i,t}(x),\tilde{G}_{i,t}(x)$：一開始放$x\in\{0,\dots,C^{\text{eff}}_{i,t}\}$輛車時，這小時內預期遇上空站借不到車與滿站還不了車的次數；透過$p_i(x,0,\tau)$追蹤空站機率，並以3組權重$(\omega^{(r)}_m,\xi^{(r)}_m)$計入下課鐘響等突發人潮。
+      \item $\tilde{F}_{i,t}(x),\tilde{G}_{i,t}(x)$：一開始放$x\in\{0,\dots,C^{\text{eff}}_{i,t}\}$輛車時，這小時內預期遇上空站借不到車與滿站還不了車的次數；透過$p_i(x,0,\tau)$追蹤空站機率，並以3組權重$(\omega^{(r)}_m,\xi^{(r)}_m)$計入突發人潮與天氣造成的單小時需求劇烈波動。
       \item $w_D/w_R=1.4167$：反映借還兩端外部選項不對稱：遇空站可步行$180\text{ m}$改搭他途，遇滿站卻因持續計費無法棄車，須多繞$75\text{ m}$還車再折返，故滿站邊際損失較高。
     \end{pbulletsTeal}
     \item \textbf{全區最適配車\ \kpi[OITeal]{$\mathbf{x}^*_t$}}：\nopagebreak
@@ -455,12 +459,12 @@
       \adjustbox{max width=\linewidth,center}{$\begin{gathered}SL_{i,t}(x)=1-\frac{\tilde{F}_{i,t}(x)+\tilde{G}_{i,t}(x)}{\hat{\lambda}_{i,t}+\tilde{\mu}^{\text{L60}}_{i,t}},\qquad SL^*_{i,t}=\max_{0\le x\le C^{\text{eff}}_{i,t}}SL_{i,t}(x)\\ [\underline{\ell}_{i,t},\bar{\ell}_{i,t}]=\bigl\{x\in\{0,\dots,C^{\text{eff}}_{i,t}\}\mid SL_{i,t}(x)\ge 0.98\,SL^*_{i,t}\bigr\}\end{gathered}$}
     \end{eqstrip}
     \begin{pbulletsTeal}
-      \item 相對$98\%$門檻：固定$5\%$失敗率門檻在早晚3小時潮汐分別有$47.98\%$與$58.26\%$時段無解；改採可達最高服務水準的$98\%$安全區間保證恆有解(不可行率\kpi[OITeal]{$0.00\%$})。
+      \item 相對$98\%$門檻：固定$5\%$失敗率門檻在早晚3小時潮汐分別有$47.98\%$與$58.26\%$時段無解；改採可達最高服務水準的$98\%$安全區間保證恆有解(不可行率\kpi[OITeal]{$0.00\%$})，且因谷底曲線平緩，僅讓出至多$2\%$服務水準即可換取不干預寬帶、避開微小誤差引發的無效派車。
     \end{pbulletsTeal}
     \item \textbf{實際影響與數據特色}：
     \begin{pbulletsTeal}
       \item 若只靠重分配既有車輛，尖峰單小時借還失敗次數就減少\kpi[OITeal]{$35.72\%$}、成功借還率升至\kpi[OITeal]{$95.93\%$}；早晚連續3小時上下課車潮的失敗次數也分別減少\kpi[OITeal]{$27.52\%$}與\kpi[OITeal]{$21.31\%$}。
-      \item 直覺以為「缺多少補多少」或「每站放一半」最穩，但前者讓尖峰失敗多出$+15.24\%$，後者在早晚3小時單向車潮下反使失敗增加$+20.35\%$與$+3.04\%$；且全區車輛超過總車柱\kpi[OITeal]{$50\%$}後更常遇到滿站還不了車，放到$70\%$整體失敗反而變多。
+      \item 直覺以為「缺多少補多少」或「每站放一半」最穩，但前者讓尖峰失敗多出$+15.24\%$，後者就算超編塞滿半數車柱，早晚3小時單向車潮下失敗仍增加$+20.35\%$與$+3.04\%$；且因滿站代價高於空站加上潮汐需預留空柱，全區車輛超過總車柱\kpi[OITeal]{$50\%$}後滿站急速惡化，放到$70\%$整體失敗反而變多。
     \end{pbulletsTeal}
   \end{pbulletsTeal}
   \vspace{0.8mm}
@@ -472,7 +476,7 @@
     \midrule
     現況不調度 & $1.6613$ & 基準 & 尖峰空間錯置未解 \\
     只看淨流量差額 & $1.9144$(\kpi[OIVermilion]{$+15.24\%$}) & 單期即惡化 & 忽略抵達隨機順序 \\
-    每站固定放半滿 & 單期降$-40.58\%$ & \kpi[OIVermilion]{$+20.35\%$}$/$\kpi[OIVermilion]{$+3.04\%$} & 單向潮汐浪費一半柱容 \\
+    每站放半滿(超編至$50\%$車隊) & 單期降$-40.58\%$ & \kpi[OIVermilion]{$+20.35\%$}$/$\kpi[OIVermilion]{$+3.04\%$} & 多增五成車仍於單向潮汐滿站 \\
     \textbf{本模型逐輛配置} & \kpi[OITeal]{$1.0687$}(\kpi[OITeal]{$-35.72\%$}) & \kpi[OITeal]{$-27.52\%$}$/$\kpi[OITeal]{$-21.31\%$} & 等邊際原則對齊借還風險 \\
     \bottomrule
   \end{tabular}}}
@@ -483,7 +487,7 @@
   \vspace{-0.8mm}
   \begin{pbulletsWine}
     \item \textbf{為何需要騎乘模擬}：
-    前面只算一小時內算理論最適車數，但現實中車輛會連續跑一整天，還夾雜下課集中人潮、拒借車柱、翻座壞車，以及空站步行$300\text{ m}$轉往鄰站等連鎖反應；由於無法直接在臺大實地測試，我們建立模擬器，在5種營運情境下執行\kpi[OIWine]{$106{,}800$}次平行對照，檢驗策略是否真的有效。
+    前面只算一小時內的理論最適車數，但現實中車輛會連續跑一整天，還夾雜下課集中人潮、拒借車柱、翻座壞車，以及空站步行$300\text{ m}$轉往鄰站等連鎖反應；由於無法直接在臺大實地測試，我們建立模擬器，在含2025年真實票證重播在內的5種營運情境下執行\kpi[OIWine]{$106{,}800$}次平行對照，檢驗策略是否真的有效。
     \item \textbf{模擬結果回應}：
     實驗印證了「只靠重分配就能大幅降損」的核心假設，且在全天動態運作下，以安全區間觸發搭配壞車偵測的表現最穩：
   \end{pbulletsWine}
@@ -492,13 +496,13 @@
   \adjustbox{max width=\linewidth,center}{%
   \begin{tabular}{@{}lrrr@{}}
     \toprule
-    \textbf{調度策略與車隊規模} & \textbf{每日失敗(趟)} & \textbf{相對現況} & \textbf{成功借還率} \\
+    \textbf{調度策略對照(同為現況$33.5\%$車隊)} & \textbf{每日失敗(趟)} & \textbf{相對現況} & \textbf{成功借還率} \\
     \midrule
     現況基準(07/12/16點調度) & $15{,}559.1$ & 基準 & $88.62\%$ \\
-    每站固定放半滿(5情境全惡化) & 全面惡化 & \kpi[OIVermilion]{$+0.98\%\sim+5.46\%$} & $88.29\%$ \\
+    每站固定放半滿(三尖峰；5情境全惡化) & $15{,}733.8$ & \kpi[OIVermilion]{$+1.12\%$} & $88.29\%$ \\
+    本模型(固定三尖峰班表) & $14{,}650.4$ & $-5.84\%$ & $89.71\%$ \\
     安全區間觸發(忽略下游還車回饋) & $8{,}239.0$ & $-47.05\%$ & $92.85\%$ \\
     \textbf{本模型區間觸發(少搬運$20.4\%$)} & \kpi[OIWine]{$7{,}948.2$} & \kpi[OIWine]{$-48.92\%$} & \kpi[OIWine]{$93.19\%$} \\
-    調整車隊至$40\%$至$50\%$柱容 & $14{,}611.3$ & $-10.03\%$ & $91.85\%$ \\
     \bottomrule
   \end{tabular}}}
   \vspace{0.8mm}
@@ -506,7 +510,7 @@
     \item \textbf{實際影響與數據特色}：
     \begin{pbulletsWine}
       \item 用安全區間觸發調度並過濾壞車後，每日借還失敗大降\kpi[OIWine]{$48.92\%$}、成功借還率升至\kpi[OIWine]{$93.19\%$}，同時比每小時固定派車少搬運\kpi[OIWine]{$20.40\%$}車輛；且從借還停滯能發現\kpi[OIWine]{$80.4\%$}至\kpi[OIWine]{$86.2\%$}壞車。
-      \item 模擬也揭露兩個經濟盲點：一是車隊若盲目增至總柱容$70\%$，多放車對還車者施加的滿站擁擠外部性會使還車失敗暴增至空站的\kpi[OIWine]{$2.38$}倍；二是2025年有\kpi[OIWine]{$79{,}183$}筆快照只剩電輔車，短程通勤者因價格敏感常拒借，形成帳面有車實質無車的「虛庫存」。
+      \item 模擬也揭露兩個經濟盲點：一是在固定三尖峰班表下，將車隊適度擴至$40\%$至$50\%$柱容可較同規模現況降損\kpi[OIWine]{$10.03\%$}，但若盲目增至$70\%$，多放車對還車者施加的滿站擁擠外部性會使還車失敗增至空站的\kpi[OIWine]{$2.38$}倍；二是2025年有\kpi[OIWine]{$79{,}183$}筆快照只剩電輔車，短程通勤者因價格敏感常拒借，形成帳面有車實質無車的「虛庫存」。
     \end{pbulletsWine}
   \end{pbulletsWine}
 \end{tcolorbox}
